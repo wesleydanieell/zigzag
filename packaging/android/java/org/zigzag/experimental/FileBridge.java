@@ -16,7 +16,6 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.util.Locale;
 import java.util.Arrays;
@@ -124,7 +123,7 @@ final class FileBridge {
                 File dir = new File(new File(activity.getFilesDir(), "documents"), digest(uri.toString()));
                 if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("Cannot create document directory");
                 File target = new File(dir, name);
-                if (!save) importFile(uri, target);
+                if (!save) target = importFile(uri, target);
                 // Store the URI, not a guessed /sdcard path. Persist before
                 // returning the local path to the editor.
                 if (!grants.edit().putString(target.getAbsolutePath(), uri.toString()).commit()) {
@@ -162,7 +161,7 @@ final class FileBridge {
         return out.toString();
     }
 
-    private void importFile(Uri uri, File target) throws IOException {
+    private File importFile(Uri uri, File target) throws IOException {
         File temp = File.createTempFile("import-", ".part", target.getParentFile());
         try {
             try (InputStream in = activity.getContentResolver().openInputStream(uri);
@@ -170,7 +169,7 @@ final class FileBridge {
                 if (in == null) throw new IOException("Provider returned no input stream");
                 copy(in, out, MAX_IMPORT);
             }
-            Files.move(temp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING);
+            return DocumentSnapshot.adopt(temp.toPath(), target.toPath()).toFile();
         } finally {
             temp.delete();
         }
@@ -182,7 +181,9 @@ final class FileBridge {
             String raw = grants.getString(target, null);
             if (raw == null) throw new IOException("No document grant; use Save As");
             Uri uri = Uri.parse(raw);
-            writeUri(uri, source);
+            DocumentSnapshot.publish(new File(target).toPath(), new File(source).toPath(),
+                () -> activity.getContentResolver().openInputStream(uri),
+                () -> writeUri(uri, source));
             return "";
         } catch (Exception e) {
             return e.toString();
