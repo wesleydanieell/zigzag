@@ -2693,6 +2693,10 @@ msgid "Stitch toolbar"
 msgstr "ステッチバー"
 
 #: src/studio/chrome.rs
+msgid "Floating thread palette"
+msgstr "フローティング糸パレット"
+
+#: src/studio/chrome.rs
 msgid "Dock toolbar"
 msgstr "ツールバーを固定"
 
@@ -3964,10 +3968,6 @@ msgid_plural "Eyedropper: {n} objects given the thread and stitch settings."
 msgstr[0] "スポイト：{n} 個のオブジェクトに糸とステッチ設定を適用しました。"
 
 #: src/studio/file_dialog.rs
-msgid "Android EXP export requires a folder picker."
-msgstr "Android で EXP を書き出すにはフォルダー選択が必要です。"
-
-#: src/studio/file_dialog.rs
 msgid "Couldn't open file picker: {error}"
 msgstr "ファイル選択を開けませんでした: {error}"
 
@@ -5221,7 +5221,7 @@ msgstr "{hex} · {name} に近い"
 msgid "Palette {n}"
 msgstr "パレット {n}"
 
-#: src/studio/palettes.rs
+#: src/studio/palettes.rs src/studio/threads.rs
 msgid "Palette"
 msgstr "パレット"
 
@@ -7715,6 +7715,10 @@ msgid "Use the SVG's Color"
 msgstr "SVG の色を使用"
 
 #: src/studio/threads.rs
+msgid "Design threads"
+msgstr "デザインの糸"
+
+#: src/studio/threads.rs
 msgid "No threads yet."
 msgstr "まだ糸がありません。"
 
@@ -8751,4 +8755,7 @@ msgstr "{host} にもう一度問い合わせる"
 #: src/studio/wlan.rs
 msgid "Connect {name}"
 msgstr "{name} を接続"
+
+#~ msgid "Android EXP export requires a folder picker."
+#~ msgstr "Android で EXP を書き出すにはフォルダー選択が必要です。"
 

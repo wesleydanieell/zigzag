@@ -2704,6 +2704,10 @@ msgid "Stitch toolbar"
 msgstr "Dikiş araç çubuğu"
 
 #: src/studio/chrome.rs
+msgid "Floating thread palette"
+msgstr "Yüzen iplik paleti"
+
+#: src/studio/chrome.rs
 msgid "Dock toolbar"
 msgstr "Araç çubuğunu sabitle"
 
@@ -3995,10 +3999,6 @@ msgstr[0] "Damlalık: {n} nesneye iplik ve dikiş ayarları verildi."
 msgstr[1] "Damlalık: {n} nesneye iplik ve dikiş ayarları verildi."
 
 #: src/studio/file_dialog.rs
-msgid "Android EXP export requires a folder picker."
-msgstr "Android’de EXP dışa aktarma için klasör seçici gerekir."
-
-#: src/studio/file_dialog.rs
 msgid "Couldn't open file picker: {error}"
 msgstr "Dosya seçici açılamadı: {error}"
 
@@ -5270,7 +5270,7 @@ msgstr "{hex} · {name} rengine yakın"
 msgid "Palette {n}"
 msgstr "Palet {n}"
 
-#: src/studio/palettes.rs
+#: src/studio/palettes.rs src/studio/threads.rs
 msgid "Palette"
 msgstr "Palet"
 
@@ -7802,6 +7802,10 @@ msgid "Use the SVG's Color"
 msgstr "SVG’nin Rengini Kullan"
 
 #: src/studio/threads.rs
+msgid "Design threads"
+msgstr "Tasarımdaki iplikler"
+
+#: src/studio/threads.rs
 msgid "No threads yet."
 msgstr "Henüz iplik yok."
 
@@ -8844,4 +8848,7 @@ msgstr "{host} yeniden sorulsun"
 #: src/studio/wlan.rs
 msgid "Connect {name}"
 msgstr "Bağlan: {name}"
+
+#~ msgid "Android EXP export requires a folder picker."
+#~ msgstr "Android’de EXP dışa aktarma için klasör seçici gerekir."
 

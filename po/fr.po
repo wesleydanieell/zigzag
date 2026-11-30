@@ -2704,6 +2704,10 @@ msgid "Stitch toolbar"
 msgstr "Barre de points"
 
 #: src/studio/chrome.rs
+msgid "Floating thread palette"
+msgstr "Palette de fils flottante"
+
+#: src/studio/chrome.rs
 msgid "Dock toolbar"
 msgstr "Ancrer la barre"
 
@@ -3995,10 +3999,6 @@ msgstr[0] "Pipette : {n} objet a reçu le fil et les réglages de point."
 msgstr[1] "Pipette : {n} objets ont reçu le fil et les réglages de point."
 
 #: src/studio/file_dialog.rs
-msgid "Android EXP export requires a folder picker."
-msgstr "L’export EXP sur Android nécessite un sélecteur de dossiers."
-
-#: src/studio/file_dialog.rs
 msgid "Couldn't open file picker: {error}"
 msgstr "Impossible d’ouvrir le sélecteur de fichiers : {error}"
 
@@ -5270,7 +5270,7 @@ msgstr "{hex} · proche de {name}"
 msgid "Palette {n}"
 msgstr "Palette {n}"
 
-#: src/studio/palettes.rs
+#: src/studio/palettes.rs src/studio/threads.rs
 msgid "Palette"
 msgstr "Palette"
 
@@ -7802,6 +7802,10 @@ msgid "Use the SVG's Color"
 msgstr "Utiliser la couleur du SVG"
 
 #: src/studio/threads.rs
+msgid "Design threads"
+msgstr "Fils du motif"
+
+#: src/studio/threads.rs
 msgid "No threads yet."
 msgstr "Aucun fil pour l’instant."
 
@@ -8844,4 +8848,7 @@ msgstr "Interroger à nouveau {host}"
 #: src/studio/wlan.rs
 msgid "Connect {name}"
 msgstr "Connecter {name}"
+
+#~ msgid "Android EXP export requires a folder picker."
+#~ msgstr "L’export EXP sur Android nécessite un sélecteur de dossiers."
 

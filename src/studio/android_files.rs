@@ -33,16 +33,17 @@ fn call<T>(f: impl FnOnce(&mut Env, &JObject) -> jni::errors::Result<T>) -> Resu
     })
 }
 
-pub fn begin(save: bool, name: &str, extensions: &[String]) -> Result<()> {
+pub fn begin(save: bool, directory: bool, name: &str, extensions: &[String]) -> Result<()> {
     call(|env, activity| {
         let name = env.new_string(name)?;
         let exts = env.new_string(extensions.join(","))?;
         env.call_method(
             activity,
             jni_str!("beginFilePicker"),
-            jni_sig!((boolean, java.lang.String, java.lang.String) -> void),
+            jni_sig!((boolean, boolean, java.lang.String, java.lang.String) -> void),
             &[
                 JValue::Bool(save),
+                JValue::Bool(directory),
                 JValue::Object(&name),
                 JValue::Object(&exts),
             ],
@@ -107,4 +108,39 @@ fn publish(target: &Path, source: &Path) -> Result<()> {
 /// A denied write must not mark an edited document as saved.
 pub fn write(target: &Path, encode: impl FnOnce(&Path) -> Result<()>) -> Result<()> {
     crate::file_dialog::staged_write(target, encode, publish)
+}
+
+/// Paired export stages both files before creating either provider document.
+pub fn write_pair(target: &Path, encode: impl FnOnce(&Path) -> Result<()>) -> Result<String> {
+    let companion = target.with_extension("inf");
+    let result = (|| {
+        encode(target)?;
+        let answer = call(|env, activity| {
+            let target = env.new_string(target.to_string_lossy())?;
+            let companion = env.new_string(companion.to_string_lossy())?;
+            let obj = env
+                .call_method(
+                    activity,
+                    jni_str!("publishPair"),
+                    jni_sig!((java.lang.String, java.lang.String) -> java.lang.String),
+                    &[JValue::Object(&target), JValue::Object(&companion)],
+                )?
+                .l()?;
+            env.cast_local::<JString>(obj)?.try_to_string(env)
+        })?;
+        let v: serde_json::Value = serde_json::from_str(&answer)?;
+        if let Some(e) = v["error"].as_str() {
+            bail!("{e}");
+        }
+        Ok(v["name"]
+            .as_str()
+            .context("No exported filename")?
+            .to_string())
+    })();
+    let _ = std::fs::remove_file(target);
+    let _ = std::fs::remove_file(companion);
+    if let Some(parent) = target.parent() {
+        let _ = std::fs::remove_dir(parent);
+    }
+    result
 }

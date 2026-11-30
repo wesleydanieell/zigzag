@@ -30,8 +30,8 @@ public final class StudioActivity extends NativeActivity {
 
     // Called from the Rust event-loop thread; FileBridge posts the picker
     // to Android's UI thread and performs the import on a worker.
-    public void beginFilePicker(boolean save, String name, String extensions) {
-        files.begin(save, name, extensions);
+    public void beginFilePicker(boolean save, boolean directory, String name, String extensions) {
+        files.begin(save, directory, name, extensions);
     }
 
     public String takeFilePickerResult() {
@@ -40,6 +40,10 @@ public final class StudioActivity extends NativeActivity {
 
     public String publishDocument(String target, String source) {
         return files.publish(target, source);
+    }
+
+    public String publishPair(String target, String companion) {
+        return files.publishPair(target, companion);
     }
 
     @Override

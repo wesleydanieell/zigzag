@@ -2701,6 +2701,10 @@ msgid "Stitch toolbar"
 msgstr ""
 
 #: src/studio/chrome.rs
+msgid "Floating thread palette"
+msgstr ""
+
+#: src/studio/chrome.rs
 msgid "Dock toolbar"
 msgstr ""
 
@@ -3992,10 +3996,6 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/studio/file_dialog.rs
-msgid "Android EXP export requires a folder picker."
-msgstr ""
-
-#: src/studio/file_dialog.rs
 msgid "Couldn't open file picker: {error}"
 msgstr ""
 
@@ -5267,7 +5267,7 @@ msgstr ""
 msgid "Palette {n}"
 msgstr ""
 
-#: src/studio/palettes.rs
+#: src/studio/palettes.rs src/studio/threads.rs
 msgid "Palette"
 msgstr ""
 
@@ -7796,6 +7796,10 @@ msgstr ""
 
 #: src/studio/threads.rs
 msgid "Use the SVG's Color"
+msgstr ""
+
+#: src/studio/threads.rs
+msgid "Design threads"
 msgstr ""
 
 #: src/studio/threads.rs

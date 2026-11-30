@@ -6,6 +6,9 @@ import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.net.Uri;
 import android.provider.OpenableColumns;
+import android.provider.DocumentsContract;
+import java.util.HashSet;
+import java.util.Set;
 import org.json.JSONObject;
 
 import java.io.File;
@@ -27,6 +30,7 @@ final class FileBridge {
     private final SharedPreferences grants;
     private final AtomicReference<String> answer = new AtomicReference<>();
     private boolean saving;
+    private boolean folder;
     private String proposed;
     private String[] allowed;
 
@@ -35,20 +39,24 @@ final class FileBridge {
         this.grants = activity.getSharedPreferences("document-uris", Activity.MODE_PRIVATE);
     }
 
-    void begin(boolean save, String name, String extensions) {
+    void begin(boolean save, boolean directory, String name, String extensions) {
         answer.set(null);
         activity.runOnUiThread(() -> {
             saving = save;
+            folder = directory;
             proposed = name;
             allowed = extensions.toLowerCase(Locale.ROOT).split(",");
             try {
-                Intent intent = new Intent(save ? Intent.ACTION_CREATE_DOCUMENT : Intent.ACTION_OPEN_DOCUMENT);
-                intent.addCategory(Intent.CATEGORY_OPENABLE);
-                // Machine formats have inconsistent MIME registration; use
-                // the provider's picker and validate the extension on return.
-                intent.setType(save && name.endsWith(".svg") ? "image/svg+xml" : "*/*");
-                if (save) {
-                    intent.putExtra(Intent.EXTRA_TITLE, name);
+                Intent intent = new Intent(directory ? Intent.ACTION_OPEN_DOCUMENT_TREE :
+                    (save ? Intent.ACTION_CREATE_DOCUMENT : Intent.ACTION_OPEN_DOCUMENT));
+                if (!directory) {
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    // Machine formats have inconsistent MIME registration; use
+                    // the provider's picker and validate the extension on return.
+                    intent.setType(save && name.endsWith(".svg") ? "image/svg+xml" : "*/*");
+                    if (save) {
+                        intent.putExtra(Intent.EXTRA_TITLE, name);
+                    }
                 }
                 intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION |
                     Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
@@ -83,12 +91,26 @@ final class FileBridge {
         }
         final Uri uri = data.getData();
         final boolean save = saving;
+        final boolean directory = folder;
         final String fallback = proposed;
         final String[] exts = allowed;
         final int flags = data.getFlags() &
             (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
         new Thread(() -> {
             try {
+                if (directory) {
+                    // A folder grant is used only for the paired export.
+                    File dir = new File(activity.getCacheDir(), "export-" + java.util.UUID.randomUUID());
+                    if (!dir.mkdir()) throw new IOException("Cannot stage paired export");
+                    String name = fallback.replace('/', '_').replace('\\', '_');
+                    File target = new File(dir, name);
+                    if (!grants.edit().putString(target.getAbsolutePath(), uri.toString()).commit()) {
+                        dir.delete();
+                        throw new IOException("Cannot remember folder URI");
+                    }
+                    complete("path", target.getAbsolutePath());
+                    return;
+                }
                 String name = displayName(uri, fallback);
                 String ext = extension(name);
                 if (!Arrays.asList(exts).contains(ext)) {
@@ -160,15 +182,70 @@ final class FileBridge {
             String raw = grants.getString(target, null);
             if (raw == null) throw new IOException("No document grant; use Save As");
             Uri uri = Uri.parse(raw);
-            try (InputStream in = Files.newInputStream(new File(source).toPath());
-                 OutputStream out = activity.getContentResolver().openOutputStream(uri, "wt")) {
-                if (out == null) throw new IOException("Provider returned no output stream");
-                copy(in, out, Long.MAX_VALUE);
-                out.flush();
-            }
+            writeUri(uri, source);
             return "";
         } catch (Exception e) {
             return e.toString();
+        }
+    }
+
+    /** Create a new pair, with a common unused basename. Never truncate an
+     * existing machine file or its companion. Roll back only our own URIs. */
+    String publishPair(String target, String companion) {
+        Uri exp = null, inf = null;
+        try {
+            String raw = grants.getString(target, null);
+            if (raw == null) throw new IOException("No folder grant");
+            Uri tree = Uri.parse(raw);
+            String id = DocumentsContract.getTreeDocumentId(tree);
+            Uri parent = DocumentsContract.buildDocumentUriUsingTree(tree, id);
+            Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, id);
+            Set<String> names = new HashSet<>();
+            try (Cursor cursor = activity.getContentResolver().query(children,
+                    new String[]{DocumentsContract.Document.COLUMN_DISPLAY_NAME}, null, null, null)) {
+                if (cursor == null) throw new IOException("Cannot list destination folder");
+                while (cursor.moveToNext()) {
+                    String name = cursor.getString(0);
+                    if (name != null) names.add(name.toLowerCase(Locale.ROOT));
+                }
+            }
+            String name = new File(target).getName();
+            String base = name.substring(0, name.length() - 4);
+            String candidate = base;
+            int n = 1;
+            while (names.contains((candidate + ".exp").toLowerCase(Locale.ROOT)) ||
+                   names.contains((candidate + ".inf").toLowerCase(Locale.ROOT))) {
+                candidate = base + " (" + n++ + ")";
+            }
+            String expName = candidate + ".exp";
+            String infName = candidate + ".inf";
+            exp = DocumentsContract.createDocument(activity.getContentResolver(), parent, "application/octet-stream", expName);
+            if (exp == null || !displayName(exp, "").equals(expName)) throw new IOException("Provider changed EXP filename");
+            inf = DocumentsContract.createDocument(activity.getContentResolver(), parent, "application/octet-stream", infName);
+            if (inf == null || !displayName(inf, "").equals(infName)) throw new IOException("Provider changed INF filename");
+            writeUri(exp, target);
+            writeUri(inf, companion);
+            return new JSONObject().put("name", expName).toString();
+        } catch (Exception e) {
+            for (Uri created : new Uri[]{inf, exp}) {
+                if (created != null) {
+                    try { DocumentsContract.deleteDocument(activity.getContentResolver(), created); }
+                    catch (Exception ignored) { }
+                }
+            }
+            try { return new JSONObject().put("error", e.toString()).toString(); }
+            catch (Exception ignored) { return "{}"; }
+        } finally {
+            grants.edit().remove(target).apply();
+        }
+    }
+
+    private void writeUri(Uri uri, String source) throws IOException {
+        try (InputStream in = Files.newInputStream(new File(source).toPath());
+             OutputStream out = activity.getContentResolver().openOutputStream(uri, "wt")) {
+            if (out == null) throw new IOException("Provider returned no output stream");
+            copy(in, out, Long.MAX_VALUE);
+            out.flush();
         }
     }
 

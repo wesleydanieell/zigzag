@@ -2715,6 +2715,10 @@ msgid "Stitch toolbar"
 msgstr "Pasek ściegów"
 
 #: src/studio/chrome.rs
+msgid "Floating thread palette"
+msgstr "Pływająca paleta nici"
+
+#: src/studio/chrome.rs
 msgid "Dock toolbar"
 msgstr "Zadokuj pasek"
 
@@ -4026,10 +4030,6 @@ msgstr[1] "Kroplomierz: {n} obiekty dostały nić i ustawienia ściegu."
 msgstr[2] "Kroplomierz: {n} obiektów dostało nić i ustawienia ściegu."
 
 #: src/studio/file_dialog.rs
-msgid "Android EXP export requires a folder picker."
-msgstr "Eksport EXP na Androidzie wymaga wyboru folderu."
-
-#: src/studio/file_dialog.rs
 msgid "Couldn't open file picker: {error}"
 msgstr "Nie można otworzyć okna wyboru pliku: {error}"
 
@@ -5319,7 +5319,7 @@ msgstr "{hex} · zbliżony do {name}"
 msgid "Palette {n}"
 msgstr "Paleta {n}"
 
-#: src/studio/palettes.rs
+#: src/studio/palettes.rs src/studio/threads.rs
 msgid "Palette"
 msgstr "Paleta"
 
@@ -7889,6 +7889,10 @@ msgid "Use the SVG's Color"
 msgstr "Użyj koloru z SVG"
 
 #: src/studio/threads.rs
+msgid "Design threads"
+msgstr "Nici projektu"
+
+#: src/studio/threads.rs
 msgid "No threads yet."
 msgstr "Na razie brak nici."
 
@@ -8937,4 +8941,7 @@ msgstr "Zapytaj ponownie {host}"
 #: src/studio/wlan.rs
 msgid "Connect {name}"
 msgstr "Połącz {name}"
+
+#~ msgid "Android EXP export requires a folder picker."
+#~ msgstr "Eksport EXP na Androidzie wymaga wyboru folderu."
 

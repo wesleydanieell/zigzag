@@ -2693,6 +2693,10 @@ msgid "Stitch toolbar"
 msgstr "针迹工具栏"
 
 #: src/studio/chrome.rs
+msgid "Floating thread palette"
+msgstr "浮动线色板"
+
+#: src/studio/chrome.rs
 msgid "Dock toolbar"
 msgstr "停靠工具栏"
 
@@ -3964,10 +3968,6 @@ msgid_plural "Eyedropper: {n} objects given the thread and stitch settings."
 msgstr[0] "吸管：已将线和针迹设置赋予 {n} 个对象。"
 
 #: src/studio/file_dialog.rs
-msgid "Android EXP export requires a folder picker."
-msgstr "Android 上导出 EXP 需要文件夹选择器。"
-
-#: src/studio/file_dialog.rs
 msgid "Couldn't open file picker: {error}"
 msgstr "无法打开文件选择器：{error}"
 
@@ -5221,7 +5221,7 @@ msgstr "{hex} · 接近 {name}"
 msgid "Palette {n}"
 msgstr "色板 {n}"
 
-#: src/studio/palettes.rs
+#: src/studio/palettes.rs src/studio/threads.rs
 msgid "Palette"
 msgstr "色板"
 
@@ -7715,6 +7715,10 @@ msgid "Use the SVG's Color"
 msgstr "使用 SVG 的颜色"
 
 #: src/studio/threads.rs
+msgid "Design threads"
+msgstr "设计线色"
+
+#: src/studio/threads.rs
 msgid "No threads yet."
 msgstr "还没有绣线。"
 
@@ -8751,4 +8755,7 @@ msgstr "再次询问 {host}"
 #: src/studio/wlan.rs
 msgid "Connect {name}"
 msgstr "连接 {name}"
+
+#~ msgid "Android EXP export requires a folder picker."
+#~ msgstr "Android 上导出 EXP 需要文件夹选择器。"
 

@@ -2704,6 +2704,10 @@ msgid "Stitch toolbar"
 msgstr "Stichleiste"
 
 #: src/studio/chrome.rs
+msgid "Floating thread palette"
+msgstr "Schwebende Garnpalette"
+
+#: src/studio/chrome.rs
 msgid "Dock toolbar"
 msgstr "Leiste andocken"
 
@@ -3995,10 +3999,6 @@ msgstr[0] "Pipette: {n} Objekt hat den Faden und die Sticheinstellungen bekommen
 msgstr[1] "Pipette: {n} Objekte haben den Faden und die Sticheinstellungen bekommen."
 
 #: src/studio/file_dialog.rs
-msgid "Android EXP export requires a folder picker."
-msgstr "Für den EXP-Export unter Android ist eine Ordnerauswahl erforderlich."
-
-#: src/studio/file_dialog.rs
 msgid "Couldn't open file picker: {error}"
 msgstr "Dateiauswahl konnte nicht geöffnet werden: {error}"
 
@@ -5270,7 +5270,7 @@ msgstr "{hex} · ähnlich {name}"
 msgid "Palette {n}"
 msgstr "Palette {n}"
 
-#: src/studio/palettes.rs
+#: src/studio/palettes.rs src/studio/threads.rs
 msgid "Palette"
 msgstr "Palette"
 
@@ -7802,6 +7802,10 @@ msgid "Use the SVG's Color"
 msgstr "SVG-Farbe verwenden"
 
 #: src/studio/threads.rs
+msgid "Design threads"
+msgstr "Garne im Motiv"
+
+#: src/studio/threads.rs
 msgid "No threads yet."
 msgstr "Noch keine Garne."
 
@@ -8844,4 +8848,7 @@ msgstr "{host} erneut fragen"
 #: src/studio/wlan.rs
 msgid "Connect {name}"
 msgstr "{name} verbinden"
+
+#~ msgid "Android EXP export requires a folder picker."
+#~ msgstr "Für den EXP-Export unter Android ist eine Ordnerauswahl erforderlich."
 

@@ -156,12 +156,6 @@ impl Studio {
         let answer = Answer::Ready(req.run());
         #[cfg(target_os = "android")]
         let answer = {
-            // EXP needs two sibling documents, not a single document grant.
-            if then == Then::Export("exp") {
-                self.status =
-                    zigzag::i18n::tr("Android EXP export requires a folder picker.").into();
-                return;
-            }
             let extensions: Vec<String> = req
                 .filters
                 .iter()
@@ -169,6 +163,7 @@ impl Studio {
                 .collect();
             match crate::android_files::begin(
                 req.save,
+                then == Then::Export("exp"),
                 req.file_name.as_deref().unwrap_or(""),
                 &extensions,
             ) {
@@ -243,6 +238,20 @@ impl Studio {
                 self.save(Some(&path));
             }
             Then::Export(ext) => {
+                #[cfg(target_os = "android")]
+                if ext == "exp" {
+                    self.status = match crate::android_files::write_pair(&path, |stage| {
+                        self.export_to(ext, stage)
+                    }) {
+                        Ok(name) => tr!("Exported {file}", file = name),
+                        Err(e) => tr!(
+                            "Couldn't export {file}: {error}",
+                            file = path.display(),
+                            error = e
+                        ),
+                    };
+                    return;
+                }
                 #[cfg(target_os = "android")]
                 let result = crate::android_files::write(&path, |stage| self.export_to(ext, stage));
                 #[cfg(not(target_os = "android"))]
