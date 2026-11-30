@@ -187,3 +187,30 @@ rotation, accessibility and portrait/split-screen need further validation.
 The native Android file picker / safe document persistence and export,
 view-only rotation and complete feature parity remain open; do not claim
 that they are implemented by this iteration.
+
+## Native file workflow and contextual delete
+
+The contextual task bar now has Delete beside Duplicate, using the same
+undoable editor action on both Android and desktop. Verified on the tablet:
+deleting the sun in examples/badge.svg removed it and Undo restored it.
+
+Android File > Open, Place, Save As and single-file Export now use Storage
+Access Framework, with no broad storage permission. The Java FileBridge
+uses provider content URIs and persistable grants, imports to a per-URI
+private snapshot, and validates extensions. Rust keeps using the core
+document/format writers; output is staged before publishing, and a failed
+publish does not replace the last private snapshot or mark the edit saved.
+Opening a different tab while a picker is pending cannot redirect a Save
+As or export. The provider's actual destination write is not guaranteed
+atomic; slow providers may block the Rust event loop on publish. Recent
+files refer to private snapshots; external changes and grant revocation
+need further workflow testing. EXP export remains blocked until a folder
+grant can preserve its accompanying INF file.
+
+Redmi Pad 2 smoke test: canceled Save As, opened badge.svg from Downloads,
+saved a separate editable SVG, and exported PES and DST to Downloads.
+Both files matched the desktop CLI output from the saved SVG byte for
+byte (3265 planned stitches, four colors, three trims). This is one
+design, not a blanket format or machine validation. Physical sewing,
+provider failure/restart, Place/raster import, and other formats need
+further tests. The original untitled document was left untouched.
