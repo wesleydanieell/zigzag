@@ -40,6 +40,8 @@ pub enum Icon {
     Link,
     FlipH,
     FlipV,
+    Undo,
+    Redo,
     RotateLeft,
     RotateRight,
     /// The Rotate tool, as VectorCraft draws it (Lucide's rotate-ccw):
@@ -926,6 +928,14 @@ pub fn paint(p: &Painter, r: Rect, icon: Icon, c: Color32) {
             line(&[(0.05, 0.5), (0.95, 0.5)]);
             closed(&[(0.2, 0.4), (0.8, 0.4), (0.8, 0.08)], None);
             closed(&[(0.2, 0.6), (0.8, 0.6), (0.8, 0.92)], Some(c));
+        }
+        Icon::Undo | Icon::Redo => {
+            let x = |v: f32| if icon == Icon::Undo { v } else { 1.0 - v };
+            line(&[(x(0.34), 0.12), (x(0.08), 0.39), (x(0.34), 0.65)]);
+            let points = [(0.08, 0.39), (0.57, 0.39), (0.73, 0.43), (0.85, 0.52),
+                (0.92, 0.66), (0.91, 0.79), (0.85, 0.89)];
+            let points = points.map(|(v, y)| (x(v), y));
+            line(&points);
         }
         Icon::RotateLeft => {
             arc(0.5, 0.55, 0.34, 0.3 * PI, -PI);

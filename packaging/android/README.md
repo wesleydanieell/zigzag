@@ -24,6 +24,10 @@ Bluetooth or broad storage permission is requested.
 
 - Core and Studio cross-compilation for ARM64.
 - NativeActivity entry point and debug APK packaging.
+- Java StudioActivity window bridge forwards real system bar/cutout insets
+  to the Rust layout, including edge-to-edge Android 15/16.
+- Android toolbar with a consolidated menu, direct Undo/Redo, larger tool
+  targets, scrollable rail and larger playback controls.
 - Existing touch pinch/pan logic and default compact UI.
 - Desktop-only agent programs, updater and quit capability disabled.
 - Native file picking is explicitly unavailable until a Storage Access
@@ -38,8 +42,10 @@ Bluetooth or broad storage permission is requested.
 
 ## Next checkpoints
 
-1. Install and launch on Redmi Pad 2, record logcat and validate drawing,
-   pinch/pan, compact layout, background/foreground and orientation.
+1. Initial install/launch on Redmi Pad 2 passed; user confirmed drawing
+   is usable. Android 16 landscape screenshot confirms the top (70 px)
+   and bottom (36 px) safe areas and restored test document. Validate
+   portrait, split screen, pause/resume, touch flyouts and pen ergonomics.
 2. Add native Android file picker and export using content URIs, not raw paths.
 3. Test PES and DST parity with desktop on representative designs.
 4. Adapt pen/palm rejection, keyboard/IME, touch targets and side panels.

@@ -228,7 +228,7 @@ impl Studio {
                 key = item.key
             )
         };
-        let r = icon_button(ui, item.icon, label, item.active, 30.0).on_hover_text(tip);
+        let r = icon_button(ui, item.icon, label, item.active, crate::chrome::tool_button_size()).on_hover_text(tip);
         // Illustrator's mark for a tool group: a small triangle at the corner.
         let c = r.rect.right_bottom() + Vec2::new(-4.0, -4.0);
         ui.painter().add(egui::Shape::convex_polygon(
@@ -275,7 +275,7 @@ impl Studio {
         let items = self.group_items(g);
         let mut chosen = None;
         let mut tear = false;
-        const ROW: f32 = 28.0;
+        let row = if cfg!(target_os = "android") { 40.0 } else { 28.0 };
         const STRIP: f32 = 14.0;
         let released = ctx.input(|i| i.pointer.primary_released());
         let pointer = ctx.input(|i| i.pointer.latest_pos());
@@ -295,7 +295,7 @@ impl Studio {
                                 .vertical(|ui| {
                                     for (k, it) in items.iter().enumerate() {
                                         let (r, resp) = ui.allocate_exact_size(
-                                            Vec2::new(250.0, ROW),
+                                            Vec2::new(250.0, row),
                                             Sense::click(),
                                         );
                                         resp.widget_info(|| {

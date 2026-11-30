@@ -1420,6 +1420,15 @@ impl Studio {
     /// In-window menus (Linux, Windows). macOS uses the real menu bar.
     pub fn menu_bar(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
+        if cfg!(target_os = "android") {
+            ui.menu_button(tr("Menu"), |ui| {
+                ui.spacing_mut().interact_size.y = 36.0;
+                for (title, entries) in menus() {
+                    ui.menu_button(tr(title), |ui| self.menu_entries(ui, &ctx, &entries));
+                }
+            });
+            return;
+        }
         // Plain menu buttons (not a MenuBar, which claims the whole row).
         ui.scope(|ui| {
             ui.visuals_mut().button_frame = false;

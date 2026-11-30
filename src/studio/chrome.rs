@@ -54,10 +54,27 @@ impl Bars {
 
 /// The bars' sizes in the layout this frame is drawn in.
 pub fn bars(ctx: &egui::Context) -> Bars {
+    if cfg!(target_os = "android") {
+        return Bars {
+            titlebar: 46.0,
+            statusbar: 40.0,
+            tools: 44.0,
+            icon_strip: 44.0,
+        };
+    }
     if crate::theme::compact(ctx) {
         Bars::COMPACT
     } else {
         Bars::STANDARD
+    }
+}
+
+/// The Android tool rail leaves room around a finger or stylus tip.
+pub fn tool_button_size() -> f32 {
+    if cfg!(target_os = "android") {
+        38.0
+    } else {
+        30.0
     }
 }
 
@@ -66,6 +83,7 @@ impl Studio {
         let p = pal_ui(ui);
         let ctx = ui.ctx().clone();
         // The whole bar, its padding at the ends too.
+        let button_size = if cfg!(target_os = "android") { 38.0 } else { 28.0 };
         let rect = ui
             .max_rect()
             .expand2(Vec2::new(f32::from(TITLEBAR_PAD), 0.0));
@@ -92,12 +110,26 @@ impl Studio {
             } else {
                 self.menu_bar(ui);
                 ui.add_space(4.0);
+                if cfg!(target_os = "android") {
+                    for (action, icon, label) in [
+                        (Action::Undo, Icon::Undo, tr("Undo")),
+                        (Action::Redo, Icon::Redo, tr("Redo")),
+                    ] {
+                        let enabled = self.action_enabled(action);
+                        if ui.add_enabled_ui(enabled, |ui| {
+                            icon_button(ui, icon, label, false, 38.0).clicked()
+                        }).inner {
+                            self.run_action(action);
+                        }
+                    }
+                    ui.add_space(4.0);
+                }
             }
             // Only while there's a panel in the left dock to show: the
             // Agent floating, it's empty (the tool strip's Agent button
             // shows and hides the floating chat).
             if !self.panels_in(crate::dock::Place::Left).is_empty()
-                && icon_button(ui, Icon::LeftPanel, tr("Show or Hide Layers"), false, 28.0).clicked()
+                && icon_button(ui, Icon::LeftPanel, tr("Show or Hide Layers"), false, button_size).clicked()
             {
                 self.run_action(Action::ToggleLeftDock);
             }
@@ -105,7 +137,7 @@ impl Studio {
             // and the window's own title, for the Window menu and Mission
             // Control, is kept by `update_title`.)
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if icon_button(ui, Icon::RightPanel, tr("Show or Hide Panels"), false, 28.0).clicked() {
+                if icon_button(ui, Icon::RightPanel, tr("Show or Hide Panels"), false, button_size).clicked() {
                     self.run_action(Action::ToggleRightDock);
                 }
                 ui.add_space(6.0);
@@ -118,14 +150,14 @@ impl Studio {
                     Icon::Share,
                     tr("Share and Export"),
                     self.share.open.is_some(),
-                    28.0,
+                    button_size,
                 );
                 // (The panel hangs from it: see `share.rs`.)
                 self.share.anchor = Some(share.rect);
                 if share.clicked() {
                     self.toggle_share_panel();
                 }
-                let view = icon_button(ui, Icon::ViewOptions, tr("View Options"), false, 28.0);
+                let view = icon_button(ui, Icon::ViewOptions, tr("View Options"), false, button_size);
                 egui::Popup::from_toggle_button_response(&view)
                     .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
                     .show(|ui| {
@@ -230,6 +262,16 @@ impl Studio {
 
     /// The vertical tool strip, Illustrator-style.
     pub fn tool_strip(&mut self, ui: &mut egui::Ui) {
+        if cfg!(target_os = "android") {
+            egui::ScrollArea::vertical().id_salt("android-tool-rail").auto_shrink([false, false])
+                .show(ui, |ui| self.tool_strip_contents(ui));
+        } else {
+            self.tool_strip_contents(ui);
+        }
+    }
+
+    fn tool_strip_contents(&mut self, ui: &mut egui::Ui) {
+        let button_size = tool_button_size();
         let p = pal_ui(ui);
         ui.vertical_centered(|ui| {
             ui.spacing_mut().item_spacing.y = 4.0;
@@ -260,7 +302,7 @@ impl Studio {
                             Icon::RotateTool,
                             trc("tool", "Rotate"),
                             self.tool == Tool::Rotate,
-                            30.0,
+                            button_size,
                         )
                         .on_hover_text(format!("{} (Shift+R)", trc("tool", "Rotate")));
                         if r.clicked() {
@@ -294,7 +336,7 @@ impl Studio {
                 } else {
                     format!("{label} ({})", key.name())
                 };
-                let r = icon_button(ui, icon, label, self.tool == t, 30.0).on_hover_text(tip);
+                let r = icon_button(ui, icon, label, self.tool == t, button_size).on_hover_text(tip);
                 if r.clicked() {
                     self.set_tool(t);
                 }
@@ -304,7 +346,7 @@ impl Studio {
             ui.painter()
                 .hline(r.x_range(), r.center().y, Stroke::new(1.0, p.separator));
             ui.add_space(6.0);
-            if icon_button(ui, Icon::ZoomFit, tr("Zoom to Fit"), false, 30.0).clicked() {
+            if icon_button(ui, Icon::ZoomFit, tr("Zoom to Fit"), false, button_size).clicked() {
                 self.request_fit();
             }
             // The selection's thread, like Illustrator's fill swatch: click
@@ -317,7 +359,7 @@ impl Studio {
             } else {
                 Sense::click()
             };
-            let (r, resp) = ui.allocate_exact_size(Vec2::splat(24.0), sense);
+            let (r, resp) = ui.allocate_exact_size(Vec2::splat(if cfg!(target_os = "android") { 34.0 } else { 24.0 }), sense);
             resp.widget_info(|| {
                 egui::WidgetInfo::labeled(
                     egui::Role::Button,
@@ -400,6 +442,9 @@ impl Studio {
                 }
             }
             // At the bottom, apart from the tools: the agent's panel.
+            if !crate::platform::PROGRAMS {
+                return;
+            }
             ui.with_layout(egui::Layout::bottom_up(egui::Align::Center), |ui| {
                 ui.add_space(10.0);
                 let on = self.agent_showing();
@@ -466,7 +511,7 @@ impl Studio {
                     icon,
                     if self.playing { tr("Pause") } else { tr("Play") },
                     false,
-                    22.0,
+                    if cfg!(target_os = "android") { 32.0 } else { 22.0 },
                 )
                 .on_hover_text(tr("Play the stitch-out (Space)"))
                 .clicked()
@@ -479,7 +524,7 @@ impl Studio {
             let pos = self.player.unwrap_or(total).min(total);
             ui.spacing_mut().item_spacing.x = 2.0;
             ui.add_enabled_ui(pos > 0, |ui| {
-                if icon_button(ui, Icon::ChevronLeft, tr("Previous Stop"), false, 20.0)
+                if icon_button(ui, Icon::ChevronLeft, tr("Previous Stop"), false, if cfg!(target_os = "android") { 30.0 } else { 20.0 })
                     .on_hover_text(tr("Back to where this stop began (,)"))
                     .clicked()
                 {
@@ -489,7 +534,7 @@ impl Studio {
             self.stitch_bar(ui, 220.0);
             let pos = self.player.unwrap_or(total).min(total);
             ui.add_enabled_ui(pos < total, |ui| {
-                if icon_button(ui, Icon::ChevronRight, tr("Next Stop"), false, 20.0)
+                if icon_button(ui, Icon::ChevronRight, tr("Next Stop"), false, if cfg!(target_os = "android") { 30.0 } else { 20.0 })
                     .on_hover_text(tr("On to where this stop ends, where the machine stops (.)"))
                     .clicked()
                 {
