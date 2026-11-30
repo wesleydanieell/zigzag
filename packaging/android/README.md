@@ -151,3 +151,39 @@ Verified by ADB screenshots: moving Layers and the Shapes popup retains the
 rail icon and leaves the canvas unchanged. 63 dock tests and 8 touch tests
 passed; direct tool-icon detachment and physical stylus ergonomics still
 need manual validation after the final adjustment.
+
+## Command wheel, stable resizing and extra gestures
+
+The optional command controller is now a radial Shift / Alt / Ctrl wheel
+(see Affinity's Command Controller documentation linked above). Tap a
+sector to latch/unlatch, hold it for a temporary modifier, or slide from
+the center toward the sector and release outside the ring to latch it.
+Tap the center to clear; hold the center for 450 ms before moving to
+reposition. Position is saved relative to the canvas, not absolute device
+pixels. It has its own native contact route, so pressing it does not
+claim the canvas's emulated pointer. Locks combine; focus loss cancels
+a temporary hold. Existing modifier consumers in selection, shapes,
+pen, curvature, lasso, build tools, measure and eyedropper are reused.
+Virtual modifiers do not synthesize global keyboard shortcuts.
+
+Floating resize captures the initial rendered rectangle and clamps the
+moving edges. The opposite top corner is fixed. Right-attached popups
+resize from bottom-left; other floating windows from bottom-right.
+The previous incremental anchor drift is removed.
+
+Touch & Pen settings now include fast inward pinch to fit (opt-in),
+long press context menu or mapped action, and independent primary /
+secondary pen button mappings (disabled by default; hover only and
+only when the Android driver reports a stylus button event). A rapid
+pinch must shrink to half its original spread, without large translation
+or cancellation; no change to document geometry. The canceled-palm /
+new-pen-same-frame regression preserves the new pen press.
+
+Tests: 64 dock, 10 touch and 3 wheel tests passed. Device checks:
+right-side Layers resize kept the opposite corner fixed; wheel displayed,
+latched Shift via tap and unlocked via outward swipe. Actual simultaneous
+finger+Smart Pen, button events, long press in pen mode, fast pinch,
+rotation, accessibility and portrait/split-screen need further validation.
+The native Android file picker / safe document persistence and export,
+view-only rotation and complete feature parity remain open; do not claim
+that they are implemented by this iteration.

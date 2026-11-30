@@ -54,3 +54,11 @@ Cargo's patch applies to the shared winit version; no non-Android backend
 has been edited. Rebase these two changes when upgrading winit, or remove
 the patch once upstream provides equivalent source/cancellation support.
 The full crate source is retained for reproducible offline builds.
+
+The tablet command wheel adds an independent circular contact route to the
+same Android-only winit patch. A contact beginning in the visible wheel
+is consumed before pointer emulation and can hold a modifier concurrently
+with a precision pointer. OS cancellations still take precedence; disabling
+the region clears its pending input. Stylus hover button rising edges are
+also exposed, separately from active strokes. No non-Android backend is
+changed. Retain these contracts when rebasing the local patch.
