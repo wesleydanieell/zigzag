@@ -6602,7 +6602,7 @@ impl Studio {
             }
             // (Connect and Blend, which trade cuts for thread that shows,
             // are in Object › Simplify Design…, with what they save.)
-            fm.row(tr("Preview on"), |ui, lid| {
+            fm.row_with_label_width(tr("Preview on"), 104.0, |ui, lid| {
                 ui.color_edit_button_srgb(&mut self.doc.settings.cloth)
                     .labelled_by(lid)
                     .on_hover_text(tr("Your hat's color, for the preview (saved with the design; doesn't change the stitches)"));

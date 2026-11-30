@@ -1414,15 +1414,16 @@ mod fits {
     /// And in each real translation, as it is.
     #[test]
     fn each_translation_fits() {
+        let mut failures = Vec::new();
         for l in i18n::LANGUAGES {
             let found = check(Some(l.code));
-            assert!(
-                found.is_empty(),
-                "Text that doesn't fit in {} (ZIGZAG_LANG={}):\n{}",
-                l.name,
-                l.code,
-                found.join("\n")
-            );
+            if !found.is_empty() {
+                failures.push(format!(
+                    "Text that doesn't fit in {} (ZIGZAG_LANG={}):\n{}",
+                    l.name, l.code, found.join("\n")
+                ));
+            }
         }
+        assert!(failures.is_empty(), "{}", failures.join("\n\n"));
     }
 }
