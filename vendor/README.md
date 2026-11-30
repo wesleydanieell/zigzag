@@ -44,14 +44,14 @@ source at commit e9809ef54b18499bb4f2cac945719ecc2a61061b, Apache-2.0
 
 The released Android backend flattens stylus, eraser, mouse and finger
 contacts to the same Touch representation. The small local change is
-confined to src/platform_impl/android/mod.rs and src/platform/android.rs:
+confined to src/platform_impl/android/{mod,contact_router}.rs and src/platform/android.rs:
 - preserve the precision-pointer identity in bit 63 of the touch ID;
 - honor Android FLAG_CANCELED and ToolType::Palm;
 - optionally cancel and suppress finger contacts while a precision
   pointer is present. A suppressed contact must lift before re-entering.
 
 The patch is scoped to packaging/android/Cargo.toml; desktop Cargo
-resolution uses the original crates.io release. Rebase these two changes when upgrading winit, or remove
+resolution uses the original crates.io release. Rebase these Android changes when upgrading winit, or remove
 the patch once upstream provides equivalent source/cancellation support.
 The full crate source is retained for reproducible offline builds.
 

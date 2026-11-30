@@ -284,7 +284,8 @@ impl Studio {
         {
             let c = area.response.rect.center();
             let k = ctx.pixels_per_point() as f64;
-            let visible = !egui::Popup::is_any_open(ctx)
+            let visible = ctx.input(|i| i.focused)
+                && !egui::Popup::is_any_open(ctx)
                 && ctx.memory(|m| m.top_modal_layer().is_none())
                 && (wheel.contact.is_some() || ctx.layer_id_at(c) == Some(area.response.layer_id));
             winit::platform::android::set_command_region(visible.then_some((

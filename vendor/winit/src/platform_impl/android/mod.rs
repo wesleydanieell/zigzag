@@ -35,48 +35,21 @@ pub(crate) use crate::icon::NoIcon as PlatformIcon;
 // ZigZag Android extension: keep source identity through winit::Touch.
 pub static STYLUS_BUTTONS: AtomicU8 = AtomicU8::new(0);
 pub static REJECT_TOUCH_WITH_PEN: AtomicBool = AtomicBool::new(true);
-// A deliberately captured contact on the command wheel never becomes
-// egui's emulated mouse pointer. The pen can continue to edit independently.
-#[derive(Default)]
-pub struct CommandInput {
-    pub region: Option<(f64, f64, f64)>,
-    active: Option<u64>,
-    pub events: Vec<(event::TouchPhase, f64, f64, i64)>,
-}
-pub static COMMAND_INPUT: Mutex<CommandInput> = Mutex::new(CommandInput {
-    region: None, active: None, events: Vec::new(),
-});
+mod contact_router;
+use contact_router::{Contact, Contacts, Phase, contact_id, PRECISION_ID};
+pub use contact_router::CommandInput;
+pub static COMMAND_INPUT: Mutex<CommandInput> = Mutex::new(CommandInput::new());
 
-impl CommandInput {
-    pub fn set_region(&mut self, region: Option<(f64, f64, f64)>) {
-        self.region = region;
-        if region.is_none() {
-            self.active = None;
-            self.events.clear();
+impl From<Phase> for event::TouchPhase {
+    fn from(phase: Phase) -> Self {
+        match phase {
+            Phase::Started => Self::Started,
+            Phase::Moved => Self::Moved,
+            Phase::Ended => Self::Ended,
+            Phase::Cancelled => Self::Cancelled,
         }
     }
-    fn capture(&mut self, id: u64, phase: event::TouchPhase, x: f64, y: f64, time: i64) -> bool {
-        if phase == event::TouchPhase::Started && self.active.is_none()
-            && self.region.is_some_and(|(cx,cy,r)| (x-cx).hypot(y-cy) <= r)
-        {
-            self.active = Some(id);
-        }
-        if self.active != Some(id) { return false; }
-        // Coalesce motion, but preserve transitions.
-        if phase == event::TouchPhase::Moved
-            && self.events.last().is_some_and(|e| e.0 == event::TouchPhase::Moved)
-        {
-            self.events.pop();
-        }
-        self.events.push((phase,x,y,time));
-        if matches!(phase, event::TouchPhase::Ended | event::TouchPhase::Cancelled) {
-            self.active = None;
-        }
-        true
-    }
 }
-
-const PRECISION_ID: u64 = 1 << 63;
 static HAS_FOCUS: AtomicBool = AtomicBool::new(true);
 
 /// Returns the minimum `Option<Duration>`, taking into account that `None`
@@ -188,7 +161,7 @@ pub struct EventLoop<T: 'static> {
     cause: StartCause,
     ignore_volume_keys: bool,
     combining_accent: Option<char>,
-    accepted_touch: std::collections::HashMap<u64, PhysicalPosition<f64>>,
+    accepted_touch: Contacts,
     stylus_buttons: u8,
 }
 
@@ -264,6 +237,7 @@ impl<T: 'static> EventLoop<T> {
                     callback(event::Event::Resumed, self.window_target());
                 },
                 MainEvent::TerminateWindow { .. } => {
+                    self.reset_contacts(callback);
                     callback(event::Event::Suspended, self.window_target());
                 },
                 MainEvent::WindowResized { .. } => resized = true,
@@ -282,6 +256,7 @@ impl<T: 'static> EventLoop<T> {
                     );
                 },
                 MainEvent::LostFocus => {
+                    self.reset_contacts(callback);
                     HAS_FOCUS.store(false, Ordering::Relaxed);
                     callback(
                         event::Event::WindowEvent {
@@ -328,6 +303,7 @@ impl<T: 'static> EventLoop<T> {
                     warn!("TODO: forward saveState notification to application");
                 },
                 MainEvent::Pause => {
+                    self.reset_contacts(callback);
                     debug!("App Paused - stopped running");
                     self.running = false;
                 },
@@ -411,6 +387,33 @@ impl<T: 'static> EventLoop<T> {
         self.pending_redraw = pending_redraw;
     }
 
+    fn cancel_contacts<F>(&mut self, callback: &mut F, predicate: impl Fn(u64, Contact) -> bool)
+    where
+        F: FnMut(event::Event<T>, &RootAEL),
+    {
+        for (id, at) in self.accepted_touch.cancel_where(predicate) {
+            callback(event::Event::WindowEvent {
+                window_id: window::WindowId(WindowId),
+                event: event::WindowEvent::Touch(event::Touch {
+                    device_id: event::DeviceId(DeviceId(at.device)),
+                    phase: event::TouchPhase::Cancelled,
+                    location: PhysicalPosition::new(at.x, at.y),
+                    id, force: None,
+                }),
+            }, self.window_target());
+        }
+    }
+
+    fn reset_contacts<F>(&mut self, callback: &mut F)
+    where
+        F: FnMut(event::Event<T>, &RootAEL),
+    {
+        self.cancel_contacts(callback, |_, _| true);
+        COMMAND_INPUT.lock().unwrap().reset();
+        self.stylus_buttons = 0;
+        STYLUS_BUTTONS.store(0, Ordering::Relaxed);
+    }
+
     fn handle_input_event<F>(
         &mut self,
         android_app: &AndroidApp,
@@ -423,6 +426,9 @@ impl<T: 'static> EventLoop<T> {
         let mut input_status = InputStatus::Handled;
         match event {
             InputEvent::MotionEvent(motion_event) => {
+                if !self.running || !HAS_FOCUS.load(Ordering::Relaxed) {
+                    return input_status;
+                }
                 let window_id = window::WindowId(WindowId);
                 let device_id = event::DeviceId(DeviceId(motion_event.device_id()));
 
@@ -443,85 +449,65 @@ impl<T: 'static> EventLoop<T> {
                     }
                 }
                 let phase = match motion_event.action() {
-                    MotionAction::Down | MotionAction::PointerDown => {
-                        Some(event::TouchPhase::Started)
-                    },
-                    MotionAction::Up | MotionAction::PointerUp => Some(event::TouchPhase::Ended),
-                    MotionAction::Move => Some(event::TouchPhase::Moved),
-                    MotionAction::Cancel => Some(event::TouchPhase::Cancelled),
-                    _ => {
-                        None // TODO mouse events
-                    },
+                    MotionAction::Down | MotionAction::PointerDown => Some(Phase::Started),
+                    MotionAction::Up | MotionAction::PointerUp => Some(Phase::Ended),
+                    MotionAction::Move => Some(Phase::Moved),
+                    MotionAction::Cancel => Some(Phase::Cancelled),
+                    _ => None,
                 };
                 if let Some(phase) = phase {
+                    let device = motion_event.device_id();
+                    if phase == Phase::Cancelled {
+                        self.cancel_contacts(callback, |_, at| at.device == device);
+                        COMMAND_INPUT.lock().unwrap().cancel_where(|at| at.device == device);
+                        self.stylus_buttons = 0;
+                        STYLUS_BUTTONS.store(0, Ordering::Relaxed);
+                        self.redraw_flag.setter().set();
+                        return input_status;
+                    }
                     let pen = |p: &android_activity::input::Pointer<'_>| {
                         matches!(p.tool_type(), ToolType::Stylus | ToolType::Eraser | ToolType::Mouse)
                     };
-                    let contact_pen = motion_event.pointers().any(|p| pen(&p));
-                    let reject = REJECT_TOUCH_WITH_PEN.load(Ordering::Relaxed) && contact_pen;
+                    let reject = REJECT_TOUCH_WITH_PEN.load(Ordering::Relaxed)
+                        && (self.accepted_touch.has_precision()
+                            || motion_event.pointers().any(|p| pen(&p)));
                     let canceled = motion_event.flags().0 & 0x20 != 0; // Android FLAG_CANCELED
-                    // A pen gets priority over fingers already resting on the screen.
                     if reject {
-                        let fingers: Vec<_> = self.accepted_touch.iter()
-                            .filter(|(id, _)| **id & PRECISION_ID == 0)
-                            .map(|(&id, &location)| (id, location)).collect();
-                        for (id, location) in fingers {
-                            self.accepted_touch.remove(&id);
-                            callback(event::Event::WindowEvent { window_id,
-                                event: event::WindowEvent::Touch(event::Touch {
-                                    device_id, phase: event::TouchPhase::Cancelled,
-                                    location, id, force: None,
-                                }),
-                            }, self.window_target());
-                        }
+                        self.cancel_contacts(callback, |id, _| id & PRECISION_ID == 0);
                     }
                     let pointers: Box<dyn Iterator<Item = android_activity::input::Pointer<'_>>> =
                         match phase {
-                            event::TouchPhase::Started | event::TouchPhase::Ended => Box::new(
+                            Phase::Started | Phase::Ended => Box::new(
                                 std::iter::once(motion_event.pointer_at_index(motion_event.pointer_index()))),
                             _ => Box::new(motion_event.pointers()),
                         };
                     for pointer in pointers {
-                        let raw = pointer.pointer_id() as u64;
                         let precision = pen(&pointer);
-                        let id = raw | if precision { PRECISION_ID } else { 0 };
-                        let location = PhysicalPosition { x: pointer.x() as f64, y: pointer.y() as f64 };
+                        let id = contact_id(device, pointer.pointer_id(), precision);
+                        let at = Contact { device, x: pointer.x() as f64, y: pointer.y() as f64 };
                         let palm = pointer.tool_type() == ToolType::Palm;
-                        let mut phase = phase;
-                        let wheel_phase = if palm || canceled && phase == event::TouchPhase::Ended {
-                            event::TouchPhase::Cancelled
+                        let phase = if palm || (canceled && phase == Phase::Ended) {
+                            Phase::Cancelled
                         } else { phase };
-                        if COMMAND_INPUT.lock().unwrap().capture(raw, wheel_phase, location.x, location.y, motion_event.event_time()) {
+                        // A wheel contact belongs to a finger, never a stylus
+                        // or mouse. A palm reclassification still cancels it.
+                        if !precision && COMMAND_INPUT.lock().unwrap().capture(
+                            id, phase, at, motion_event.event_time(),
+                            pointer.tool_type() == ToolType::Finger,
+                        ) {
                             self.redraw_flag.setter().set();
                             continue;
                         }
-                        if palm || (reject && !precision) {
-                            // A driver can reclassify an active finger as a palm.
-                            if self.accepted_touch.remove(&id).is_none() { continue; }
-                            phase = event::TouchPhase::Cancelled;
-                        } else if canceled && phase == event::TouchPhase::Ended {
-                            phase = event::TouchPhase::Cancelled;
-                        }
-                        match phase {
-                            event::TouchPhase::Started => { self.accepted_touch.insert(id, location); }
-                            event::TouchPhase::Moved => {
-                                if let Some(at) = self.accepted_touch.get_mut(&id) { *at = location; }
-                                else { continue; }
-                            }
-                            _ => {
-                                if !palm && !(reject && !precision) && self.accepted_touch.remove(&id).is_none() {
-                                    continue;
-                                }
-                            }
-                        }
+                        let Some(phase) = self.accepted_touch.route(id, at, phase, palm || (reject && !precision))
+                            else { continue; };
                         callback(event::Event::WindowEvent { window_id,
                             event: event::WindowEvent::Touch(event::Touch {
-                                device_id, phase, location, id,
+                                device_id, phase: phase.into(),
+                                location: PhysicalPosition::new(at.x, at.y), id,
                                 force: Some(Force::Normalized(pointer.pressure() as f64)),
                             }),
                         }, self.window_target());
                     }
-                    if motion_event.action() == MotionAction::Cancel { self.accepted_touch.clear(); }
                 }
             },
             InputEvent::KeyEvent(key) => {

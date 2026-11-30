@@ -202,6 +202,7 @@ pub fn set_command_region(region: Option<(f64, f64, f64)>) {
 /// Drain independent controller events, including canceled contacts.
 pub fn take_command_events() -> Vec<(crate::event::TouchPhase, f64, f64, i64)> {
     std::mem::take(&mut crate::platform_impl::COMMAND_INPUT.lock().unwrap().events)
+        .into_iter().map(|(phase, x, y, time)| (phase.into(), x, y, time)).collect()
 }
 
 /// Pressed hover buttons (bit 0 primary, bit 1 secondary), consumed once.

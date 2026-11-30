@@ -16,6 +16,10 @@ use crate::commands::Action;
 
 #[cfg(any(target_os = "android", test))]
 mod tablet;
+// Run the actual native Android contact policy in the host regression suite.
+#[cfg(test)]
+#[path = "../../vendor/winit/src/platform_impl/android/contact_router.rs"]
+mod android_contact_router;
 /// Native Android adapter marks precision pointers with this bit.
 const PRECISION_ID: u64 = 1 << 63;
 
