@@ -2441,12 +2441,7 @@ impl Studio {
             .exact_size(bars.tools)
             .resizable(false)
             .frame(egui::Frame::new().fill(pal.dock))
-            .show(ui, |ui| {
-                if self.transforming_reference() {
-                    ui.disable();
-                }
-                self.tool_strip(ui);
-            });
+            .show(ui, |ui| self.tool_strip(ui));
         // The docks: full panels, or collapsed to a strip of icons.
         self.tidy_agent_dock();
         use crate::dock::Place;
@@ -2462,6 +2457,20 @@ impl Studio {
             }
         }
         for side in [Place::Left, Place::Right] {
+            if self.transforming_reference() && side == Place::Right {
+                egui::Panel::right("reference-transform-dock")
+                    .default_size(RIGHT_DOCK_START).min_size(270.).max_size(460.)
+                    .frame(egui::Frame::new().fill(pal.dock).inner_margin(8.))
+                    .show(ui, |ui| {
+                        egui::ScrollArea::vertical().show(ui, |ui| {
+                            self.reference_layers(ui);
+                            ui.heading(tr("Transform"));
+                            ui.separator();
+                            self.reference_transform(ui);
+                        });
+                    });
+                continue;
+            }
             if !self.dock_shown(side) {
                 continue;
             }
@@ -2580,7 +2589,6 @@ impl Studio {
         self.swatch_window(&ctx);
         self.share_window(&ctx);
         self.library_window(&ctx);
-        self.reference_window(&ctx);
         self.shape_window(&ctx);
         self.rotate_window(&ctx);
         self.trace_window(&ctx);

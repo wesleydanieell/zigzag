@@ -607,7 +607,7 @@ msgstr "Sorunlar"
 msgid "Stitch"
 msgstr "Dikiş"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/app.rs src/studio/commands.rs src/studio/dock.rs
 msgid "Transform"
 msgstr "Dönüştür"
 
@@ -5553,6 +5553,10 @@ msgid "Couldn't join the paths: {error}"
 msgstr "Yollar birleştirilemedi: {error}"
 
 #: src/studio/references.rs
+msgid "Reference Selection"
+msgstr "Referans seçimi"
+
+#: src/studio/references.rs
 msgid "Reference image imported."
 msgstr "Referans görseli içe aktarıldı."
 
@@ -5573,8 +5577,12 @@ msgid "Edit reference…"
 msgstr "Referansı düzenle…"
 
 #: src/studio/references.rs
-msgid "Edit reference image"
-msgstr "Referans görselini düzenle"
+msgid "Select a reference image."
+msgstr "Bir referans görseli seçin."
+
+#: src/studio/references.rs
+msgid "Lock proportions"
+msgstr "Oranları kilitle"
 
 #: src/studio/references.rs
 msgid "X (mm)"
@@ -5593,16 +5601,12 @@ msgid "Height (mm)"
 msgstr "Yükseklik (mm)"
 
 #: src/studio/references.rs
-msgid "Aspect ratio locked"
-msgstr "En boy oranı kilitli"
-
-#: src/studio/references.rs
 msgid "Opacity"
 msgstr "Opaklık"
 
 #: src/studio/references.rs
-msgid "Transform on Canvas"
-msgstr "Tuvalde dönüştür"
+msgid "Reset proportions"
+msgstr "Oranları sıfırla"
 
 #: src/studio/references.rs
 msgid "Remove reference"

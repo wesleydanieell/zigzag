@@ -607,7 +607,7 @@ msgstr "问题"
 msgid "Stitch"
 msgstr "针迹"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/app.rs src/studio/commands.rs src/studio/dock.rs
 msgid "Transform"
 msgstr "变换"
 
@@ -5487,6 +5487,10 @@ msgid "Couldn't join the paths: {error}"
 msgstr "无法连接路径：{error}"
 
 #: src/studio/references.rs
+msgid "Reference Selection"
+msgstr "参考图选择"
+
+#: src/studio/references.rs
 msgid "Reference image imported."
 msgstr "参考图像已导入。"
 
@@ -5507,8 +5511,12 @@ msgid "Edit reference…"
 msgstr "编辑参考图像…"
 
 #: src/studio/references.rs
-msgid "Edit reference image"
-msgstr "编辑参考图像"
+msgid "Select a reference image."
+msgstr "请选择参考图像。"
+
+#: src/studio/references.rs
+msgid "Lock proportions"
+msgstr "锁定比例"
 
 #: src/studio/references.rs
 msgid "X (mm)"
@@ -5527,16 +5535,12 @@ msgid "Height (mm)"
 msgstr "高度 (mm)"
 
 #: src/studio/references.rs
-msgid "Aspect ratio locked"
-msgstr "锁定宽高比"
-
-#: src/studio/references.rs
 msgid "Opacity"
 msgstr "不透明度"
 
 #: src/studio/references.rs
-msgid "Transform on Canvas"
-msgstr "在画布上变换"
+msgid "Reset proportions"
+msgstr "重置比例"
 
 #: src/studio/references.rs
 msgid "Remove reference"

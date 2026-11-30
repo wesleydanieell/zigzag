@@ -235,6 +235,17 @@ impl Studio {
             ui.spacing_mut().item_spacing.y = 4.0;
             ui.add_space(8.0);
             for (t, label, key) in TOOLS {
+                if t == Tool::Select {
+                    let active = self.transforming_reference();
+                    ui.add_enabled_ui(!active, |ui| {
+                        if icon_button(ui, Icon::Select, trc("tool", label), self.tool == t && !active, 30.).on_hover_text(format!("{} ({})",trc("tool",label),key.name())).clicked() {
+                            self.set_tool(t);
+                        }
+                    });
+                    self.reference_cursor_button(ui);
+                    if active { ui.disable(); }
+                    continue;
+                }
                 // Groups: the Pen's (Pen, Add / Delete Anchor Point, Anchor
                 // Point) and the shapes', each in one slot with a flyout.
                 match t {

@@ -607,7 +607,7 @@ msgstr "問題"
 msgid "Stitch"
 msgstr "ステッチ"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/app.rs src/studio/commands.rs src/studio/dock.rs
 msgid "Transform"
 msgstr "変形"
 
@@ -5487,6 +5487,10 @@ msgid "Couldn't join the paths: {error}"
 msgstr "パスを連結できませんでした：{error}"
 
 #: src/studio/references.rs
+msgid "Reference Selection"
+msgstr "参照画像選択"
+
+#: src/studio/references.rs
 msgid "Reference image imported."
 msgstr "参照画像を読み込みました。"
 
@@ -5507,8 +5511,12 @@ msgid "Edit reference…"
 msgstr "参照画像を編集…"
 
 #: src/studio/references.rs
-msgid "Edit reference image"
-msgstr "参照画像を編集"
+msgid "Select a reference image."
+msgstr "参照画像を選択してください。"
+
+#: src/studio/references.rs
+msgid "Lock proportions"
+msgstr "縦横比を固定"
 
 #: src/studio/references.rs
 msgid "X (mm)"
@@ -5527,16 +5535,12 @@ msgid "Height (mm)"
 msgstr "高さ (mm)"
 
 #: src/studio/references.rs
-msgid "Aspect ratio locked"
-msgstr "縦横比を固定"
-
-#: src/studio/references.rs
 msgid "Opacity"
 msgstr "不透明度"
 
 #: src/studio/references.rs
-msgid "Transform on Canvas"
-msgstr "キャンバスで変形"
+msgid "Reset proportions"
+msgstr "縦横比をリセット"
 
 #: src/studio/references.rs
 msgid "Remove reference"

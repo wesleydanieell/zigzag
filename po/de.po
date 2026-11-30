@@ -607,7 +607,7 @@ msgstr "Probleme"
 msgid "Stitch"
 msgstr "Stich"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/app.rs src/studio/commands.rs src/studio/dock.rs
 msgid "Transform"
 msgstr "Transformieren"
 
@@ -5553,6 +5553,10 @@ msgid "Couldn't join the paths: {error}"
 msgstr "Die Pfade konnten nicht verbunden werden: {error}"
 
 #: src/studio/references.rs
+msgid "Reference Selection"
+msgstr "Referenzauswahl"
+
+#: src/studio/references.rs
 msgid "Reference image imported."
 msgstr "Referenzbild importiert."
 
@@ -5573,8 +5577,12 @@ msgid "Edit reference…"
 msgstr "Referenz bearbeiten…"
 
 #: src/studio/references.rs
-msgid "Edit reference image"
-msgstr "Referenzbild bearbeiten"
+msgid "Select a reference image."
+msgstr "Referenzbild auswählen."
+
+#: src/studio/references.rs
+msgid "Lock proportions"
+msgstr "Proportionen sperren"
 
 #: src/studio/references.rs
 msgid "X (mm)"
@@ -5593,16 +5601,12 @@ msgid "Height (mm)"
 msgstr "Höhe (mm)"
 
 #: src/studio/references.rs
-msgid "Aspect ratio locked"
-msgstr "Seitenverhältnis gesperrt"
-
-#: src/studio/references.rs
 msgid "Opacity"
 msgstr "Deckkraft"
 
 #: src/studio/references.rs
-msgid "Transform on Canvas"
-msgstr "Auf der Arbeitsfläche transformieren"
+msgid "Reset proportions"
+msgstr "Proportionen zurücksetzen"
 
 #: src/studio/references.rs
 msgid "Remove reference"

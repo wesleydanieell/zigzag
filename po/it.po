@@ -607,7 +607,7 @@ msgstr "Problemi"
 msgid "Stitch"
 msgstr "Punto"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/app.rs src/studio/commands.rs src/studio/dock.rs
 msgid "Transform"
 msgstr "Trasforma"
 
@@ -5553,6 +5553,10 @@ msgid "Couldn't join the paths: {error}"
 msgstr "Impossibile unire i tracciati: {error}"
 
 #: src/studio/references.rs
+msgid "Reference Selection"
+msgstr "Selezione riferimento"
+
+#: src/studio/references.rs
 msgid "Reference image imported."
 msgstr "Immagine di riferimento importata."
 
@@ -5573,8 +5577,12 @@ msgid "Edit reference…"
 msgstr "Modifica riferimento…"
 
 #: src/studio/references.rs
-msgid "Edit reference image"
-msgstr "Modifica immagine di riferimento"
+msgid "Select a reference image."
+msgstr "Seleziona un’immagine di riferimento."
+
+#: src/studio/references.rs
+msgid "Lock proportions"
+msgstr "Blocca proporzioni"
 
 #: src/studio/references.rs
 msgid "X (mm)"
@@ -5593,16 +5601,12 @@ msgid "Height (mm)"
 msgstr "Altezza (mm)"
 
 #: src/studio/references.rs
-msgid "Aspect ratio locked"
-msgstr "Proporzioni bloccate"
-
-#: src/studio/references.rs
 msgid "Opacity"
 msgstr "Opacità"
 
 #: src/studio/references.rs
-msgid "Transform on Canvas"
-msgstr "Trasforma sulla tela"
+msgid "Reset proportions"
+msgstr "Ripristina proporzioni"
 
 #: src/studio/references.rs
 msgid "Remove reference"

@@ -607,7 +607,7 @@ msgstr "문제"
 msgid "Stitch"
 msgstr "스티치"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/app.rs src/studio/commands.rs src/studio/dock.rs
 msgid "Transform"
 msgstr "변형"
 
@@ -5487,6 +5487,10 @@ msgid "Couldn't join the paths: {error}"
 msgstr "패스를 연결할 수 없습니다: {error}"
 
 #: src/studio/references.rs
+msgid "Reference Selection"
+msgstr "참조 이미지 선택"
+
+#: src/studio/references.rs
 msgid "Reference image imported."
 msgstr "참조 이미지를 가져왔습니다."
 
@@ -5507,8 +5511,12 @@ msgid "Edit reference…"
 msgstr "참조 편집…"
 
 #: src/studio/references.rs
-msgid "Edit reference image"
-msgstr "참조 이미지 편집"
+msgid "Select a reference image."
+msgstr "참조 이미지를 선택하세요."
+
+#: src/studio/references.rs
+msgid "Lock proportions"
+msgstr "비율 잠금"
 
 #: src/studio/references.rs
 msgid "X (mm)"
@@ -5527,16 +5535,12 @@ msgid "Height (mm)"
 msgstr "높이 (mm)"
 
 #: src/studio/references.rs
-msgid "Aspect ratio locked"
-msgstr "가로세로 비율 잠금"
-
-#: src/studio/references.rs
 msgid "Opacity"
 msgstr "불투명도"
 
 #: src/studio/references.rs
-msgid "Transform on Canvas"
-msgstr "캔버스에서 변형"
+msgid "Reset proportions"
+msgstr "비율 초기화"
 
 #: src/studio/references.rs
 msgid "Remove reference"

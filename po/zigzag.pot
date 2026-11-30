@@ -604,7 +604,7 @@ msgstr ""
 msgid "Stitch"
 msgstr ""
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/app.rs src/studio/commands.rs src/studio/dock.rs
 msgid "Transform"
 msgstr ""
 
@@ -5550,6 +5550,10 @@ msgid "Couldn't join the paths: {error}"
 msgstr ""
 
 #: src/studio/references.rs
+msgid "Reference Selection"
+msgstr ""
+
+#: src/studio/references.rs
 msgid "Reference image imported."
 msgstr ""
 
@@ -5570,7 +5574,11 @@ msgid "Edit reference…"
 msgstr ""
 
 #: src/studio/references.rs
-msgid "Edit reference image"
+msgid "Select a reference image."
+msgstr ""
+
+#: src/studio/references.rs
+msgid "Lock proportions"
 msgstr ""
 
 #: src/studio/references.rs
@@ -5590,15 +5598,11 @@ msgid "Height (mm)"
 msgstr ""
 
 #: src/studio/references.rs
-msgid "Aspect ratio locked"
-msgstr ""
-
-#: src/studio/references.rs
 msgid "Opacity"
 msgstr ""
 
 #: src/studio/references.rs
-msgid "Transform on Canvas"
+msgid "Reset proportions"
 msgstr ""
 
 #: src/studio/references.rs

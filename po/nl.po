@@ -607,7 +607,7 @@ msgstr "Problemen"
 msgid "Stitch"
 msgstr "Steek"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/app.rs src/studio/commands.rs src/studio/dock.rs
 msgid "Transform"
 msgstr "Transformeer"
 
@@ -5553,6 +5553,10 @@ msgid "Couldn't join the paths: {error}"
 msgstr "Kan de paden niet verbinden: {error}"
 
 #: src/studio/references.rs
+msgid "Reference Selection"
+msgstr "Referentieselectie"
+
+#: src/studio/references.rs
 msgid "Reference image imported."
 msgstr "Referentieafbeelding geïmporteerd."
 
@@ -5573,8 +5577,12 @@ msgid "Edit reference…"
 msgstr "Referentie bewerken…"
 
 #: src/studio/references.rs
-msgid "Edit reference image"
-msgstr "Referentieafbeelding bewerken"
+msgid "Select a reference image."
+msgstr "Selecteer een referentieafbeelding."
+
+#: src/studio/references.rs
+msgid "Lock proportions"
+msgstr "Verhoudingen vergrendelen"
 
 #: src/studio/references.rs
 msgid "X (mm)"
@@ -5593,16 +5601,12 @@ msgid "Height (mm)"
 msgstr "Hoogte (mm)"
 
 #: src/studio/references.rs
-msgid "Aspect ratio locked"
-msgstr "Beeldverhouding vergrendeld"
-
-#: src/studio/references.rs
 msgid "Opacity"
 msgstr "Dekking"
 
 #: src/studio/references.rs
-msgid "Transform on Canvas"
-msgstr "Op het canvas transformeren"
+msgid "Reset proportions"
+msgstr "Verhoudingen herstellen"
 
 #: src/studio/references.rs
 msgid "Remove reference"

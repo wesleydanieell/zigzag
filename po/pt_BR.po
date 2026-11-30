@@ -607,7 +607,7 @@ msgstr "Problemas"
 msgid "Stitch"
 msgstr "Ponto"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/app.rs src/studio/commands.rs src/studio/dock.rs
 msgid "Transform"
 msgstr "Transformar"
 
@@ -5553,6 +5553,10 @@ msgid "Couldn't join the paths: {error}"
 msgstr "Não foi possível unir os demarcadores: {error}"
 
 #: src/studio/references.rs
+msgid "Reference Selection"
+msgstr "Seleção de referência"
+
+#: src/studio/references.rs
 msgid "Reference image imported."
 msgstr "Imagem de referência importada."
 
@@ -5573,8 +5577,12 @@ msgid "Edit reference…"
 msgstr "Editar referência…"
 
 #: src/studio/references.rs
-msgid "Edit reference image"
-msgstr "Editar imagem de referência"
+msgid "Select a reference image."
+msgstr "Selecione uma imagem de referência."
+
+#: src/studio/references.rs
+msgid "Lock proportions"
+msgstr "Bloquear proporções"
 
 #: src/studio/references.rs
 msgid "X (mm)"
@@ -5593,16 +5601,12 @@ msgid "Height (mm)"
 msgstr "Altura (mm)"
 
 #: src/studio/references.rs
-msgid "Aspect ratio locked"
-msgstr "Proporção bloqueada"
-
-#: src/studio/references.rs
 msgid "Opacity"
 msgstr "Opacidade"
 
 #: src/studio/references.rs
-msgid "Transform on Canvas"
-msgstr "Transformar no canvas"
+msgid "Reset proportions"
+msgstr "Restaurar proporções"
 
 #: src/studio/references.rs
 msgid "Remove reference"
