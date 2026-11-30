@@ -127,7 +127,7 @@ msgstr "Pegar"
 msgid "Duplicate"
 msgstr "Duplicar"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/share.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/share.rs src/studio/taskbar.rs
 msgid "Delete"
 msgstr "Eliminar"
 
@@ -3995,8 +3995,16 @@ msgstr[0] "Cuentagotas: {n} objeto recibió el hilo y los ajustes de puntada."
 msgstr[1] "Cuentagotas: {n} objetos recibieron el hilo y los ajustes de puntada."
 
 #: src/studio/file_dialog.rs
-msgid "Android file picker is not available in this experimental build."
-msgstr "El selector de archivos de Android aún no está disponible en esta versión experimental."
+msgid "Android EXP export requires a folder picker."
+msgstr "La exportación EXP en Android requiere un selector de carpetas."
+
+#: src/studio/file_dialog.rs
+msgid "Couldn't open file picker: {error}"
+msgstr "No se pudo abrir el selector de archivos: {error}"
+
+#: src/studio/file_dialog.rs
+msgid "The active document changed while the file picker was open."
+msgstr "El documento activo cambió mientras el selector de archivos estaba abierto."
 
 #: src/studio/file_dialog.rs
 msgid "Exported {file}"

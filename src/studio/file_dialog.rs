@@ -119,9 +119,13 @@ impl Request {
 pub(crate) struct Pending {
     then: Then,
     answer: Answer,
+    #[cfg(target_os = "android")]
+    document: u32,
 }
 
 enum Answer {
+    #[cfg(target_os = "android")]
+    Android,
     #[cfg_attr(target_os = "macos", allow(dead_code))]
     Ready(Option<PathBuf>),
     #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
@@ -152,11 +156,35 @@ impl Studio {
         let answer = Answer::Ready(req.run());
         #[cfg(target_os = "android")]
         let answer = {
-            let _ = req;
-            self.status = zigzag::i18n::tr("Android file picker is not available in this experimental build.").into();
-            Answer::Ready(None)
+            // EXP needs two sibling documents, not a single document grant.
+            if then == Then::Export("exp") {
+                self.status =
+                    zigzag::i18n::tr("Android EXP export requires a folder picker.").into();
+                return;
+            }
+            let extensions: Vec<String> = req
+                .filters
+                .iter()
+                .flat_map(|(_, exts)| exts.iter().cloned())
+                .collect();
+            match crate::android_files::begin(
+                req.save,
+                req.file_name.as_deref().unwrap_or(""),
+                &extensions,
+            ) {
+                Ok(()) => Answer::Android,
+                Err(e) => {
+                    self.status = tr!("Couldn't open file picker: {error}", error = e);
+                    return;
+                }
+            }
         };
-        self.file_dialog = Some(Pending { then, answer });
+        self.file_dialog = Some(Pending {
+            then,
+            answer,
+            #[cfg(target_os = "android")]
+            document: self.session.rec,
+        });
         self.poll_file_dialog();
     }
 
@@ -172,6 +200,21 @@ impl Studio {
         };
         let path = match &mut p.answer {
             Answer::Ready(path) => path.take(),
+            #[cfg(target_os = "android")]
+            Answer::Android => match crate::android_files::poll() {
+                Ok(Some(path)) => path,
+                Ok(None) => {
+                    self.file_dialog = Some(p);
+                    if let Some(ctx) = &self.egui_ctx {
+                        ctx.request_repaint_after(std::time::Duration::from_millis(100));
+                    }
+                    return;
+                }
+                Err(e) => {
+                    self.status = tr!("Couldn't open file picker: {error}", error = e);
+                    return;
+                }
+            },
             Answer::Waiting(f) => {
                 let waker = Waker::from(Arc::new(Repaint(self.egui_ctx.clone())));
                 match f.as_mut().poll(&mut Context::from_waker(&waker)) {
@@ -186,6 +229,13 @@ impl Studio {
         let Some(path) = path else {
             return;
         };
+        #[cfg(target_os = "android")]
+        if p.then != Then::Open && p.document != self.session.rec {
+            self.status =
+                zigzag::i18n::tr("The active document changed while the file picker was open.")
+                    .into();
+            return;
+        }
         match p.then {
             Then::Open => self.load(&path),
             Then::Place => self.place_svg(&path),
@@ -193,12 +243,67 @@ impl Studio {
                 self.save(Some(&path));
             }
             Then::Export(ext) => {
-                self.status = match self.export_to(ext, &path) {
+                #[cfg(target_os = "android")]
+                let result = crate::android_files::write(&path, |stage| self.export_to(ext, stage));
+                #[cfg(not(target_os = "android"))]
+                let result = self.export_to(ext, &path);
+                self.status = match result {
                     Ok(()) => tr!("Exported {file}", file = path.display()),
-                    Err(e) => tr!("Couldn't export {file}: {error}", file = path.display(), error = e),
+                    Err(e) => tr!(
+                        "Couldn't export {file}: {error}",
+                        file = path.display(),
+                        error = e
+                    ),
                 };
             }
         }
         self.dirty = true;
+    }
+}
+
+/// A completed encoding is staged beside the private snapshot. Only replace
+/// that snapshot after the destination accepted the bytes.
+#[cfg(any(target_os = "android", test))]
+pub(crate) fn staged_write(
+    target: &std::path::Path,
+    encode: impl FnOnce(&std::path::Path) -> anyhow::Result<()>,
+    publish: impl FnOnce(&std::path::Path, &std::path::Path) -> anyhow::Result<()>,
+) -> anyhow::Result<()> {
+    let stage = target.with_extension("zigzag-part");
+    let result = (|| {
+        encode(&stage)?;
+        publish(target, &stage)?;
+        std::fs::rename(&stage, target)?;
+        Ok(())
+    })();
+    if result.is_err() {
+        let _ = std::fs::remove_file(&stage);
+    }
+    result
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn failed_publication_keeps_the_last_private_snapshot() {
+        let dir = std::env::temp_dir().join(format!("zigzag-staged-write-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let target = dir.join("test.svg");
+        std::fs::write(&target, b"original").unwrap();
+        let encode = |path: &std::path::Path| {
+            std::fs::write(path, b"updated")?;
+            Ok(())
+        };
+        assert!(staged_write(&target, encode, |_, _| anyhow::bail!("revoked grant")).is_err());
+        assert_eq!(std::fs::read(&target).unwrap(), b"original");
+        assert!(!target.with_extension("zigzag-part").exists());
+        staged_write(&target, encode, |_, stage| {
+            assert_eq!(std::fs::read(stage)?, b"updated");
+            Ok(())
+        })
+        .unwrap();
+        assert_eq!(std::fs::read(&target).unwrap(), b"updated");
+        std::fs::remove_dir_all(dir).unwrap();
     }
 }

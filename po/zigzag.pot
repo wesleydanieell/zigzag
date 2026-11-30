@@ -124,7 +124,7 @@ msgstr ""
 msgid "Duplicate"
 msgstr ""
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/share.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/share.rs src/studio/taskbar.rs
 msgid "Delete"
 msgstr ""
 
@@ -3992,7 +3992,15 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/studio/file_dialog.rs
-msgid "Android file picker is not available in this experimental build."
+msgid "Android EXP export requires a folder picker."
+msgstr ""
+
+#: src/studio/file_dialog.rs
+msgid "Couldn't open file picker: {error}"
+msgstr ""
+
+#: src/studio/file_dialog.rs
+msgid "The active document changed while the file picker was open."
 msgstr ""
 
 #: src/studio/file_dialog.rs

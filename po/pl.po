@@ -127,7 +127,7 @@ msgstr "Wklej"
 msgid "Duplicate"
 msgstr "Duplikuj"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/share.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/share.rs src/studio/taskbar.rs
 msgid "Delete"
 msgstr "Usuń"
 
@@ -4026,8 +4026,16 @@ msgstr[1] "Kroplomierz: {n} obiekty dostały nić i ustawienia ściegu."
 msgstr[2] "Kroplomierz: {n} obiektów dostało nić i ustawienia ściegu."
 
 #: src/studio/file_dialog.rs
-msgid "Android file picker is not available in this experimental build."
-msgstr "Wybór plików Androida jest niedostępny w tej wersji eksperymentalnej."
+msgid "Android EXP export requires a folder picker."
+msgstr "Eksport EXP na Androidzie wymaga wyboru folderu."
+
+#: src/studio/file_dialog.rs
+msgid "Couldn't open file picker: {error}"
+msgstr "Nie można otworzyć okna wyboru pliku: {error}"
+
+#: src/studio/file_dialog.rs
+msgid "The active document changed while the file picker was open."
+msgstr "Aktywny dokument zmienił się podczas wyboru pliku."
 
 #: src/studio/file_dialog.rs
 msgid "Exported {file}"

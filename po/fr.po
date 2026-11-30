@@ -127,7 +127,7 @@ msgstr "Coller"
 msgid "Duplicate"
 msgstr "Dupliquer"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/share.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/share.rs src/studio/taskbar.rs
 msgid "Delete"
 msgstr "Supprimer"
 
@@ -3995,8 +3995,16 @@ msgstr[0] "Pipette : {n} objet a reçu le fil et les réglages de point."
 msgstr[1] "Pipette : {n} objets ont reçu le fil et les réglages de point."
 
 #: src/studio/file_dialog.rs
-msgid "Android file picker is not available in this experimental build."
-msgstr "Le sélecteur de fichiers Android est indisponible dans cette version expérimentale."
+msgid "Android EXP export requires a folder picker."
+msgstr "L’export EXP sur Android nécessite un sélecteur de dossiers."
+
+#: src/studio/file_dialog.rs
+msgid "Couldn't open file picker: {error}"
+msgstr "Impossible d’ouvrir le sélecteur de fichiers : {error}"
+
+#: src/studio/file_dialog.rs
+msgid "The active document changed while the file picker was open."
+msgstr "Le document actif a changé pendant l’ouverture du sélecteur de fichiers."
 
 #: src/studio/file_dialog.rs
 msgid "Exported {file}"

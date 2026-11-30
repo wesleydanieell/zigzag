@@ -127,7 +127,7 @@ msgstr "ペースト"
 msgid "Duplicate"
 msgstr "複製"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/share.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/share.rs src/studio/taskbar.rs
 msgid "Delete"
 msgstr "削除"
 
@@ -3964,8 +3964,16 @@ msgid_plural "Eyedropper: {n} objects given the thread and stitch settings."
 msgstr[0] "スポイト：{n} 個のオブジェクトに糸とステッチ設定を適用しました。"
 
 #: src/studio/file_dialog.rs
-msgid "Android file picker is not available in this experimental build."
-msgstr "この試験版ではAndroidのファイル選択は利用できません。"
+msgid "Android EXP export requires a folder picker."
+msgstr "Android で EXP を書き出すにはフォルダー選択が必要です。"
+
+#: src/studio/file_dialog.rs
+msgid "Couldn't open file picker: {error}"
+msgstr "ファイル選択を開けませんでした: {error}"
+
+#: src/studio/file_dialog.rs
+msgid "The active document changed while the file picker was open."
+msgstr "ファイル選択を開いている間にアクティブな文書が変わりました。"
 
 #: src/studio/file_dialog.rs
 msgid "Exported {file}"

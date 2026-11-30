@@ -127,7 +127,7 @@ msgstr "Einfügen"
 msgid "Duplicate"
 msgstr "Duplizieren"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/share.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/share.rs src/studio/taskbar.rs
 msgid "Delete"
 msgstr "Löschen"
 
@@ -3995,8 +3995,16 @@ msgstr[0] "Pipette: {n} Objekt hat den Faden und die Sticheinstellungen bekommen
 msgstr[1] "Pipette: {n} Objekte haben den Faden und die Sticheinstellungen bekommen."
 
 #: src/studio/file_dialog.rs
-msgid "Android file picker is not available in this experimental build."
-msgstr "Die Android-Dateiauswahl ist in dieser Testversion noch nicht verfügbar."
+msgid "Android EXP export requires a folder picker."
+msgstr "Für den EXP-Export unter Android ist eine Ordnerauswahl erforderlich."
+
+#: src/studio/file_dialog.rs
+msgid "Couldn't open file picker: {error}"
+msgstr "Dateiauswahl konnte nicht geöffnet werden: {error}"
+
+#: src/studio/file_dialog.rs
+msgid "The active document changed while the file picker was open."
+msgstr "Das aktive Dokument wurde gewechselt, während die Dateiauswahl geöffnet war."
 
 #: src/studio/file_dialog.rs
 msgid "Exported {file}"

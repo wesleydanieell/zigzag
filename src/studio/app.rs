@@ -1512,7 +1512,33 @@ impl Studio {
     pub fn save(&mut self, path: Option<&Path>) -> bool {
         // (What's kept as saved is the document, not a corner drag's preview.)
         self.cancel_point_drag();
-        match self.doc.save(path) {
+        #[cfg(target_os = "android")]
+        let result = if let Some(target) = path
+            .or(self.doc.path.as_deref())
+            .filter(|p| crate::android_files::managed(p))
+            .map(Path::to_path_buf)
+        {
+            let mut candidate = self.doc.clone();
+            crate::android_files::write(&target, |stage| {
+                candidate.sync()?;
+                std::fs::write(stage, &candidate.xml)?;
+                Ok(())
+            })
+            .map(|_| {
+                candidate.name = target
+                    .file_stem()
+                    .map(|s| s.to_string_lossy().into_owned())
+                    .unwrap_or_default();
+                candidate.path = Some(target.clone());
+                self.doc = candidate;
+                target
+            })
+        } else {
+            self.doc.save(path)
+        };
+        #[cfg(not(target_os = "android"))]
+        let result = self.doc.save(path);
+        match result {
             Ok(p) => {
                 self.recent.note(&p);
                 self.stable = self.doc.clone();

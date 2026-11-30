@@ -127,7 +127,7 @@ msgstr "Yapıştır"
 msgid "Duplicate"
 msgstr "Çoğalt"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/share.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/share.rs src/studio/taskbar.rs
 msgid "Delete"
 msgstr "Sil"
 
@@ -3995,8 +3995,16 @@ msgstr[0] "Damlalık: {n} nesneye iplik ve dikiş ayarları verildi."
 msgstr[1] "Damlalık: {n} nesneye iplik ve dikiş ayarları verildi."
 
 #: src/studio/file_dialog.rs
-msgid "Android file picker is not available in this experimental build."
-msgstr "Bu deneysel sürümde Android dosya seçici kullanılamıyor."
+msgid "Android EXP export requires a folder picker."
+msgstr "Android’de EXP dışa aktarma için klasör seçici gerekir."
+
+#: src/studio/file_dialog.rs
+msgid "Couldn't open file picker: {error}"
+msgstr "Dosya seçici açılamadı: {error}"
+
+#: src/studio/file_dialog.rs
+msgid "The active document changed while the file picker was open."
+msgstr "Dosya seçici açıkken etkin belge değişti."
 
 #: src/studio/file_dialog.rs
 msgid "Exported {file}"

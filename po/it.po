@@ -127,7 +127,7 @@ msgstr "Incolla"
 msgid "Duplicate"
 msgstr "Duplica"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/share.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/share.rs src/studio/taskbar.rs
 msgid "Delete"
 msgstr "Elimina"
 
@@ -3995,8 +3995,16 @@ msgstr[0] "Contagocce: {n} oggetto ha ricevuto il filo e le impostazioni del pun
 msgstr[1] "Contagocce: {n} oggetti hanno ricevuto il filo e le impostazioni del punto."
 
 #: src/studio/file_dialog.rs
-msgid "Android file picker is not available in this experimental build."
-msgstr "Il selettore file Android non è disponibile in questa versione sperimentale."
+msgid "Android EXP export requires a folder picker."
+msgstr "L’esportazione EXP su Android richiede un selettore di cartelle."
+
+#: src/studio/file_dialog.rs
+msgid "Couldn't open file picker: {error}"
+msgstr "Impossibile aprire il selettore di file: {error}"
+
+#: src/studio/file_dialog.rs
+msgid "The active document changed while the file picker was open."
+msgstr "Il documento attivo è cambiato mentre il selettore di file era aperto."
 
 #: src/studio/file_dialog.rs
 msgid "Exported {file}"

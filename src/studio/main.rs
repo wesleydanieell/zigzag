@@ -8,6 +8,8 @@
 mod about;
 #[cfg(target_os = "android")]
 mod android_window;
+#[cfg(target_os = "android")]
+mod android_files;
 mod account;
 mod agent;
 mod agent_setup;
@@ -399,6 +401,7 @@ mod renderer_tests {
 #[cfg(target_os = "android")]
 #[unsafe(no_mangle)]
 fn android_main(activity: android_activity::AndroidApp) {
+    android_files::attach(activity.clone());
     if let Some(path) = activity.internal_data_path() {
         let _ = platform::ANDROID_DATA.set(path);
     }

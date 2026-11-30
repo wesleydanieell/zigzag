@@ -21,8 +21,8 @@ cp "$lib" "$tmp/lib/arm64-v8a/libzigzag_android.so"
 "$(dirname "$CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER")/llvm-strip" --strip-unneeded "$tmp/lib/arm64-v8a/libzigzag_android.so"
 "$tools/aapt2" link -I "$platform" --manifest packaging/android/AndroidManifest.xml -o "$tmp/unsigned.apk"
 mkdir -p "$tmp/classes" "$tmp/dex"
-javac --release 8 -classpath "$platform" -d "$tmp/classes" packaging/android/java/org/zigzag/experimental/StudioActivity.java
-"$tools/d8" --min-api 26 --lib "$platform" --output "$tmp/dex" "$tmp/classes/org/zigzag/experimental/StudioActivity.class"
+javac --release 8 -classpath "$platform" -d "$tmp/classes" packaging/android/java/org/zigzag/experimental/*.java
+"$tools/d8" --min-api 26 --lib "$platform" --output "$tmp/dex" "$tmp/classes/org/zigzag/experimental/"*.class
 python3 - "$tmp" <<'ZIP'
 import sys, zipfile
 from pathlib import Path

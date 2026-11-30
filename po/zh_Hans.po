@@ -127,7 +127,7 @@ msgstr "粘贴"
 msgid "Duplicate"
 msgstr "复制"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/share.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/share.rs src/studio/taskbar.rs
 msgid "Delete"
 msgstr "删除"
 
@@ -3964,8 +3964,16 @@ msgid_plural "Eyedropper: {n} objects given the thread and stitch settings."
 msgstr[0] "吸管：已将线和针迹设置赋予 {n} 个对象。"
 
 #: src/studio/file_dialog.rs
-msgid "Android file picker is not available in this experimental build."
-msgstr "此实验版本暂不支持 Android 文件选择器。"
+msgid "Android EXP export requires a folder picker."
+msgstr "Android 上导出 EXP 需要文件夹选择器。"
+
+#: src/studio/file_dialog.rs
+msgid "Couldn't open file picker: {error}"
+msgstr "无法打开文件选择器：{error}"
+
+#: src/studio/file_dialog.rs
+msgid "The active document changed while the file picker was open."
+msgstr "文件选择器打开期间，当前文档发生了变化。"
 
 #: src/studio/file_dialog.rs
 msgid "Exported {file}"

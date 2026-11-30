@@ -127,7 +127,7 @@ msgstr "Plak"
 msgid "Duplicate"
 msgstr "Dupliceer"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/share.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/share.rs src/studio/taskbar.rs
 msgid "Delete"
 msgstr "Verwijder"
 
@@ -3995,8 +3995,16 @@ msgstr[0] "Pipet: {n} object kreeg de draad en steekinstellingen."
 msgstr[1] "Pipet: {n} objecten kregen de draad en steekinstellingen."
 
 #: src/studio/file_dialog.rs
-msgid "Android file picker is not available in this experimental build."
-msgstr "De Android-bestandskiezer is niet beschikbaar in deze experimentele versie."
+msgid "Android EXP export requires a folder picker."
+msgstr "EXP-export op Android vereist een mapkiezer."
+
+#: src/studio/file_dialog.rs
+msgid "Couldn't open file picker: {error}"
+msgstr "Kan de bestandskiezer niet openen: {error}"
+
+#: src/studio/file_dialog.rs
+msgid "The active document changed while the file picker was open."
+msgstr "Het actieve document is gewijzigd terwijl de bestandskiezer openstond."
 
 #: src/studio/file_dialog.rs
 msgid "Exported {file}"

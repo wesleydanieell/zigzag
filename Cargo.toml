@@ -82,6 +82,7 @@ rfd = { version = "0.17", optional = true }
 eframe = { version = "0.37", optional = true, default-features = false, features = ["android-native-activity"] }
 android-activity = { version = "0.6", optional = true, features = ["native-activity"] }
 jni-sys = { version = "0.4", optional = true }
+jni = { version = "0.22", optional = true }
 winit = { version = "0.30.13", optional = true, default-features = false, features = ["android-native-activity"] }
 
 # The macOS menu bar (studio). Elsewhere the menus are drawn in the window.
@@ -97,7 +98,7 @@ default = []
 # OpenGL, chosen in Settings › General › Performance (see `gpu`).
 gui = ["gui-gl", "wgpu"]
 # The studio on OpenGL alone (smaller; no Renderer choice).
-gui-gl = ["dep:eframe", "dep:sys-locale", "dep:rfd", "dep:tiny_http", "dep:objc2", "dep:objc2-app-kit", "dep:objc2-foundation", "dep:android-activity", "dep:jni-sys", "dep:winit"]
+gui-gl = ["dep:eframe", "dep:sys-locale", "dep:rfd", "dep:tiny_http", "dep:objc2", "dep:objc2-app-kit", "dep:objc2-foundation", "dep:android-activity", "dep:jni-sys", "dep:jni", "dep:winit"]
 android-app = ["gui-gl"]
 menu-check = ["gui", "dep:muda"]
 wgpu = ["gui-gl", "eframe/wgpu"]

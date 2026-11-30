@@ -127,7 +127,7 @@ msgstr "Colar"
 msgid "Duplicate"
 msgstr "Duplicar"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/share.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/share.rs src/studio/taskbar.rs
 msgid "Delete"
 msgstr "Apagar"
 
@@ -3995,8 +3995,16 @@ msgstr[0] "Conta-gotas: {n} objeto recebeu a linha e as configurações de ponto
 msgstr[1] "Conta-gotas: {n} objetos receberam a linha e as configurações de ponto."
 
 #: src/studio/file_dialog.rs
-msgid "Android file picker is not available in this experimental build."
-msgstr "O seletor de arquivos do Android ainda não está disponível nesta versão experimental."
+msgid "Android EXP export requires a folder picker."
+msgstr "A exportação EXP no Android requer um seletor de pasta."
+
+#: src/studio/file_dialog.rs
+msgid "Couldn't open file picker: {error}"
+msgstr "Não foi possível abrir o seletor de arquivos: {error}"
+
+#: src/studio/file_dialog.rs
+msgid "The active document changed while the file picker was open."
+msgstr "O documento ativo mudou enquanto o seletor de arquivos estava aberto."
 
 #: src/studio/file_dialog.rs
 msgid "Exported {file}"

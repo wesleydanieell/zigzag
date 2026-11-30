@@ -5485,6 +5485,7 @@ dependencies = [
  "egui_system_font_provider",
  "futures",
  "i_overlay",
+ "jni",
  "jni-sys 0.4.1",
  "kurbo 0.13.1",
  "libdbus-sys",

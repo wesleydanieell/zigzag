@@ -127,7 +127,7 @@ msgstr "붙여넣기"
 msgid "Duplicate"
 msgstr "복제"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/share.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/library.rs src/studio/share.rs src/studio/taskbar.rs
 msgid "Delete"
 msgstr "삭제"
 
@@ -3964,8 +3964,16 @@ msgid_plural "Eyedropper: {n} objects given the thread and stitch settings."
 msgstr[0] "스포이드: 오브젝트 {n}개에 실과 스티치 설정을 적용했습니다."
 
 #: src/studio/file_dialog.rs
-msgid "Android file picker is not available in this experimental build."
-msgstr "이 실험 버전에서는 Android 파일 선택기를 사용할 수 없습니다."
+msgid "Android EXP export requires a folder picker."
+msgstr "Android에서 EXP 내보내기에는 폴더 선택기가 필요합니다."
+
+#: src/studio/file_dialog.rs
+msgid "Couldn't open file picker: {error}"
+msgstr "파일 선택기를 열 수 없습니다: {error}"
+
+#: src/studio/file_dialog.rs
+msgid "The active document changed while the file picker was open."
+msgstr "파일 선택기가 열려 있는 동안 활성 문서가 변경되었습니다."
 
 #: src/studio/file_dialog.rs
 msgid "Exported {file}"
