@@ -32,9 +32,12 @@ pub const COMPACT_FIRST: bool = cfg!(any(target_os = "ios", target_os = "android
 /// The interface size it starts at, in percent, before Settings says
 /// otherwise: 100% under a pointer; a size up under a finger, which wants
 /// more to land on.
-pub const FIRST_UI_SIZE: u32 = if cfg!(any(target_os = "ios", target_os = "android")) { 125 } else { 100 };
+pub const FIRST_UI_SIZE: u32 = if cfg!(target_os = "ios") { 125 } else { 100 };
 
 /// App-private settings root, supplied by the Android activity before Studio starts.
 #[cfg(target_os = "android")]
 pub(crate) static ANDROID_DATA: std::sync::OnceLock<std::path::PathBuf> =
     std::sync::OnceLock::new();
+
+/// Android opens with a canvas-first workspace and on-demand panels.
+pub const TABLET_WORKSPACE: bool = cfg!(target_os = "android");

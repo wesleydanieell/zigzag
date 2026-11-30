@@ -865,7 +865,12 @@ pub fn icon_button(
     } else {
         p.secondary
     };
-    icons::paint(ui.painter(), rect.shrink(size * 0.22), icon, c);
+    let inset = if crate::platform::TABLET_WORKSPACE && size >= 30.0 {
+        (size - 18.0) / 2.0
+    } else {
+        size * 0.22
+    };
+    icons::paint(ui.painter(), rect.shrink(inset), icon, c);
     resp.on_hover_text(label)
 }
 

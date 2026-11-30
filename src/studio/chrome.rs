@@ -56,10 +56,10 @@ impl Bars {
 pub fn bars(ctx: &egui::Context) -> Bars {
     if cfg!(target_os = "android") {
         return Bars {
-            titlebar: 46.0,
-            statusbar: 40.0,
-            tools: 44.0,
-            icon_strip: 44.0,
+            titlebar: 40.0,
+            statusbar: 34.0,
+            tools: 38.0,
+            icon_strip: 40.0,
         };
     }
     if crate::theme::compact(ctx) {
@@ -72,7 +72,7 @@ pub fn bars(ctx: &egui::Context) -> Bars {
 /// The Android tool rail leaves room around a finger or stylus tip.
 pub fn tool_button_size() -> f32 {
     if cfg!(target_os = "android") {
-        38.0
+        34.0
     } else {
         30.0
     }
@@ -83,7 +83,7 @@ impl Studio {
         let p = pal_ui(ui);
         let ctx = ui.ctx().clone();
         // The whole bar, its padding at the ends too.
-        let button_size = if cfg!(target_os = "android") { 38.0 } else { 28.0 };
+        let button_size = if cfg!(target_os = "android") { 34.0 } else { 28.0 };
         let rect = ui
             .max_rect()
             .expand2(Vec2::new(f32::from(TITLEBAR_PAD), 0.0));
@@ -117,7 +117,7 @@ impl Studio {
                     ] {
                         let enabled = self.action_enabled(action);
                         if ui.add_enabled_ui(enabled, |ui| {
-                            icon_button(ui, icon, label, false, 38.0).clicked()
+                            icon_button(ui, icon, label, false, button_size).clicked()
                         }).inner {
                             self.run_action(action);
                         }
@@ -274,8 +274,8 @@ impl Studio {
         let button_size = tool_button_size();
         let p = pal_ui(ui);
         ui.vertical_centered(|ui| {
-            ui.spacing_mut().item_spacing.y = 4.0;
-            ui.add_space(8.0);
+            ui.spacing_mut().item_spacing.y = if crate::platform::TABLET_WORKSPACE { 2.0 } else { 4.0 };
+            ui.add_space(if crate::platform::TABLET_WORKSPACE { 4.0 } else { 8.0 });
             for (t, label, key) in TOOLS {
                 // Groups: the Pen's (Pen, Add / Delete Anchor Point, Anchor
                 // Point) and the shapes', each in one slot with a flyout.

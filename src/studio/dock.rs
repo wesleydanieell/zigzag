@@ -508,6 +508,7 @@ impl PanelId {
             PanelId::Threads => Icon::Swatches,
             PanelId::Document => Icon::Page,
             PanelId::Agent => Icon::Sparkle,
+            PanelId::Sequence if crate::platform::TABLET_WORKSPACE => Icon::SewingSequence,
             PanelId::Sequence => Icon::Layers,
         }
     }
@@ -635,12 +636,12 @@ impl Default for DockState {
         // Tests start without the Agent panel, so the others have the
         // whole dock (its own tests open it).
         let mut hidden = [false; N];
-        hidden[PanelId::Agent.index()] = cfg!(test);
+        hidden[PanelId::Agent.index()] = cfg!(test) || crate::platform::TABLET_WORKSPACE;
         // The Sequence panel is a tab beside Layers.
         let mut tab_of = [None; N];
         tab_of[PanelId::Sequence.index()] = Some(PanelId::Objects);
         DockState {
-            left: true,
+            left: !crate::platform::TABLET_WORKSPACE,
             right: true,
             hidden,
             collapsed: [false; N],
@@ -655,7 +656,7 @@ impl Default for DockState {
             place: ALL.map(default_place),
             order: ALL.to_vec(),
             float_at: [IN_THE_CORNER; N],
-            iconic: [false, false],
+            iconic: [false, crate::platform::TABLET_WORKSPACE],
             tab_of,
             // (The Sequence in front of Layers to begin with: the list
             // embroidery software opens on, the order things are sewn in.
@@ -675,7 +676,11 @@ impl Default for DockState {
 }
 
 fn layout_file() -> Option<std::path::PathBuf> {
-    config_file("panels.json")
+    config_file(if crate::platform::TABLET_WORKSPACE {
+        "panels-tablet.json"
+    } else {
+        "panels.json"
+    })
 }
 
 /// A settings file in ZigZag's folder (Application Support on a Mac,
@@ -769,7 +774,19 @@ fn config_dirs(
 impl DockState {
     /// The panel layout from last time (or the default), saved from now on.
     pub fn load() -> DockState {
-        Self::load_from(layout_file())
+        let path = layout_file();
+        // Keep the experimental desktop-style layout file intact. On the
+        // first tablet workspace launch, migrate non-layout preferences.
+        if crate::platform::TABLET_WORKSPACE && path.as_ref().is_some_and(|p| !p.exists()) {
+            let mut d = Self::load_from(config_file("panels.json"));
+            let stitch_order = d.stitch_order.clone();
+            d.reset_layout();
+            d.stitch_order = stitch_order;
+            d.path = path;
+            d.save();
+            return d;
+        }
+        Self::load_from(path)
     }
 
     fn load_from(path: Option<std::path::PathBuf>) -> DockState {
@@ -2380,7 +2397,7 @@ impl Studio {
                     let on = self.dock_ui.flyout == Some(id);
                     // Click for the flyout; drag to move the panel elsewhere.
                     let (rect, r) =
-                        ui.allocate_exact_size(Vec2::splat(30.0), Sense::click_and_drag());
+                        ui.allocate_exact_size(Vec2::splat(if crate::platform::TABLET_WORKSPACE { 34.0 } else { 30.0 }), Sense::click_and_drag());
                     r.widget_info(|| {
                         egui::WidgetInfo::selected(egui::Role::Button, true, on, tr(id.title()))
                     });
@@ -2403,7 +2420,7 @@ impl Studio {
                     // (As the tool strip's buttons draw theirs: `icon_button`.)
                     icons::paint(
                         ui.painter(),
-                        rect.shrink(rect.width() * 0.22),
+                        rect.shrink(if crate::platform::TABLET_WORKSPACE { (rect.width() - 18.0) / 2.0 } else { rect.width() * 0.22 }),
                         id.icon(),
                         if on { p.accent } else { p.secondary },
                     );
@@ -2614,7 +2631,7 @@ impl Studio {
             self.dock_ui.flyout = None;
             return;
         };
-        let (pivot, pos) = match place {
+        let (pivot, mut pos) = match place {
             Place::Left => (
                 egui::Align2::LEFT_TOP,
                 Pos2::new(anchor.right() + theme::space::S, anchor.top()),
@@ -2624,18 +2641,32 @@ impl Studio {
                 Pos2::new(anchor.left() - theme::space::S, anchor.top()),
             ),
         };
-        let max_h = (ctx.content_rect().bottom() - pos.y - 40.0).max(200.0);
+        let tablet = crate::platform::TABLET_WORKSPACE && self.canvas_rect.is_positive();
+        let within = if tablet {
+            self.canvas_rect.intersect(ctx.content_rect()).shrink(4.0)
+        } else {
+            ctx.content_rect()
+        };
+        if tablet {
+            pos.y = within.top();
+        }
+        let max_h = if tablet {
+            within.height().max(HEADER_H + 1.0)
+        } else {
+            (ctx.content_rect().bottom() - pos.y - 40.0).max(200.0)
+        };
         let area = egui::Area::new(egui::Id::unique("panel-flyout"))
             .order(egui::Order::Foreground)
             .pivot(pivot)
-            .fixed_pos(pos)
-            .constrain(true)
-            .show(ctx, |ui| {
+            .fixed_pos(pos);
+        let area = if tablet { area.constrain_to(within) } else { area.constrain(true) };
+        let area = area.show(ctx, |ui| {
                 egui::Frame::popup(ui.style())
                     .inner_margin(egui::Margin::ZERO)
                     .corner_radius(8)
                     .show(ui, |ui| {
-                        ui.set_width(float_w(id) + self.commands_room(id));
+                        let width = float_w(id) + self.commands_room(id);
+                        ui.set_width(if tablet { width.min(within.width().max(1.0)) } else { width });
                         // All the height it may take, not just last frame's
                         // (an area's room is the size it was): it shrinks to
                         // what's in it, and grows when that does, as a panel
@@ -2659,7 +2690,7 @@ impl Studio {
                     .interact_pos()
                     .is_some_and(|p| !area.response.rect.contains(p) && !anchor.contains(p))
         });
-        if outside && !egui::Popup::is_any_open(ctx) {
+        if !tablet && outside && !egui::Popup::is_any_open(ctx) {
             self.dock_ui.flyout = None;
         }
     }

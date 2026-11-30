@@ -118,7 +118,7 @@ impl Studio {
             ctx.set_zoom_factor(want);
             return;
         }
-        if self.ui_scale.min_for != Some(now) {
+        if !crate::platform::TABLET_WORKSPACE && self.ui_scale.min_for != Some(now) {
             self.ui_scale.min_for = Some(now);
             // In points at this size: the layout's minimum, whatever that
             // is on the display.

@@ -71,6 +71,7 @@ pub enum Icon {
     /// Panels, for the icon strip: stacked layers, a zigzag, a transform
     /// box, swatches, a page.
     Layers,
+    SewingSequence,
     Stitch,
     Transform,
     Swatches,
@@ -1102,6 +1103,13 @@ pub fn paint(p: &Painter, r: Rect, icon: Icon, c: Color32) {
                         }
                     }
                 }
+            }
+        }
+        Icon::SewingSequence => {
+            // Three ordered stitch objects, distinct from the layer stack.
+            for y in [0.22, 0.50, 0.78] {
+                p.circle_filled(at(0.18, y), side * 0.065, c);
+                line(&[(0.38, y), (0.88, y)]);
             }
         }
         Icon::Layers => {
