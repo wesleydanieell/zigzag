@@ -8689,3 +8689,75 @@ msgstr "Perguntar a {host} de novo"
 msgid "Connect {name}"
 msgstr "Conectar {name}"
 
+
+#: src/studio/touch.rs src/studio/settings.rs src/studio/chrome.rs
+msgid "Touch & Pen"
+msgstr "Toque e caneta"
+
+#: src/studio/touch.rs src/studio/settings.rs src/studio/chrome.rs
+msgid "Pen mode"
+msgstr "Modo caneta"
+
+#: src/studio/touch.rs src/studio/settings.rs src/studio/chrome.rs
+msgid "Only pen edits canvas"
+msgstr "Somente a caneta edita o canvas"
+
+#: src/studio/touch.rs src/studio/settings.rs src/studio/chrome.rs
+msgid "Palm rejection"
+msgstr "Rejeição de palma"
+
+#: src/studio/touch.rs src/studio/settings.rs src/studio/chrome.rs
+msgid "Ignore fingers while pen is down"
+msgstr "Ignorar dedos enquanto a caneta toca a tela"
+
+#: src/studio/touch.rs src/studio/settings.rs src/studio/chrome.rs
+msgid "One finger"
+msgstr "Um dedo"
+
+#: src/studio/touch.rs src/studio/settings.rs src/studio/chrome.rs
+msgid "Pan in pen mode"
+msgstr "Deslocar no modo caneta"
+
+#: src/studio/touch.rs src/studio/settings.rs src/studio/chrome.rs
+msgid "Two fingers"
+msgstr "Dois dedos"
+
+#: src/studio/touch.rs src/studio/settings.rs src/studio/chrome.rs
+msgid "Pan"
+msgstr "Deslocar"
+
+#: src/studio/touch.rs src/studio/settings.rs src/studio/chrome.rs
+msgid "Pinch to zoom"
+msgstr "Pinça para zoom"
+
+#: src/studio/touch.rs src/studio/settings.rs src/studio/chrome.rs
+msgid "Two-finger tap"
+msgstr "Toque com dois dedos"
+
+#: src/studio/touch.rs src/studio/settings.rs src/studio/chrome.rs
+msgid "Three-finger tap"
+msgstr "Toque com três dedos"
+
+#: src/studio/touch.rs src/studio/settings.rs src/studio/chrome.rs
+msgid "Restore Defaults"
+msgstr "Restaurar padrões"
+
+#: src/studio/touch.rs src/studio/settings.rs src/studio/chrome.rs
+msgid "Gestures"
+msgstr "Gestos"
+
+#: src/studio/touch.rs src/studio/settings.rs src/studio/chrome.rs
+msgid "Play / Pause"
+msgstr "Reproduzir / pausar"
+
+#: src/studio/touch.rs src/studio/settings.rs src/studio/chrome.rs
+msgid "Selection Tool"
+msgstr "Ferramenta de seleção"
+
+#: src/studio/touch.rs src/studio/settings.rs src/studio/chrome.rs
+msgid "Direct Selection Tool"
+msgstr "Seleção direta (nós)"
+
+#: src/studio/touch.rs src/studio/settings.rs src/studio/chrome.rs
+msgid "Select an object to change its stitch type."
+msgstr "Selecione um objeto para mudar o tipo de ponto."

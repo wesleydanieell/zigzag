@@ -69,3 +69,48 @@ No embroidery model, tools, stitch settings or export formats were removed.
 Desktop layouts are unchanged by default. Agent/platform integrations and
 native file picking are still pending. Validate portrait and split screen,
 multiple detached windows, stylus interactions and all panel drag paths.
+
+## Touch, pen and compact controls (2026-11-30)
+
+Settings > General > Touch & Pen (Toque e caneta) saves per-user options:
+pen-only canvas editing, optional one-finger pan, two-finger pan,
+pinch zoom, palm rejection while the precision pointer is down, and
+remappable two-/three-finger taps (Undo/Redo by default). Touch may still
+operate normal UI controls in pen mode. Recognize a tap only if all
+contacts lift quickly (320 ms), stay within movement tolerance (12 egui
+points), and are not canceled. Navigation and shortcuts are mutually
+exclusive; cancel provisional edits and suppress the emulated release.
+Actual OS palm cancellation remains honored regardless of the optional
+extra rejection setting.
+
+The Android backend preserves native stylus/eraser/mouse identity; see
+vendor/README.md. This initial implementation does not promise hardware
+palm detection on every device. Real Smart Pen testing, simultaneous
+pen/finger transitions, hover and pen-button bindings still need device
+validation. Do not implement camera rotation by rotating the embroidery
+document: separate view transform required.
+
+Top chrome offers Fill, Satin, Run, Contour and a menu of all 13 types
+for compatible selected objects. Bottom chrome groups playback and
+adaptive scrubber, production details and view settings. Desktop chrome
+remains unchanged. Portrait/split screen and long translations need
+manual validation.
+
+References for gesture design:
+- Adobe Illustrator for iPad, Touch shortcuts and gestures:
+  https://helpx.adobe.com/illustrator/ipad/get-started/shortcuts-and-gestures/touch-shortcuts-gestures.html
+- Affinity Command Controller:
+  https://www.affinity.studio/help/workspace-command-controller/
+- Android advanced stylus features:
+  https://developer.android.com/develop/ui/views/touch-and-input/stylus-input/advanced-stylus-features
+
+Next: floating modifier controller (Shift/Alt/Ctrl with hold/latch);
+configurable long press/context action, fast fit gesture, hardware pen
+buttons and expanded regression coverage. Prefer native editor commands
+over duplicate gesture-only implementations.
+
+Validation: 8 touch tests passed, including remapping, preference
+roundtrip, precision-pointer editing, cancellation, and delayed
+emulated mouse release. Android ARM64 debug APK built/signed and
+installed/launched on Redmi Pad 2; physical palm and multi-touch testing
+remains pending.

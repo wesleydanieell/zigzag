@@ -100,6 +100,7 @@ pub struct Prefs {
     pub appearance: Appearance,
     /// How large the interface is drawn, in percent (see `ui_scale`).
     pub ui_size: u32,
+    pub touch: crate::touch::TouchPrefs,
     /// The Compact layout (Appearance › Layout): slimmer bars, docks that
     /// start at their narrowest, and panels that stack and wrap to fit them
     /// (see `theme::compact`). This computer's, so not synced.
@@ -161,6 +162,7 @@ impl Default for Prefs {
             installer_language: None,
             appearance: Appearance::System,
             ui_size: crate::platform::FIRST_UI_SIZE,
+            touch: Default::default(),
             compact: crate::platform::COMPACT_FIRST,
             gpu: true,
             renderer: RendererChoice::Automatic,
@@ -222,6 +224,7 @@ impl Prefs {
         else {
             return p;
         };
+        p.touch = crate::touch::TouchPrefs::read(&v["touch"]);
         if let Some(code) = v["language"].as_str() {
             p.language = Some(code.to_string());
         }
@@ -318,6 +321,7 @@ impl Prefs {
             "installer_language": self.installer_language,
             "appearance": self.appearance.id(),
             "interface_size": self.ui_size,
+            "touch": self.touch.json(),
             "layout": if self.compact { "compact" } else { "standard" },
             "gpu": self.gpu,
             "renderer": self.renderer.id(),
@@ -818,6 +822,8 @@ impl Studio {
 
     /// Put how the app looks and draws to what the settings say.
     pub(crate) fn apply_prefs(&mut self) {
+        #[cfg(target_os = "android")]
+        winit::platform::android::set_reject_touch_with_pen(self.prefs.touch.palm_rejection);
         self.view_tools.brand = self.prefs.thread_chart;
         self.view_tools.gpu_stitches = self.prefs.gpu;
         // (An appearance forced from outside, for screenshots, stays.)
@@ -1503,6 +1509,49 @@ impl Studio {
             ui,
             tr("Compact has slimmer bars, and panels that fit a narrow dock, leaving more of the window to your design."),
         );
+
+        if crate::platform::TABLET_WORKSPACE {
+            group(ui, tr("Touch & Pen"), false);
+            row(ui, tr("Pen mode"), |ui, _| {
+                ui.checkbox(&mut prefs.touch.pen_only, tr("Only pen edits canvas"));
+            });
+            row(ui, tr("Palm rejection"), |ui, _| {
+                ui.checkbox(
+                    &mut prefs.touch.palm_rejection,
+                    tr("Ignore fingers while pen is down"),
+                );
+            });
+            row(ui, tr("One finger"), |ui, _| {
+                ui.add_enabled(
+                    prefs.touch.pen_only,
+                    egui::Checkbox::new(&mut prefs.touch.one_finger_pan, tr("Pan in pen mode")),
+                );
+            });
+            row(ui, tr("Two fingers"), |ui, _| {
+                ui.checkbox(&mut prefs.touch.two_finger_pan, tr("Pan"));
+                ui.checkbox(&mut prefs.touch.pinch_zoom, tr("Pinch to zoom"));
+            });
+            for (id, label, value) in [
+                ("two-tap", "Two-finger tap", &mut prefs.touch.two_tap),
+                ("three-tap", "Three-finger tap", &mut prefs.touch.three_tap),
+            ] {
+                row(ui, tr(label), |ui, _| {
+                    egui::ComboBox::from_id_salt(id)
+                        .selected_text(tr(value.label()))
+                        .width(160.0)
+                        .show_ui(ui, |ui| {
+                            for choice in crate::touch::Shortcut::ALL {
+                                ui.selectable_value(value, choice, tr(choice.label()));
+                            }
+                        });
+                });
+            }
+            row(ui, tr("Gestures"), |ui, _| {
+                if ui.button(tr("Restore Defaults")).clicked() {
+                    prefs.touch = Default::default();
+                }
+            });
+        }
 
         // (Only where there's a choice: see `platform`.)
         if crate::platform::STITCH_RENDERER_CHOICE {

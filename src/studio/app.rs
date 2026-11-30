@@ -2578,6 +2578,13 @@ impl Studio {
         self.about_window(&ctx);
         self.support_window(&ctx);
         self.font_warning_window(&ctx);
+        // Dispatch a gesture only after the release has passed all canvas and
+        // floating widgets. A remapped selection must not become a tap on
+        // a newly appearing taskbar in the same frame.
+        if let Some(action) = self.fingers.pending_shortcut.take() {
+            self.run_action(action);
+            ctx.request_repaint();
+        }
 
         // (Not on every frame of dragging a panel or a divider: when it's let go.)
         if self.dock != self.dock_saved && !ctx.input(|i| i.pointer.any_down()) {
