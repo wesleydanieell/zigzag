@@ -491,7 +491,7 @@ msgstr "Riduci"
 msgid "Zoom to Fit"
 msgstr "Adatta alla finestra"
 
-#: src/studio/chrome.rs src/studio/commands.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/tablet_chrome.rs
 msgid "Stitch Lines"
 msgstr "Linee dei punti"
 
@@ -503,7 +503,7 @@ msgstr "Griglia"
 msgid "Smart Guides"
 msgstr "Guide sensibili"
 
-#: src/studio/chrome.rs src/studio/commands.rs src/studio/settings.rs
+#: src/studio/commands.rs src/studio/settings.rs src/studio/tablet_chrome.rs
 msgid "Units"
 msgstr "Unità"
 
@@ -547,11 +547,11 @@ msgstr "Mappa densità"
 msgid "Play Stitch-Out"
 msgstr "Riproduci ricamo"
 
-#: src/studio/chrome.rs src/studio/commands.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/tablet_chrome.rs
 msgid "Previous Stop"
 msgstr "Stop precedente"
 
-#: src/studio/chrome.rs src/studio/commands.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/tablet_chrome.rs
 msgid "Next Stop"
 msgstr "Stop successivo"
 
@@ -2703,7 +2703,7 @@ msgstr "Opzioni vista"
 msgid "Stitch toolbar"
 msgstr "Barra dei punti"
 
-#: src/studio/chrome.rs
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
 msgid "Floating thread palette"
 msgstr "Palette fili flottante"
 
@@ -2792,85 +2792,13 @@ msgstr "Seleziona i livelli per impostare il colore del filo"
 msgid "{agent} (Cmd+K) · working"
 msgstr "{agent} (Cmd+K) · al lavoro"
 
-#: src/studio/chrome.rs
-msgid "Stitch types"
-msgstr "Tipi di punto"
-
-#: src/studio/chrome.rs
-msgid "Select an object to change its stitch type."
-msgstr "Seleziona un oggetto per cambiare il tipo di punto."
-
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/swatches.rs
-msgid "Spacing"
-msgstr "Spaziatura"
-
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs
-msgid "Angle"
-msgstr "Angolo"
-
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/shapes.rs
-msgid "Length"
-msgstr "Lunghezza"
-
-#: src/studio/chrome.rs src/studio/dock.rs
-msgid "Density"
-msgstr "Densità"
-
-#: src/studio/chrome.rs src/studio/dock.rs
-msgid "Pull comp."
-msgstr "Comp. trazione"
-
-#: src/studio/chrome.rs
-msgid "Stitch settings"
-msgstr "Impostazioni punto"
-
-#: src/studio/chrome.rs src/studio/sew.rs src/studio/stitch_bar.rs
+#: src/studio/chrome.rs src/studio/sew.rs src/studio/stitch_bar.rs src/studio/tablet_chrome.rs
 msgid "Pause"
 msgstr "Pausa"
 
-#: src/studio/chrome.rs
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
 msgid "Play"
 msgstr "Riproduci"
-
-#: src/studio/chrome.rs src/studio/review.rs src/studio/trace_ui.rs src/studio/wlan.rs
-msgid "{n} color"
-msgid_plural "{n} colors"
-msgstr[0] "{n} colore"
-msgstr[1] "{n} colori"
-
-#: src/studio/chrome.rs src/studio/dock.rs
-msgid "{n} trim"
-msgid_plural "{n} trims"
-msgstr[0] "{n} taglio"
-msgstr[1] "{n} tagli"
-
-#: src/studio/chrome.rs src/studio/simplify.rs
-msgid "Details"
-msgstr "Dettagli"
-
-#: src/studio/chrome.rs src/studio/settings.rs src/studio/simplify.rs
-msgid "Stitches"
-msgstr "Punti"
-
-#: src/studio/chrome.rs
-msgid "~{minutes} min"
-msgstr "~{minutes} min"
-
-#: src/studio/chrome.rs
-msgid "Estimate at {spm} stitches/min. Planned in {ms} ms."
-msgstr "Stima a {spm} punti/min. Calcolato in {ms} ms."
-
-#: src/studio/chrome.rs
-msgid "Updating stitches…"
-msgstr "Aggiornamento punti…"
-
-#: src/studio/chrome.rs
-msgid "Playback speed"
-msgstr "Velocità di riproduzione"
-
-#: src/studio/chrome.rs
-msgid "Thread"
-msgstr "Filo"
 
 #: src/studio/chrome.rs
 msgid "Play the stitch-out (Space)"
@@ -2883,6 +2811,38 @@ msgstr "Torna all’inizio di questo stop (,)"
 #: src/studio/chrome.rs
 msgid "On to where this stop ends, where the machine stops (.)"
 msgstr "Vai alla fine di questo stop, dove la macchina si ferma (.)"
+
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
+msgid "Playback speed"
+msgstr "Velocità di riproduzione"
+
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
+msgid "Thread"
+msgstr "Filo"
+
+#: src/studio/chrome.rs src/studio/review.rs src/studio/tablet_chrome.rs src/studio/trace_ui.rs src/studio/wlan.rs
+msgid "{n} color"
+msgid_plural "{n} colors"
+msgstr[0] "{n} colore"
+msgstr[1] "{n} colori"
+
+#: src/studio/chrome.rs src/studio/dock.rs src/studio/tablet_chrome.rs
+msgid "{n} trim"
+msgid_plural "{n} trims"
+msgstr[0] "{n} taglio"
+msgstr[1] "{n} tagli"
+
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
+msgid "~{minutes} min"
+msgstr "~{minutes} min"
+
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
+msgid "Updating stitches…"
+msgstr "Aggiornamento punti…"
+
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
+msgid "Estimate at {spm} stitches/min. Planned in {ms} ms."
+msgstr "Stima a {spm} punti/min. Calcolato in {ms} ms."
 
 #: src/studio/chrome.rs
 msgid "Units for sizes, positions, the grid and measuring"
@@ -3448,6 +3408,10 @@ msgstr "Fai di nuovo clic per non ricamarlo."
 msgid "Off: not stitched. Pick a stitch type to stitch it."
 msgstr "Disattivato: non ricamato. Scegli un tipo di punto per ricamarlo."
 
+#: src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs src/studio/tablet_chrome.rs
+msgid "Angle"
+msgstr "Angolo"
+
 #: src/studio/dock.rs
 msgid "Draw"
 msgstr "Disegna"
@@ -3455,6 +3419,10 @@ msgstr "Disegna"
 #: src/studio/dock.rs
 msgid "Drag across the shape to set the angle (G)"
 msgstr "Trascina attraverso la forma per impostare l'angolo (G)"
+
+#: src/studio/dock.rs src/studio/swatches.rs src/studio/tablet_chrome.rs
+msgid "Spacing"
+msgstr "Spaziatura"
 
 #: src/studio/dock.rs
 msgid "Row spacing: smaller is denser"
@@ -3476,9 +3444,17 @@ msgstr "Rifletti"
 msgid "Fade from the other side"
 msgstr "Sfuma dall’altro lato"
 
+#: src/studio/dock.rs src/studio/shapes.rs src/studio/tablet_chrome.rs
+msgid "Length"
+msgstr "Lunghezza"
+
 #: src/studio/dock.rs
 msgid "Longest stitch in a row"
 msgstr "Punto più lungo di una fila"
+
+#: src/studio/dock.rs src/studio/tablet_chrome.rs
+msgid "Pull comp."
+msgstr "Comp. trazione"
 
 #: src/studio/dock.rs
 msgid "Extends rows at the edges to counter fabric pulling in"
@@ -3570,6 +3546,10 @@ msgstr "Rimuovi l'ultimo filo"
 #: src/studio/dock.rs
 msgid "one"
 msgstr "uno"
+
+#: src/studio/dock.rs src/studio/tablet_chrome.rs
+msgid "Density"
+msgstr "Densità"
 
 #: src/studio/dock.rs
 msgid "Distance between zigzags (auto-adjusted for width unless set)"
@@ -6026,6 +6006,10 @@ msgstr "Altezza nuovo telaio"
 msgid "Add Hoop"
 msgstr "Aggiungi telaio"
 
+#: src/studio/settings.rs src/studio/simplify.rs src/studio/tablet_chrome.rs
+msgid "Stitches"
+msgstr "Punti"
+
 #: src/studio/settings.rs
 msgid "Min stitch"
 msgstr "Punto min."
@@ -7188,6 +7172,10 @@ msgstr "{n} di {total}"
 msgid "all {total}"
 msgstr "tutti i {total}"
 
+#: src/studio/simplify.rs src/studio/tablet_chrome.rs
+msgid "Details"
+msgstr "Dettagli"
+
 #: src/studio/simplify.rs
 msgid "Take out layers smaller than this across: details too small to sew well, each of which costs a stop. Lettering is left alone."
 msgstr "Togli i livelli più piccoli di così: dettagli troppo piccoli da ricamare bene, ognuno dei quali costa uno stop. Le scritte restano."
@@ -7555,6 +7543,18 @@ msgstr "Impossibile creare i campioni: {error}"
 #: src/studio/swatches.rs
 msgid "select the object to test first"
 msgstr "seleziona prima l'oggetto da provare"
+
+#: src/studio/tablet_chrome.rs
+msgid "Stitch types"
+msgstr "Tipi di punto"
+
+#: src/studio/tablet_chrome.rs
+msgid "Select an object to change its stitch type."
+msgstr "Seleziona un oggetto per cambiare il tipo di punto."
+
+#: src/studio/tablet_chrome.rs
+msgid "Stitch settings"
+msgstr "Impostazioni punto"
 
 #: src/studio/tabs.rs src/studio/wlan.rs
 msgid "Untitled"
@@ -8848,7 +8848,4 @@ msgstr "Chiedi di nuovo a {host}"
 #: src/studio/wlan.rs
 msgid "Connect {name}"
 msgstr "Connetti {name}"
-
-#~ msgid "Android EXP export requires a folder picker."
-#~ msgstr "L’esportazione EXP su Android richiede un selettore di cartelle."
 

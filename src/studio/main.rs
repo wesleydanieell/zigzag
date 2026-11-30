@@ -24,6 +24,8 @@ mod build_tools;
 mod canvas;
 mod capture;
 mod chrome;
+#[cfg(any(target_os = "android", test))]
+mod tablet_chrome;
 mod commands;
 mod crash;
 mod cursors;

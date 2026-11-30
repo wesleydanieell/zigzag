@@ -411,7 +411,8 @@ impl Studio {
                             {
                                 act = Some(Action::Duplicate);
                             }
-                            if icon_button(ui, Icon::Trash, tr("Delete"), false, BUTTON).clicked() {
+                            if self.tablet_workspace()
+                                && icon_button(ui, Icon::Trash, tr("Delete"), false, BUTTON).clicked() {
                                 act = Some(Action::Delete);
                             }
                             separator(ui);
@@ -957,6 +958,7 @@ mod tests {
                 |ui, s: &mut Studio| s.frame(ui),
                 Studio::with_file(Some(path), None),
             );
+        h.state_mut().enable_tablet_workspace_for_test();
         h.run_steps(4);
         let sun = h.state().names.iter().position(|n| n == "sun").unwrap();
         h.state_mut().set_selection(&[sun]);

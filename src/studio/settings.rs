@@ -224,7 +224,8 @@ impl Prefs {
         else {
             return p;
         };
-        p.touch = crate::touch::TouchPrefs::read(&v["touch"]);
+        #[cfg(target_os = "android")]
+        { p.touch = crate::touch::TouchPrefs::read(&v["touch"]); }
         if let Some(code) = v["language"].as_str() {
             p.language = Some(code.to_string());
         }
@@ -316,12 +317,11 @@ impl Prefs {
     pub fn save(&self) {
         crate::sync::touched();
         let Some(path) = &self.path else { return };
-        let v = serde_json::json!({
+        let mut v = serde_json::json!({
             "language": self.language,
             "installer_language": self.installer_language,
             "appearance": self.appearance.id(),
             "interface_size": self.ui_size,
-            "touch": self.touch.json(),
             "layout": if self.compact { "compact" } else { "standard" },
             "gpu": self.gpu,
             "renderer": self.renderer.id(),
@@ -341,6 +341,7 @@ impl Prefs {
             "show_jumps": self.show_jumps,
             "smart_guides": self.smart_guides,
         });
+        if crate::platform::TABLET_WORKSPACE { v["touch"] = self.touch.json(); }
         if let Some(dir) = path.parent() {
             let _ = std::fs::create_dir_all(dir);
         }

@@ -491,7 +491,7 @@ msgstr "缩小"
 msgid "Zoom to Fit"
 msgstr "缩放以适合"
 
-#: src/studio/chrome.rs src/studio/commands.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/tablet_chrome.rs
 msgid "Stitch Lines"
 msgstr "针迹线"
 
@@ -503,7 +503,7 @@ msgstr "网格"
 msgid "Smart Guides"
 msgstr "智能参考线"
 
-#: src/studio/chrome.rs src/studio/commands.rs src/studio/settings.rs
+#: src/studio/commands.rs src/studio/settings.rs src/studio/tablet_chrome.rs
 msgid "Units"
 msgstr "单位"
 
@@ -547,11 +547,11 @@ msgstr "密度图"
 msgid "Play Stitch-Out"
 msgstr "播放刺绣过程"
 
-#: src/studio/chrome.rs src/studio/commands.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/tablet_chrome.rs
 msgid "Previous Stop"
 msgstr "上一个停止"
 
-#: src/studio/chrome.rs src/studio/commands.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/tablet_chrome.rs
 msgid "Next Stop"
 msgstr "下一个停止"
 
@@ -2692,7 +2692,7 @@ msgstr "显示选项"
 msgid "Stitch toolbar"
 msgstr "针迹工具栏"
 
-#: src/studio/chrome.rs
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
 msgid "Floating thread palette"
 msgstr "浮动线色板"
 
@@ -2781,83 +2781,13 @@ msgstr "选择图层以设定其绣线颜色"
 msgid "{agent} (Cmd+K) · working"
 msgstr "{agent}（Cmd+K）· 工作中"
 
-#: src/studio/chrome.rs
-msgid "Stitch types"
-msgstr "针迹类型"
-
-#: src/studio/chrome.rs
-msgid "Select an object to change its stitch type."
-msgstr "选择对象以更改针迹类型。"
-
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/swatches.rs
-msgid "Spacing"
-msgstr "间距"
-
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs
-msgid "Angle"
-msgstr "角度"
-
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/shapes.rs
-msgid "Length"
-msgstr "长度"
-
-#: src/studio/chrome.rs src/studio/dock.rs
-msgid "Density"
-msgstr "密度"
-
-#: src/studio/chrome.rs src/studio/dock.rs
-msgid "Pull comp."
-msgstr "拉力补偿"
-
-#: src/studio/chrome.rs
-msgid "Stitch settings"
-msgstr "针迹设置"
-
-#: src/studio/chrome.rs src/studio/sew.rs src/studio/stitch_bar.rs
+#: src/studio/chrome.rs src/studio/sew.rs src/studio/stitch_bar.rs src/studio/tablet_chrome.rs
 msgid "Pause"
 msgstr "暂停"
 
-#: src/studio/chrome.rs
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
 msgid "Play"
 msgstr "播放"
-
-#: src/studio/chrome.rs src/studio/review.rs src/studio/trace_ui.rs src/studio/wlan.rs
-msgid "{n} color"
-msgid_plural "{n} colors"
-msgstr[0] "{n} 种颜色"
-
-#: src/studio/chrome.rs src/studio/dock.rs
-msgid "{n} trim"
-msgid_plural "{n} trims"
-msgstr[0] "{n} 次剪线"
-
-#: src/studio/chrome.rs src/studio/simplify.rs
-msgid "Details"
-msgstr "细节"
-
-#: src/studio/chrome.rs src/studio/settings.rs src/studio/simplify.rs
-msgid "Stitches"
-msgstr "针迹"
-
-#: src/studio/chrome.rs
-msgid "~{minutes} min"
-msgstr "约 {minutes} 分钟"
-
-#: src/studio/chrome.rs
-msgid "Estimate at {spm} stitches/min. Planned in {ms} ms."
-msgstr "按每分钟 {spm} 针估算。规划用时 {ms} 毫秒。"
-
-#: src/studio/chrome.rs
-msgid "Updating stitches…"
-msgstr "正在更新针迹…"
-
-#: src/studio/chrome.rs
-msgid "Playback speed"
-msgstr "播放速度"
-
-#: src/studio/chrome.rs
-msgid "Thread"
-msgstr "绣线"
 
 #: src/studio/chrome.rs
 msgid "Play the stitch-out (Space)"
@@ -2870,6 +2800,36 @@ msgstr "回到此停止的开始处 (,)"
 #: src/studio/chrome.rs
 msgid "On to where this stop ends, where the machine stops (.)"
 msgstr "前往此停止的结尾，即机器停下处 (.)"
+
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
+msgid "Playback speed"
+msgstr "播放速度"
+
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
+msgid "Thread"
+msgstr "绣线"
+
+#: src/studio/chrome.rs src/studio/review.rs src/studio/tablet_chrome.rs src/studio/trace_ui.rs src/studio/wlan.rs
+msgid "{n} color"
+msgid_plural "{n} colors"
+msgstr[0] "{n} 种颜色"
+
+#: src/studio/chrome.rs src/studio/dock.rs src/studio/tablet_chrome.rs
+msgid "{n} trim"
+msgid_plural "{n} trims"
+msgstr[0] "{n} 次剪线"
+
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
+msgid "~{minutes} min"
+msgstr "约 {minutes} 分钟"
+
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
+msgid "Updating stitches…"
+msgstr "正在更新针迹…"
+
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
+msgid "Estimate at {spm} stitches/min. Planned in {ms} ms."
+msgstr "按每分钟 {spm} 针估算。规划用时 {ms} 毫秒。"
 
 #: src/studio/chrome.rs
 msgid "Units for sizes, positions, the grid and measuring"
@@ -3423,6 +3383,10 @@ msgstr "再次点按可关闭其刺绣。"
 msgid "Off: not stitched. Pick a stitch type to stitch it."
 msgstr "关闭：不刺绣。选择一种针迹类型即可刺绣。"
 
+#: src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs src/studio/tablet_chrome.rs
+msgid "Angle"
+msgstr "角度"
+
 #: src/studio/dock.rs
 msgid "Draw"
 msgstr "绘制"
@@ -3430,6 +3394,10 @@ msgstr "绘制"
 #: src/studio/dock.rs
 msgid "Drag across the shape to set the angle (G)"
 msgstr "在形状上拖移以设定角度（G）"
+
+#: src/studio/dock.rs src/studio/swatches.rs src/studio/tablet_chrome.rs
+msgid "Spacing"
+msgstr "间距"
 
 #: src/studio/dock.rs
 msgid "Row spacing: smaller is denser"
@@ -3451,9 +3419,17 @@ msgstr "翻转"
 msgid "Fade from the other side"
 msgstr "从另一侧渐隐"
 
+#: src/studio/dock.rs src/studio/shapes.rs src/studio/tablet_chrome.rs
+msgid "Length"
+msgstr "长度"
+
 #: src/studio/dock.rs
 msgid "Longest stitch in a row"
 msgstr "一行中最长的针迹"
+
+#: src/studio/dock.rs src/studio/tablet_chrome.rs
+msgid "Pull comp."
+msgstr "拉力补偿"
 
 #: src/studio/dock.rs
 msgid "Extends rows at the edges to counter fabric pulling in"
@@ -3545,6 +3521,10 @@ msgstr "移除最后一种绣线"
 #: src/studio/dock.rs
 msgid "one"
 msgstr "一种"
+
+#: src/studio/dock.rs src/studio/tablet_chrome.rs
+msgid "Density"
+msgstr "密度"
 
 #: src/studio/dock.rs
 msgid "Distance between zigzags (auto-adjusted for width unless set)"
@@ -5953,6 +5933,10 @@ msgstr "新绣框高度"
 msgid "Add Hoop"
 msgstr "添加绣框"
 
+#: src/studio/settings.rs src/studio/simplify.rs src/studio/tablet_chrome.rs
+msgid "Stitches"
+msgstr "针迹"
+
 #: src/studio/settings.rs
 msgid "Min stitch"
 msgstr "最短针迹"
@@ -7109,6 +7093,10 @@ msgstr "{n} / {total}"
 msgid "all {total}"
 msgstr "全部 {total} 种"
 
+#: src/studio/simplify.rs src/studio/tablet_chrome.rs
+msgid "Details"
+msgstr "细节"
+
 #: src/studio/simplify.rs
 msgid "Take out layers smaller than this across: details too small to sew well, each of which costs a stop. Lettering is left alone."
 msgstr "去除横向尺寸小于此值的图层：太小而绣不好的细节，每个都要多停一次。文字不受影响。"
@@ -7471,6 +7459,18 @@ msgstr "无法生成样片：{error}"
 #: src/studio/swatches.rs
 msgid "select the object to test first"
 msgstr "请先选择要测试的对象"
+
+#: src/studio/tablet_chrome.rs
+msgid "Stitch types"
+msgstr "针迹类型"
+
+#: src/studio/tablet_chrome.rs
+msgid "Select an object to change its stitch type."
+msgstr "选择对象以更改针迹类型。"
+
+#: src/studio/tablet_chrome.rs
+msgid "Stitch settings"
+msgstr "针迹设置"
 
 #: src/studio/tabs.rs src/studio/wlan.rs
 msgid "Untitled"
@@ -8755,7 +8755,4 @@ msgstr "再次询问 {host}"
 #: src/studio/wlan.rs
 msgid "Connect {name}"
 msgstr "连接 {name}"
-
-#~ msgid "Android EXP export requires a folder picker."
-#~ msgstr "Android 上导出 EXP 需要文件夹选择器。"
 

@@ -491,7 +491,7 @@ msgstr "Pomniejsz"
 msgid "Zoom to Fit"
 msgstr "Dopasuj do okna"
 
-#: src/studio/chrome.rs src/studio/commands.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/tablet_chrome.rs
 msgid "Stitch Lines"
 msgstr "Linie ściegów"
 
@@ -503,7 +503,7 @@ msgstr "Siatka"
 msgid "Smart Guides"
 msgstr "Inteligentne linie"
 
-#: src/studio/chrome.rs src/studio/commands.rs src/studio/settings.rs
+#: src/studio/commands.rs src/studio/settings.rs src/studio/tablet_chrome.rs
 msgid "Units"
 msgstr "Jednostki"
 
@@ -547,11 +547,11 @@ msgstr "Mapa gęstości"
 msgid "Play Stitch-Out"
 msgstr "Odtwórz haftowanie"
 
-#: src/studio/chrome.rs src/studio/commands.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/tablet_chrome.rs
 msgid "Previous Stop"
 msgstr "Poprzedni postój"
 
-#: src/studio/chrome.rs src/studio/commands.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/tablet_chrome.rs
 msgid "Next Stop"
 msgstr "Następny postój"
 
@@ -2714,7 +2714,7 @@ msgstr "Opcje widoku"
 msgid "Stitch toolbar"
 msgstr "Pasek ściegów"
 
-#: src/studio/chrome.rs
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
 msgid "Floating thread palette"
 msgstr "Pływająca paleta nici"
 
@@ -2803,87 +2803,13 @@ msgstr "Zaznacz warstwy, aby ustawić kolor ich nici"
 msgid "{agent} (Cmd+K) · working"
 msgstr "{agent} (Cmd+K) · pracuje"
 
-#: src/studio/chrome.rs
-msgid "Stitch types"
-msgstr "Rodzaje ściegów"
-
-#: src/studio/chrome.rs
-msgid "Select an object to change its stitch type."
-msgstr "Wybierz obiekt, aby zmienić rodzaj ściegu."
-
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/swatches.rs
-msgid "Spacing"
-msgstr "Odstęp"
-
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs
-msgid "Angle"
-msgstr "Kąt"
-
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/shapes.rs
-msgid "Length"
-msgstr "Długość"
-
-#: src/studio/chrome.rs src/studio/dock.rs
-msgid "Density"
-msgstr "Gęstość"
-
-#: src/studio/chrome.rs src/studio/dock.rs
-msgid "Pull comp."
-msgstr "Kompensacja"
-
-#: src/studio/chrome.rs
-msgid "Stitch settings"
-msgstr "Ustawienia ściegu"
-
-#: src/studio/chrome.rs src/studio/sew.rs src/studio/stitch_bar.rs
+#: src/studio/chrome.rs src/studio/sew.rs src/studio/stitch_bar.rs src/studio/tablet_chrome.rs
 msgid "Pause"
 msgstr "Pauza"
 
-#: src/studio/chrome.rs
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
 msgid "Play"
 msgstr "Odtwórz"
-
-#: src/studio/chrome.rs src/studio/review.rs src/studio/trace_ui.rs src/studio/wlan.rs
-msgid "{n} color"
-msgid_plural "{n} colors"
-msgstr[0] "{n} kolor"
-msgstr[1] "{n} kolory"
-msgstr[2] "{n} kolorów"
-
-#: src/studio/chrome.rs src/studio/dock.rs
-msgid "{n} trim"
-msgid_plural "{n} trims"
-msgstr[0] "{n} obcięcie"
-msgstr[1] "{n} obcięcia"
-msgstr[2] "{n} obcięć"
-
-#: src/studio/chrome.rs src/studio/simplify.rs
-msgid "Details"
-msgstr "Szczegóły"
-
-#: src/studio/chrome.rs src/studio/settings.rs src/studio/simplify.rs
-msgid "Stitches"
-msgstr "Ściegi"
-
-#: src/studio/chrome.rs
-msgid "~{minutes} min"
-msgstr "~{minutes} min"
-
-#: src/studio/chrome.rs
-msgid "Estimate at {spm} stitches/min. Planned in {ms} ms."
-msgstr "Szacunek przy {spm} ściegach/min. Zaplanowano w {ms} ms."
-
-#: src/studio/chrome.rs
-msgid "Updating stitches…"
-msgstr "Aktualizowanie ściegów…"
-
-#: src/studio/chrome.rs
-msgid "Playback speed"
-msgstr "Szybkość odtwarzania"
-
-#: src/studio/chrome.rs
-msgid "Thread"
-msgstr "Nić"
 
 #: src/studio/chrome.rs
 msgid "Play the stitch-out (Space)"
@@ -2896,6 +2822,40 @@ msgstr "Wróć do początku tego postoju (,)"
 #: src/studio/chrome.rs
 msgid "On to where this stop ends, where the machine stops (.)"
 msgstr "Przejdź do końca tego postoju, gdzie maszyna się zatrzymuje (.)"
+
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
+msgid "Playback speed"
+msgstr "Szybkość odtwarzania"
+
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
+msgid "Thread"
+msgstr "Nić"
+
+#: src/studio/chrome.rs src/studio/review.rs src/studio/tablet_chrome.rs src/studio/trace_ui.rs src/studio/wlan.rs
+msgid "{n} color"
+msgid_plural "{n} colors"
+msgstr[0] "{n} kolor"
+msgstr[1] "{n} kolory"
+msgstr[2] "{n} kolorów"
+
+#: src/studio/chrome.rs src/studio/dock.rs src/studio/tablet_chrome.rs
+msgid "{n} trim"
+msgid_plural "{n} trims"
+msgstr[0] "{n} obcięcie"
+msgstr[1] "{n} obcięcia"
+msgstr[2] "{n} obcięć"
+
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
+msgid "~{minutes} min"
+msgstr "~{minutes} min"
+
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
+msgid "Updating stitches…"
+msgstr "Aktualizowanie ściegów…"
+
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
+msgid "Estimate at {spm} stitches/min. Planned in {ms} ms."
+msgstr "Szacunek przy {spm} ściegach/min. Zaplanowano w {ms} ms."
 
 #: src/studio/chrome.rs
 msgid "Units for sizes, positions, the grid and measuring"
@@ -3473,6 +3433,10 @@ msgstr "Kliknij ponownie, aby go nie haftować."
 msgid "Off: not stitched. Pick a stitch type to stitch it."
 msgstr "Wyłączone: bez haftu. Wybierz rodzaj ściegu, aby go wyhaftować."
 
+#: src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs src/studio/tablet_chrome.rs
+msgid "Angle"
+msgstr "Kąt"
+
 #: src/studio/dock.rs
 msgid "Draw"
 msgstr "Rysuj"
@@ -3480,6 +3444,10 @@ msgstr "Rysuj"
 #: src/studio/dock.rs
 msgid "Drag across the shape to set the angle (G)"
 msgstr "Przeciągnij przez kształt, aby ustawić kąt (G)"
+
+#: src/studio/dock.rs src/studio/swatches.rs src/studio/tablet_chrome.rs
+msgid "Spacing"
+msgstr "Odstęp"
 
 #: src/studio/dock.rs
 msgid "Row spacing: smaller is denser"
@@ -3501,9 +3469,17 @@ msgstr "Odbij"
 msgid "Fade from the other side"
 msgstr "Zanikanie od drugiej strony"
 
+#: src/studio/dock.rs src/studio/shapes.rs src/studio/tablet_chrome.rs
+msgid "Length"
+msgstr "Długość"
+
 #: src/studio/dock.rs
 msgid "Longest stitch in a row"
 msgstr "Najdłuższy ścieg w rzędzie"
+
+#: src/studio/dock.rs src/studio/tablet_chrome.rs
+msgid "Pull comp."
+msgstr "Kompensacja"
 
 #: src/studio/dock.rs
 msgid "Extends rows at the edges to counter fabric pulling in"
@@ -3595,6 +3571,10 @@ msgstr "Usuń ostatnią nić"
 #: src/studio/dock.rs
 msgid "one"
 msgstr "jedna"
+
+#: src/studio/dock.rs src/studio/tablet_chrome.rs
+msgid "Density"
+msgstr "Gęstość"
 
 #: src/studio/dock.rs
 msgid "Distance between zigzags (auto-adjusted for width unless set)"
@@ -6099,6 +6079,10 @@ msgstr "Wysokość nowego tamborka"
 msgid "Add Hoop"
 msgstr "Dodaj tamborek"
 
+#: src/studio/settings.rs src/studio/simplify.rs src/studio/tablet_chrome.rs
+msgid "Stitches"
+msgstr "Ściegi"
+
 #: src/studio/settings.rs
 msgid "Min stitch"
 msgstr "Min. ścieg"
@@ -7267,6 +7251,10 @@ msgstr "{n} z {total}"
 msgid "all {total}"
 msgstr "wszystkie {total}"
 
+#: src/studio/simplify.rs src/studio/tablet_chrome.rs
+msgid "Details"
+msgstr "Szczegóły"
+
 #: src/studio/simplify.rs
 msgid "Take out layers smaller than this across: details too small to sew well, each of which costs a stop. Lettering is left alone."
 msgstr "Usuń warstwy mniejsze niż ta średnica: szczegóły zbyt małe, by dobrze się wyhaftowały, a każdy kosztuje zatrzymanie. Napisy pozostają bez zmian."
@@ -7639,6 +7627,18 @@ msgstr "Nie można utworzyć próbek: {error}"
 #: src/studio/swatches.rs
 msgid "select the object to test first"
 msgstr "najpierw zaznacz obiekt do przetestowania"
+
+#: src/studio/tablet_chrome.rs
+msgid "Stitch types"
+msgstr "Rodzaje ściegów"
+
+#: src/studio/tablet_chrome.rs
+msgid "Select an object to change its stitch type."
+msgstr "Wybierz obiekt, aby zmienić rodzaj ściegu."
+
+#: src/studio/tablet_chrome.rs
+msgid "Stitch settings"
+msgstr "Ustawienia ściegu"
 
 #: src/studio/tabs.rs src/studio/wlan.rs
 msgid "Untitled"
@@ -8941,7 +8941,4 @@ msgstr "Zapytaj ponownie {host}"
 #: src/studio/wlan.rs
 msgid "Connect {name}"
 msgstr "Połącz {name}"
-
-#~ msgid "Android EXP export requires a folder picker."
-#~ msgstr "Eksport EXP na Androidzie wymaga wyboru folderu."
 

@@ -491,7 +491,7 @@ msgstr "Uzaklaştır"
 msgid "Zoom to Fit"
 msgstr "Sığacak Şekilde Yakınlaştır"
 
-#: src/studio/chrome.rs src/studio/commands.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/tablet_chrome.rs
 msgid "Stitch Lines"
 msgstr "Dikiş Çizgileri"
 
@@ -503,7 +503,7 @@ msgstr "Izgara"
 msgid "Smart Guides"
 msgstr "Akıllı Kılavuzlar"
 
-#: src/studio/chrome.rs src/studio/commands.rs src/studio/settings.rs
+#: src/studio/commands.rs src/studio/settings.rs src/studio/tablet_chrome.rs
 msgid "Units"
 msgstr "Birimler"
 
@@ -547,11 +547,11 @@ msgstr "Yoğunluk Haritası"
 msgid "Play Stitch-Out"
 msgstr "Dikişi Oynat"
 
-#: src/studio/chrome.rs src/studio/commands.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/tablet_chrome.rs
 msgid "Previous Stop"
 msgstr "Önceki duruş"
 
-#: src/studio/chrome.rs src/studio/commands.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/tablet_chrome.rs
 msgid "Next Stop"
 msgstr "Sonraki duruş"
 
@@ -2703,7 +2703,7 @@ msgstr "Görüntü Seçenekleri"
 msgid "Stitch toolbar"
 msgstr "Dikiş araç çubuğu"
 
-#: src/studio/chrome.rs
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
 msgid "Floating thread palette"
 msgstr "Yüzen iplik paleti"
 
@@ -2792,85 +2792,13 @@ msgstr "İplik rengini ayarlamak için katman seçin"
 msgid "{agent} (Cmd+K) · working"
 msgstr "{agent} (Cmd+K) · çalışıyor"
 
-#: src/studio/chrome.rs
-msgid "Stitch types"
-msgstr "Dikiş türleri"
-
-#: src/studio/chrome.rs
-msgid "Select an object to change its stitch type."
-msgstr "Dikiş türünü değiştirmek için bir nesne seçin."
-
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/swatches.rs
-msgid "Spacing"
-msgstr "Aralık"
-
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs
-msgid "Angle"
-msgstr "Açı"
-
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/shapes.rs
-msgid "Length"
-msgstr "Uzunluk"
-
-#: src/studio/chrome.rs src/studio/dock.rs
-msgid "Density"
-msgstr "Yoğunluk"
-
-#: src/studio/chrome.rs src/studio/dock.rs
-msgid "Pull comp."
-msgstr "Çekme tel."
-
-#: src/studio/chrome.rs
-msgid "Stitch settings"
-msgstr "Dikiş ayarları"
-
-#: src/studio/chrome.rs src/studio/sew.rs src/studio/stitch_bar.rs
+#: src/studio/chrome.rs src/studio/sew.rs src/studio/stitch_bar.rs src/studio/tablet_chrome.rs
 msgid "Pause"
 msgstr "Duraklat"
 
-#: src/studio/chrome.rs
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
 msgid "Play"
 msgstr "Oynat"
-
-#: src/studio/chrome.rs src/studio/review.rs src/studio/trace_ui.rs src/studio/wlan.rs
-msgid "{n} color"
-msgid_plural "{n} colors"
-msgstr[0] "{n} renk"
-msgstr[1] "{n} renk"
-
-#: src/studio/chrome.rs src/studio/dock.rs
-msgid "{n} trim"
-msgid_plural "{n} trims"
-msgstr[0] "{n} kesme"
-msgstr[1] "{n} kesme"
-
-#: src/studio/chrome.rs src/studio/simplify.rs
-msgid "Details"
-msgstr "Ayrıntılar"
-
-#: src/studio/chrome.rs src/studio/settings.rs src/studio/simplify.rs
-msgid "Stitches"
-msgstr "Dikişler"
-
-#: src/studio/chrome.rs
-msgid "~{minutes} min"
-msgstr "~{minutes} dk"
-
-#: src/studio/chrome.rs
-msgid "Estimate at {spm} stitches/min. Planned in {ms} ms."
-msgstr "Dakikada {spm} dikişe göre tahmin. {ms} ms’de planlandı."
-
-#: src/studio/chrome.rs
-msgid "Updating stitches…"
-msgstr "Dikişler güncelleniyor…"
-
-#: src/studio/chrome.rs
-msgid "Playback speed"
-msgstr "Oynatma hızı"
-
-#: src/studio/chrome.rs
-msgid "Thread"
-msgstr "İplik"
 
 #: src/studio/chrome.rs
 msgid "Play the stitch-out (Space)"
@@ -2883,6 +2811,38 @@ msgstr "Bu duruşun başına dön (,)"
 #: src/studio/chrome.rs
 msgid "On to where this stop ends, where the machine stops (.)"
 msgstr "Bu duruşun sonuna, makinenin durduğu yere git (.)"
+
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
+msgid "Playback speed"
+msgstr "Oynatma hızı"
+
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
+msgid "Thread"
+msgstr "İplik"
+
+#: src/studio/chrome.rs src/studio/review.rs src/studio/tablet_chrome.rs src/studio/trace_ui.rs src/studio/wlan.rs
+msgid "{n} color"
+msgid_plural "{n} colors"
+msgstr[0] "{n} renk"
+msgstr[1] "{n} renk"
+
+#: src/studio/chrome.rs src/studio/dock.rs src/studio/tablet_chrome.rs
+msgid "{n} trim"
+msgid_plural "{n} trims"
+msgstr[0] "{n} kesme"
+msgstr[1] "{n} kesme"
+
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
+msgid "~{minutes} min"
+msgstr "~{minutes} dk"
+
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
+msgid "Updating stitches…"
+msgstr "Dikişler güncelleniyor…"
+
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
+msgid "Estimate at {spm} stitches/min. Planned in {ms} ms."
+msgstr "Dakikada {spm} dikişe göre tahmin. {ms} ms’de planlandı."
 
 #: src/studio/chrome.rs
 msgid "Units for sizes, positions, the grid and measuring"
@@ -3448,6 +3408,10 @@ msgstr "İşlemeyi kapatmak için yeniden tıklayın."
 msgid "Off: not stitched. Pick a stitch type to stitch it."
 msgstr "Kapalı: işlenmez. İşlemek için bir dikiş türü seçin."
 
+#: src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs src/studio/tablet_chrome.rs
+msgid "Angle"
+msgstr "Açı"
+
 #: src/studio/dock.rs
 msgid "Draw"
 msgstr "Çiz"
@@ -3455,6 +3419,10 @@ msgstr "Çiz"
 #: src/studio/dock.rs
 msgid "Drag across the shape to set the angle (G)"
 msgstr "Açıyı ayarlamak için şeklin üzerinde sürükleyin (G)"
+
+#: src/studio/dock.rs src/studio/swatches.rs src/studio/tablet_chrome.rs
+msgid "Spacing"
+msgstr "Aralık"
 
 #: src/studio/dock.rs
 msgid "Row spacing: smaller is denser"
@@ -3476,9 +3444,17 @@ msgstr "Çevir"
 msgid "Fade from the other side"
 msgstr "Diğer taraftan soldur"
 
+#: src/studio/dock.rs src/studio/shapes.rs src/studio/tablet_chrome.rs
+msgid "Length"
+msgstr "Uzunluk"
+
 #: src/studio/dock.rs
 msgid "Longest stitch in a row"
 msgstr "Bir sıradaki en uzun dikiş"
+
+#: src/studio/dock.rs src/studio/tablet_chrome.rs
+msgid "Pull comp."
+msgstr "Çekme tel."
 
 #: src/studio/dock.rs
 msgid "Extends rows at the edges to counter fabric pulling in"
@@ -3570,6 +3546,10 @@ msgstr "Son ipliği kaldır"
 #: src/studio/dock.rs
 msgid "one"
 msgstr "bir"
+
+#: src/studio/dock.rs src/studio/tablet_chrome.rs
+msgid "Density"
+msgstr "Yoğunluk"
 
 #: src/studio/dock.rs
 msgid "Distance between zigzags (auto-adjusted for width unless set)"
@@ -6026,6 +6006,10 @@ msgstr "Yeni kasnak yüksekliği"
 msgid "Add Hoop"
 msgstr "Kasnak Ekle"
 
+#: src/studio/settings.rs src/studio/simplify.rs src/studio/tablet_chrome.rs
+msgid "Stitches"
+msgstr "Dikişler"
+
 #: src/studio/settings.rs
 msgid "Min stitch"
 msgstr "En kısa dikiş"
@@ -7188,6 +7172,10 @@ msgstr "{n} / {total}"
 msgid "all {total}"
 msgstr "tümü ({total})"
 
+#: src/studio/simplify.rs src/studio/tablet_chrome.rs
+msgid "Details"
+msgstr "Ayrıntılar"
+
 #: src/studio/simplify.rs
 msgid "Take out layers smaller than this across: details too small to sew well, each of which costs a stop. Lettering is left alone."
 msgstr "Bundan küçük katmanları çıkar: iyi dikilemeyecek kadar küçük ve her biri bir duruşa mal olan ayrıntılar. Yazıya dokunulmaz."
@@ -7555,6 +7543,18 @@ msgstr "Örnekler oluşturulamadı: {error}"
 #: src/studio/swatches.rs
 msgid "select the object to test first"
 msgstr "önce denenecek nesneyi seçin"
+
+#: src/studio/tablet_chrome.rs
+msgid "Stitch types"
+msgstr "Dikiş türleri"
+
+#: src/studio/tablet_chrome.rs
+msgid "Select an object to change its stitch type."
+msgstr "Dikiş türünü değiştirmek için bir nesne seçin."
+
+#: src/studio/tablet_chrome.rs
+msgid "Stitch settings"
+msgstr "Dikiş ayarları"
 
 #: src/studio/tabs.rs src/studio/wlan.rs
 msgid "Untitled"
@@ -8848,7 +8848,4 @@ msgstr "{host} yeniden sorulsun"
 #: src/studio/wlan.rs
 msgid "Connect {name}"
 msgstr "Bağlan: {name}"
-
-#~ msgid "Android EXP export requires a folder picker."
-#~ msgstr "Android’de EXP dışa aktarma için klasör seçici gerekir."
 

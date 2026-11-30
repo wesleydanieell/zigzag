@@ -491,7 +491,7 @@ msgstr "Zoom uit"
 msgid "Zoom to Fit"
 msgstr "Zoom passend"
 
-#: src/studio/chrome.rs src/studio/commands.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/tablet_chrome.rs
 msgid "Stitch Lines"
 msgstr "Steeklijnen"
 
@@ -503,7 +503,7 @@ msgstr "Raster"
 msgid "Smart Guides"
 msgstr "Slimme hulplijnen"
 
-#: src/studio/chrome.rs src/studio/commands.rs src/studio/settings.rs
+#: src/studio/commands.rs src/studio/settings.rs src/studio/tablet_chrome.rs
 msgid "Units"
 msgstr "Eenheden"
 
@@ -547,11 +547,11 @@ msgstr "Dichtheidskaart"
 msgid "Play Stitch-Out"
 msgstr "Speel borduren af"
 
-#: src/studio/chrome.rs src/studio/commands.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/tablet_chrome.rs
 msgid "Previous Stop"
 msgstr "Vorige stop"
 
-#: src/studio/chrome.rs src/studio/commands.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/tablet_chrome.rs
 msgid "Next Stop"
 msgstr "Volgende stop"
 
@@ -2703,7 +2703,7 @@ msgstr "Weergaveopties"
 msgid "Stitch toolbar"
 msgstr "Stekenbalk"
 
-#: src/studio/chrome.rs
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
 msgid "Floating thread palette"
 msgstr "Zwevend garenpalet"
 
@@ -2792,85 +2792,13 @@ msgstr "Selecteer lagen om hun garenkleur in te stellen"
 msgid "{agent} (Cmd+K) · working"
 msgstr "{agent} (Cmd+K) · bezig"
 
-#: src/studio/chrome.rs
-msgid "Stitch types"
-msgstr "Steektypen"
-
-#: src/studio/chrome.rs
-msgid "Select an object to change its stitch type."
-msgstr "Selecteer een object om het steektype te wijzigen."
-
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/swatches.rs
-msgid "Spacing"
-msgstr "Afstand"
-
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs
-msgid "Angle"
-msgstr "Hoek"
-
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/shapes.rs
-msgid "Length"
-msgstr "Lengte"
-
-#: src/studio/chrome.rs src/studio/dock.rs
-msgid "Density"
-msgstr "Dichtheid"
-
-#: src/studio/chrome.rs src/studio/dock.rs
-msgid "Pull comp."
-msgstr "Trekcomp."
-
-#: src/studio/chrome.rs
-msgid "Stitch settings"
-msgstr "Steekinstellingen"
-
-#: src/studio/chrome.rs src/studio/sew.rs src/studio/stitch_bar.rs
+#: src/studio/chrome.rs src/studio/sew.rs src/studio/stitch_bar.rs src/studio/tablet_chrome.rs
 msgid "Pause"
 msgstr "Pauzeer"
 
-#: src/studio/chrome.rs
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
 msgid "Play"
 msgstr "Speel af"
-
-#: src/studio/chrome.rs src/studio/review.rs src/studio/trace_ui.rs src/studio/wlan.rs
-msgid "{n} color"
-msgid_plural "{n} colors"
-msgstr[0] "{n} kleur"
-msgstr[1] "{n} kleuren"
-
-#: src/studio/chrome.rs src/studio/dock.rs
-msgid "{n} trim"
-msgid_plural "{n} trims"
-msgstr[0] "{n} keer afknippen"
-msgstr[1] "{n} keer afknippen"
-
-#: src/studio/chrome.rs src/studio/simplify.rs
-msgid "Details"
-msgstr "Details"
-
-#: src/studio/chrome.rs src/studio/settings.rs src/studio/simplify.rs
-msgid "Stitches"
-msgstr "Steken"
-
-#: src/studio/chrome.rs
-msgid "~{minutes} min"
-msgstr "~{minutes} min"
-
-#: src/studio/chrome.rs
-msgid "Estimate at {spm} stitches/min. Planned in {ms} ms."
-msgstr "Schatting bij {spm} steken/min. Gepland in {ms} ms."
-
-#: src/studio/chrome.rs
-msgid "Updating stitches…"
-msgstr "Steken worden bijgewerkt…"
-
-#: src/studio/chrome.rs
-msgid "Playback speed"
-msgstr "Afspeelsnelheid"
-
-#: src/studio/chrome.rs
-msgid "Thread"
-msgstr "Garen"
 
 #: src/studio/chrome.rs
 msgid "Play the stitch-out (Space)"
@@ -2883,6 +2811,38 @@ msgstr "Terug naar het begin van deze stop (,)"
 #: src/studio/chrome.rs
 msgid "On to where this stop ends, where the machine stops (.)"
 msgstr "Door naar het einde van deze stop, waar de machine stopt (.)"
+
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
+msgid "Playback speed"
+msgstr "Afspeelsnelheid"
+
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
+msgid "Thread"
+msgstr "Garen"
+
+#: src/studio/chrome.rs src/studio/review.rs src/studio/tablet_chrome.rs src/studio/trace_ui.rs src/studio/wlan.rs
+msgid "{n} color"
+msgid_plural "{n} colors"
+msgstr[0] "{n} kleur"
+msgstr[1] "{n} kleuren"
+
+#: src/studio/chrome.rs src/studio/dock.rs src/studio/tablet_chrome.rs
+msgid "{n} trim"
+msgid_plural "{n} trims"
+msgstr[0] "{n} keer afknippen"
+msgstr[1] "{n} keer afknippen"
+
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
+msgid "~{minutes} min"
+msgstr "~{minutes} min"
+
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
+msgid "Updating stitches…"
+msgstr "Steken worden bijgewerkt…"
+
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
+msgid "Estimate at {spm} stitches/min. Planned in {ms} ms."
+msgstr "Schatting bij {spm} steken/min. Gepland in {ms} ms."
 
 #: src/studio/chrome.rs
 msgid "Units for sizes, positions, the grid and measuring"
@@ -3448,6 +3408,10 @@ msgstr "Klik nogmaals om het niet te borduren."
 msgid "Off: not stitched. Pick a stitch type to stitch it."
 msgstr "Uit: wordt niet geborduurd. Kies een steeksoort om het te borduren."
 
+#: src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs src/studio/tablet_chrome.rs
+msgid "Angle"
+msgstr "Hoek"
+
 #: src/studio/dock.rs
 msgid "Draw"
 msgstr "Teken"
@@ -3455,6 +3419,10 @@ msgstr "Teken"
 #: src/studio/dock.rs
 msgid "Drag across the shape to set the angle (G)"
 msgstr "Sleep over de vorm om de hoek in te stellen (G)"
+
+#: src/studio/dock.rs src/studio/swatches.rs src/studio/tablet_chrome.rs
+msgid "Spacing"
+msgstr "Afstand"
 
 #: src/studio/dock.rs
 msgid "Row spacing: smaller is denser"
@@ -3476,9 +3444,17 @@ msgstr "Spiegel"
 msgid "Fade from the other side"
 msgstr "Vervagen vanaf de andere kant"
 
+#: src/studio/dock.rs src/studio/shapes.rs src/studio/tablet_chrome.rs
+msgid "Length"
+msgstr "Lengte"
+
 #: src/studio/dock.rs
 msgid "Longest stitch in a row"
 msgstr "Langste steek in een rij"
+
+#: src/studio/dock.rs src/studio/tablet_chrome.rs
+msgid "Pull comp."
+msgstr "Trekcomp."
 
 #: src/studio/dock.rs
 msgid "Extends rows at the edges to counter fabric pulling in"
@@ -3570,6 +3546,10 @@ msgstr "Verwijder het laatste garen"
 #: src/studio/dock.rs
 msgid "one"
 msgstr "één"
+
+#: src/studio/dock.rs src/studio/tablet_chrome.rs
+msgid "Density"
+msgstr "Dichtheid"
 
 #: src/studio/dock.rs
 msgid "Distance between zigzags (auto-adjusted for width unless set)"
@@ -6026,6 +6006,10 @@ msgstr "Hoogte nieuw raam"
 msgid "Add Hoop"
 msgstr "Voeg raam toe"
 
+#: src/studio/settings.rs src/studio/simplify.rs src/studio/tablet_chrome.rs
+msgid "Stitches"
+msgstr "Steken"
+
 #: src/studio/settings.rs
 msgid "Min stitch"
 msgstr "Min. steek"
@@ -7188,6 +7172,10 @@ msgstr "{n} van {total}"
 msgid "all {total}"
 msgstr "alle {total}"
 
+#: src/studio/simplify.rs src/studio/tablet_chrome.rs
+msgid "Details"
+msgstr "Details"
+
 #: src/studio/simplify.rs
 msgid "Take out layers smaller than this across: details too small to sew well, each of which costs a stop. Lettering is left alone."
 msgstr "Haal lagen weg die smaller zijn dan dit: details die te klein zijn om goed te borduren en die elk een stop kosten. Belettering blijft ongemoeid."
@@ -7555,6 +7543,18 @@ msgstr "Kan geen stalen maken: {error}"
 #: src/studio/swatches.rs
 msgid "select the object to test first"
 msgstr "selecteer eerst het object om te testen"
+
+#: src/studio/tablet_chrome.rs
+msgid "Stitch types"
+msgstr "Steektypen"
+
+#: src/studio/tablet_chrome.rs
+msgid "Select an object to change its stitch type."
+msgstr "Selecteer een object om het steektype te wijzigen."
+
+#: src/studio/tablet_chrome.rs
+msgid "Stitch settings"
+msgstr "Steekinstellingen"
 
 #: src/studio/tabs.rs src/studio/wlan.rs
 msgid "Untitled"
@@ -8848,7 +8848,4 @@ msgstr "Vraag {host} opnieuw"
 #: src/studio/wlan.rs
 msgid "Connect {name}"
 msgstr "Verbind {name}"
-
-#~ msgid "Android EXP export requires a folder picker."
-#~ msgstr "EXP-export op Android vereist een mapkiezer."
 

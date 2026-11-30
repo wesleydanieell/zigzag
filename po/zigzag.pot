@@ -488,7 +488,7 @@ msgstr ""
 msgid "Zoom to Fit"
 msgstr ""
 
-#: src/studio/chrome.rs src/studio/commands.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/tablet_chrome.rs
 msgid "Stitch Lines"
 msgstr ""
 
@@ -500,7 +500,7 @@ msgstr ""
 msgid "Smart Guides"
 msgstr ""
 
-#: src/studio/chrome.rs src/studio/commands.rs src/studio/settings.rs
+#: src/studio/commands.rs src/studio/settings.rs src/studio/tablet_chrome.rs
 msgid "Units"
 msgstr ""
 
@@ -544,11 +544,11 @@ msgstr ""
 msgid "Play Stitch-Out"
 msgstr ""
 
-#: src/studio/chrome.rs src/studio/commands.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/tablet_chrome.rs
 msgid "Previous Stop"
 msgstr ""
 
-#: src/studio/chrome.rs src/studio/commands.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/tablet_chrome.rs
 msgid "Next Stop"
 msgstr ""
 
@@ -2700,7 +2700,7 @@ msgstr ""
 msgid "Stitch toolbar"
 msgstr ""
 
-#: src/studio/chrome.rs
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
 msgid "Floating thread palette"
 msgstr ""
 
@@ -2789,84 +2789,12 @@ msgstr ""
 msgid "{agent} (Cmd+K) · working"
 msgstr ""
 
-#: src/studio/chrome.rs
-msgid "Stitch types"
-msgstr ""
-
-#: src/studio/chrome.rs
-msgid "Select an object to change its stitch type."
-msgstr ""
-
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/swatches.rs
-msgid "Spacing"
-msgstr ""
-
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs
-msgid "Angle"
-msgstr ""
-
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/shapes.rs
-msgid "Length"
-msgstr ""
-
-#: src/studio/chrome.rs src/studio/dock.rs
-msgid "Density"
-msgstr ""
-
-#: src/studio/chrome.rs src/studio/dock.rs
-msgid "Pull comp."
-msgstr ""
-
-#: src/studio/chrome.rs
-msgid "Stitch settings"
-msgstr ""
-
-#: src/studio/chrome.rs src/studio/sew.rs src/studio/stitch_bar.rs
+#: src/studio/chrome.rs src/studio/sew.rs src/studio/stitch_bar.rs src/studio/tablet_chrome.rs
 msgid "Pause"
 msgstr ""
 
-#: src/studio/chrome.rs
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
 msgid "Play"
-msgstr ""
-
-#: src/studio/chrome.rs src/studio/review.rs src/studio/trace_ui.rs src/studio/wlan.rs
-msgid "{n} color"
-msgid_plural "{n} colors"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/studio/chrome.rs src/studio/dock.rs
-msgid "{n} trim"
-msgid_plural "{n} trims"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/studio/chrome.rs src/studio/simplify.rs
-msgid "Details"
-msgstr ""
-
-#: src/studio/chrome.rs src/studio/settings.rs src/studio/simplify.rs
-msgid "Stitches"
-msgstr ""
-
-#: src/studio/chrome.rs
-msgid "~{minutes} min"
-msgstr ""
-
-#: src/studio/chrome.rs
-msgid "Estimate at {spm} stitches/min. Planned in {ms} ms."
-msgstr ""
-
-#: src/studio/chrome.rs
-msgid "Updating stitches…"
-msgstr ""
-
-#: src/studio/chrome.rs
-msgid "Playback speed"
-msgstr ""
-
-#: src/studio/chrome.rs
-msgid "Thread"
 msgstr ""
 
 #: src/studio/chrome.rs
@@ -2879,6 +2807,38 @@ msgstr ""
 
 #: src/studio/chrome.rs
 msgid "On to where this stop ends, where the machine stops (.)"
+msgstr ""
+
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
+msgid "Playback speed"
+msgstr ""
+
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
+msgid "Thread"
+msgstr ""
+
+#: src/studio/chrome.rs src/studio/review.rs src/studio/tablet_chrome.rs src/studio/trace_ui.rs src/studio/wlan.rs
+msgid "{n} color"
+msgid_plural "{n} colors"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/studio/chrome.rs src/studio/dock.rs src/studio/tablet_chrome.rs
+msgid "{n} trim"
+msgid_plural "{n} trims"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
+msgid "~{minutes} min"
+msgstr ""
+
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
+msgid "Updating stitches…"
+msgstr ""
+
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
+msgid "Estimate at {spm} stitches/min. Planned in {ms} ms."
 msgstr ""
 
 #: src/studio/chrome.rs
@@ -3445,12 +3405,20 @@ msgstr ""
 msgid "Off: not stitched. Pick a stitch type to stitch it."
 msgstr ""
 
+#: src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs src/studio/tablet_chrome.rs
+msgid "Angle"
+msgstr ""
+
 #: src/studio/dock.rs
 msgid "Draw"
 msgstr ""
 
 #: src/studio/dock.rs
 msgid "Drag across the shape to set the angle (G)"
+msgstr ""
+
+#: src/studio/dock.rs src/studio/swatches.rs src/studio/tablet_chrome.rs
+msgid "Spacing"
 msgstr ""
 
 #: src/studio/dock.rs
@@ -3473,8 +3441,16 @@ msgstr ""
 msgid "Fade from the other side"
 msgstr ""
 
+#: src/studio/dock.rs src/studio/shapes.rs src/studio/tablet_chrome.rs
+msgid "Length"
+msgstr ""
+
 #: src/studio/dock.rs
 msgid "Longest stitch in a row"
+msgstr ""
+
+#: src/studio/dock.rs src/studio/tablet_chrome.rs
+msgid "Pull comp."
 msgstr ""
 
 #: src/studio/dock.rs
@@ -3566,6 +3542,10 @@ msgstr ""
 
 #: src/studio/dock.rs
 msgid "one"
+msgstr ""
+
+#: src/studio/dock.rs src/studio/tablet_chrome.rs
+msgid "Density"
 msgstr ""
 
 #: src/studio/dock.rs
@@ -6023,6 +6003,10 @@ msgstr ""
 msgid "Add Hoop"
 msgstr ""
 
+#: src/studio/settings.rs src/studio/simplify.rs src/studio/tablet_chrome.rs
+msgid "Stitches"
+msgstr ""
+
 #: src/studio/settings.rs
 msgid "Min stitch"
 msgstr ""
@@ -7185,6 +7169,10 @@ msgstr ""
 msgid "all {total}"
 msgstr ""
 
+#: src/studio/simplify.rs src/studio/tablet_chrome.rs
+msgid "Details"
+msgstr ""
+
 #: src/studio/simplify.rs
 msgid "Take out layers smaller than this across: details too small to sew well, each of which costs a stop. Lettering is left alone."
 msgstr ""
@@ -7551,6 +7539,18 @@ msgstr ""
 
 #: src/studio/swatches.rs
 msgid "select the object to test first"
+msgstr ""
+
+#: src/studio/tablet_chrome.rs
+msgid "Stitch types"
+msgstr ""
+
+#: src/studio/tablet_chrome.rs
+msgid "Select an object to change its stitch type."
+msgstr ""
+
+#: src/studio/tablet_chrome.rs
+msgid "Stitch settings"
 msgstr ""
 
 #: src/studio/tabs.rs src/studio/wlan.rs

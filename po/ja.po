@@ -491,7 +491,7 @@ msgstr "縮小"
 msgid "Zoom to Fit"
 msgstr "全体を表示"
 
-#: src/studio/chrome.rs src/studio/commands.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/tablet_chrome.rs
 msgid "Stitch Lines"
 msgstr "ステッチ線"
 
@@ -503,7 +503,7 @@ msgstr "グリッド"
 msgid "Smart Guides"
 msgstr "スマートガイド"
 
-#: src/studio/chrome.rs src/studio/commands.rs src/studio/settings.rs
+#: src/studio/commands.rs src/studio/settings.rs src/studio/tablet_chrome.rs
 msgid "Units"
 msgstr "単位"
 
@@ -547,11 +547,11 @@ msgstr "密度マップ"
 msgid "Play Stitch-Out"
 msgstr "縫製をシミュレート"
 
-#: src/studio/chrome.rs src/studio/commands.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/tablet_chrome.rs
 msgid "Previous Stop"
 msgstr "前のストップ"
 
-#: src/studio/chrome.rs src/studio/commands.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/tablet_chrome.rs
 msgid "Next Stop"
 msgstr "次のストップ"
 
@@ -2692,7 +2692,7 @@ msgstr "表示オプション"
 msgid "Stitch toolbar"
 msgstr "ステッチバー"
 
-#: src/studio/chrome.rs
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
 msgid "Floating thread palette"
 msgstr "フローティング糸パレット"
 
@@ -2781,83 +2781,13 @@ msgstr "レイヤーを選択して糸の色を設定"
 msgid "{agent} (Cmd+K) · working"
 msgstr "{agent}（Cmd+K）· 作業中"
 
-#: src/studio/chrome.rs
-msgid "Stitch types"
-msgstr "ステッチの種類"
-
-#: src/studio/chrome.rs
-msgid "Select an object to change its stitch type."
-msgstr "オブジェクトを選択してステッチの種類を変更します。"
-
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/swatches.rs
-msgid "Spacing"
-msgstr "間隔"
-
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs
-msgid "Angle"
-msgstr "角度"
-
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/shapes.rs
-msgid "Length"
-msgstr "長さ"
-
-#: src/studio/chrome.rs src/studio/dock.rs
-msgid "Density"
-msgstr "密度"
-
-#: src/studio/chrome.rs src/studio/dock.rs
-msgid "Pull comp."
-msgstr "縮み補正"
-
-#: src/studio/chrome.rs
-msgid "Stitch settings"
-msgstr "ステッチ設定"
-
-#: src/studio/chrome.rs src/studio/sew.rs src/studio/stitch_bar.rs
+#: src/studio/chrome.rs src/studio/sew.rs src/studio/stitch_bar.rs src/studio/tablet_chrome.rs
 msgid "Pause"
 msgstr "一時停止"
 
-#: src/studio/chrome.rs
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
 msgid "Play"
 msgstr "再生"
-
-#: src/studio/chrome.rs src/studio/review.rs src/studio/trace_ui.rs src/studio/wlan.rs
-msgid "{n} color"
-msgid_plural "{n} colors"
-msgstr[0] "{n} 色"
-
-#: src/studio/chrome.rs src/studio/dock.rs
-msgid "{n} trim"
-msgid_plural "{n} trims"
-msgstr[0] "糸切り {n} 回"
-
-#: src/studio/chrome.rs src/studio/simplify.rs
-msgid "Details"
-msgstr "ディテール"
-
-#: src/studio/chrome.rs src/studio/settings.rs src/studio/simplify.rs
-msgid "Stitches"
-msgstr "ステッチ"
-
-#: src/studio/chrome.rs
-msgid "~{minutes} min"
-msgstr "約 {minutes} 分"
-
-#: src/studio/chrome.rs
-msgid "Estimate at {spm} stitches/min. Planned in {ms} ms."
-msgstr "毎分 {spm} 針で見積もり。{ms} ms で計画。"
-
-#: src/studio/chrome.rs
-msgid "Updating stitches…"
-msgstr "ステッチを更新中…"
-
-#: src/studio/chrome.rs
-msgid "Playback speed"
-msgstr "再生速度"
-
-#: src/studio/chrome.rs
-msgid "Thread"
-msgstr "糸"
 
 #: src/studio/chrome.rs
 msgid "Play the stitch-out (Space)"
@@ -2870,6 +2800,36 @@ msgstr "このストップの始めに戻る (,)"
 #: src/studio/chrome.rs
 msgid "On to where this stop ends, where the machine stops (.)"
 msgstr "このストップの終わり、ミシンが止まる所へ進む (.)"
+
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
+msgid "Playback speed"
+msgstr "再生速度"
+
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
+msgid "Thread"
+msgstr "糸"
+
+#: src/studio/chrome.rs src/studio/review.rs src/studio/tablet_chrome.rs src/studio/trace_ui.rs src/studio/wlan.rs
+msgid "{n} color"
+msgid_plural "{n} colors"
+msgstr[0] "{n} 色"
+
+#: src/studio/chrome.rs src/studio/dock.rs src/studio/tablet_chrome.rs
+msgid "{n} trim"
+msgid_plural "{n} trims"
+msgstr[0] "糸切り {n} 回"
+
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
+msgid "~{minutes} min"
+msgstr "約 {minutes} 分"
+
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
+msgid "Updating stitches…"
+msgstr "ステッチを更新中…"
+
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
+msgid "Estimate at {spm} stitches/min. Planned in {ms} ms."
+msgstr "毎分 {spm} 針で見積もり。{ms} ms で計画。"
 
 #: src/studio/chrome.rs
 msgid "Units for sizes, positions, the grid and measuring"
@@ -3423,6 +3383,10 @@ msgstr "もう一度クリックすると縫わなくなります。"
 msgid "Off: not stitched. Pick a stitch type to stitch it."
 msgstr "オフ：縫いません。縫うにはステッチの種類を選んでください。"
 
+#: src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs src/studio/tablet_chrome.rs
+msgid "Angle"
+msgstr "角度"
+
 #: src/studio/dock.rs
 msgid "Draw"
 msgstr "描く"
@@ -3430,6 +3394,10 @@ msgstr "描く"
 #: src/studio/dock.rs
 msgid "Drag across the shape to set the angle (G)"
 msgstr "シェイプ上をドラッグして角度を設定（G）"
+
+#: src/studio/dock.rs src/studio/swatches.rs src/studio/tablet_chrome.rs
+msgid "Spacing"
+msgstr "間隔"
 
 #: src/studio/dock.rs
 msgid "Row spacing: smaller is denser"
@@ -3451,9 +3419,17 @@ msgstr "反転"
 msgid "Fade from the other side"
 msgstr "反対側からフェード"
 
+#: src/studio/dock.rs src/studio/shapes.rs src/studio/tablet_chrome.rs
+msgid "Length"
+msgstr "長さ"
+
 #: src/studio/dock.rs
 msgid "Longest stitch in a row"
 msgstr "1 列の中で最も長い針目"
+
+#: src/studio/dock.rs src/studio/tablet_chrome.rs
+msgid "Pull comp."
+msgstr "縮み補正"
 
 #: src/studio/dock.rs
 msgid "Extends rows at the edges to counter fabric pulling in"
@@ -3545,6 +3521,10 @@ msgstr "最後の糸を削除"
 #: src/studio/dock.rs
 msgid "one"
 msgstr "1 本"
+
+#: src/studio/dock.rs src/studio/tablet_chrome.rs
+msgid "Density"
+msgstr "密度"
 
 #: src/studio/dock.rs
 msgid "Distance between zigzags (auto-adjusted for width unless set)"
@@ -5953,6 +5933,10 @@ msgstr "新しい枠の高さ"
 msgid "Add Hoop"
 msgstr "枠を追加"
 
+#: src/studio/settings.rs src/studio/simplify.rs src/studio/tablet_chrome.rs
+msgid "Stitches"
+msgstr "ステッチ"
+
 #: src/studio/settings.rs
 msgid "Min stitch"
 msgstr "最小針目"
@@ -7109,6 +7093,10 @@ msgstr "{total} 中 {n}"
 msgid "all {total}"
 msgstr "全 {total}"
 
+#: src/studio/simplify.rs src/studio/tablet_chrome.rs
+msgid "Details"
+msgstr "ディテール"
+
 #: src/studio/simplify.rs
 msgid "Take out layers smaller than this across: details too small to sew well, each of which costs a stop. Lettering is left alone."
 msgstr "差し渡しがこれより小さいレイヤーを除きます：きれいに縫うには小さすぎ、それぞれ停止が 1 回増えるディテールです。文字はそのままです。"
@@ -7471,6 +7459,18 @@ msgstr "見本を作成できませんでした：{error}"
 #: src/studio/swatches.rs
 msgid "select the object to test first"
 msgstr "先にテストするオブジェクトを選択してください"
+
+#: src/studio/tablet_chrome.rs
+msgid "Stitch types"
+msgstr "ステッチの種類"
+
+#: src/studio/tablet_chrome.rs
+msgid "Select an object to change its stitch type."
+msgstr "オブジェクトを選択してステッチの種類を変更します。"
+
+#: src/studio/tablet_chrome.rs
+msgid "Stitch settings"
+msgstr "ステッチ設定"
 
 #: src/studio/tabs.rs src/studio/wlan.rs
 msgid "Untitled"
@@ -8755,7 +8755,4 @@ msgstr "{host} にもう一度問い合わせる"
 #: src/studio/wlan.rs
 msgid "Connect {name}"
 msgstr "{name} を接続"
-
-#~ msgid "Android EXP export requires a folder picker."
-#~ msgstr "Android で EXP を書き出すにはフォルダー選択が必要です。"
 

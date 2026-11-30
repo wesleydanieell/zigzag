@@ -310,6 +310,17 @@ fn suppress_response(resp: &mut egui::Response) {
 impl Studio {
     /// Merge the on-screen modifiers with the real keyboard, only for
     /// editor interactions (not text fields or keyboard shortcuts).
+    pub(crate) fn tablet_workspace(&self) -> bool {
+        #[cfg(test)]
+        if self.fingers.tablet_for_test { return true; }
+        crate::platform::TABLET_WORKSPACE
+    }
+
+    #[cfg(test)]
+    pub(crate) fn enable_tablet_workspace_for_test(&mut self) {
+        self.fingers.tablet_for_test = true;
+    }
+
     pub(crate) fn edit_modifiers(&self, ctx: &egui::Context) -> egui::Modifiers {
         let physical = ctx.input(|i| i.modifiers);
         if crate::platform::TABLET_WORKSPACE && self.prefs.touch.modifier_bar {

@@ -828,7 +828,10 @@ impl Studio {
     pub fn new_shape_color(&self) -> [u8; 3] {
         self.sel_index()
             .map(|i| self.doc.shapes[i].color)
-            .unwrap_or_else(|| self.dock.drawing_thread.unwrap_or([40, 40, 40]))
+            .unwrap_or_else(|| {
+                if self.tablet_workspace() { self.dock.drawing_thread.unwrap_or([40, 40, 40]) }
+                else { [40, 40, 40] }
+            })
     }
 }
 

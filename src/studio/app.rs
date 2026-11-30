@@ -2583,6 +2583,7 @@ impl Studio {
             crate::dock::paint_grabber(ui, x, ys, handle);
         }
         crate::profile::mark("canvas");
+        #[cfg(target_os = "android")]
         self.tablet_stitch_toolbar(&ctx);
         self.tablet_thread_strip(&ctx);
         self.tablet_modifier_bar(&ctx);

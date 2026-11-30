@@ -841,6 +841,7 @@ mod tests {
     #[test]
     fn quick_thread_changes_selection_or_next_shape_not_the_whole_design() {
         let mut h = studio();
+        h.state_mut().enable_tablet_workspace_for_test();
         let c = [12, 34, 56];
         let original = h
             .state()

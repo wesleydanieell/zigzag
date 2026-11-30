@@ -491,7 +491,7 @@ msgstr "축소"
 msgid "Zoom to Fit"
 msgstr "화면에 맞추기"
 
-#: src/studio/chrome.rs src/studio/commands.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/tablet_chrome.rs
 msgid "Stitch Lines"
 msgstr "스티치 선"
 
@@ -503,7 +503,7 @@ msgstr "격자"
 msgid "Smart Guides"
 msgstr "고급 안내선"
 
-#: src/studio/chrome.rs src/studio/commands.rs src/studio/settings.rs
+#: src/studio/commands.rs src/studio/settings.rs src/studio/tablet_chrome.rs
 msgid "Units"
 msgstr "단위"
 
@@ -547,11 +547,11 @@ msgstr "밀도 맵"
 msgid "Play Stitch-Out"
 msgstr "자수 재생"
 
-#: src/studio/chrome.rs src/studio/commands.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/tablet_chrome.rs
 msgid "Previous Stop"
 msgstr "이전 정지"
 
-#: src/studio/chrome.rs src/studio/commands.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/tablet_chrome.rs
 msgid "Next Stop"
 msgstr "다음 정지"
 
@@ -2692,7 +2692,7 @@ msgstr "보기 옵션"
 msgid "Stitch toolbar"
 msgstr "스티치 도구 모음"
 
-#: src/studio/chrome.rs
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
 msgid "Floating thread palette"
 msgstr "떠 있는 실 팔레트"
 
@@ -2781,83 +2781,13 @@ msgstr "실 색상을 설정할 레이어를 선택하십시오"
 msgid "{agent} (Cmd+K) · working"
 msgstr "{agent}(Cmd+K) · 작업 중"
 
-#: src/studio/chrome.rs
-msgid "Stitch types"
-msgstr "스티치 종류"
-
-#: src/studio/chrome.rs
-msgid "Select an object to change its stitch type."
-msgstr "개체를 선택하여 스티치 종류를 변경하세요."
-
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/swatches.rs
-msgid "Spacing"
-msgstr "간격"
-
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs
-msgid "Angle"
-msgstr "각도"
-
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/shapes.rs
-msgid "Length"
-msgstr "길이"
-
-#: src/studio/chrome.rs src/studio/dock.rs
-msgid "Density"
-msgstr "밀도"
-
-#: src/studio/chrome.rs src/studio/dock.rs
-msgid "Pull comp."
-msgstr "당김 보정"
-
-#: src/studio/chrome.rs
-msgid "Stitch settings"
-msgstr "스티치 설정"
-
-#: src/studio/chrome.rs src/studio/sew.rs src/studio/stitch_bar.rs
+#: src/studio/chrome.rs src/studio/sew.rs src/studio/stitch_bar.rs src/studio/tablet_chrome.rs
 msgid "Pause"
 msgstr "일시 정지"
 
-#: src/studio/chrome.rs
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
 msgid "Play"
 msgstr "재생"
-
-#: src/studio/chrome.rs src/studio/review.rs src/studio/trace_ui.rs src/studio/wlan.rs
-msgid "{n} color"
-msgid_plural "{n} colors"
-msgstr[0] "{n}색"
-
-#: src/studio/chrome.rs src/studio/dock.rs
-msgid "{n} trim"
-msgid_plural "{n} trims"
-msgstr[0] "실 자르기 {n}회"
-
-#: src/studio/chrome.rs src/studio/simplify.rs
-msgid "Details"
-msgstr "세부"
-
-#: src/studio/chrome.rs src/studio/settings.rs src/studio/simplify.rs
-msgid "Stitches"
-msgstr "스티치"
-
-#: src/studio/chrome.rs
-msgid "~{minutes} min"
-msgstr "약 {minutes}분"
-
-#: src/studio/chrome.rs
-msgid "Estimate at {spm} stitches/min. Planned in {ms} ms."
-msgstr "분당 {spm}땀 기준 추정. {ms} ms에 계획됨."
-
-#: src/studio/chrome.rs
-msgid "Updating stitches…"
-msgstr "스티치 업데이트 중…"
-
-#: src/studio/chrome.rs
-msgid "Playback speed"
-msgstr "재생 속도"
-
-#: src/studio/chrome.rs
-msgid "Thread"
-msgstr "실"
 
 #: src/studio/chrome.rs
 msgid "Play the stitch-out (Space)"
@@ -2870,6 +2800,36 @@ msgstr "이 정지의 시작으로 돌아가기 (,)"
 #: src/studio/chrome.rs
 msgid "On to where this stop ends, where the machine stops (.)"
 msgstr "이 정지의 끝, 기계가 멈추는 곳으로 이동 (.)"
+
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
+msgid "Playback speed"
+msgstr "재생 속도"
+
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
+msgid "Thread"
+msgstr "실"
+
+#: src/studio/chrome.rs src/studio/review.rs src/studio/tablet_chrome.rs src/studio/trace_ui.rs src/studio/wlan.rs
+msgid "{n} color"
+msgid_plural "{n} colors"
+msgstr[0] "{n}색"
+
+#: src/studio/chrome.rs src/studio/dock.rs src/studio/tablet_chrome.rs
+msgid "{n} trim"
+msgid_plural "{n} trims"
+msgstr[0] "실 자르기 {n}회"
+
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
+msgid "~{minutes} min"
+msgstr "약 {minutes}분"
+
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
+msgid "Updating stitches…"
+msgstr "스티치 업데이트 중…"
+
+#: src/studio/chrome.rs src/studio/tablet_chrome.rs
+msgid "Estimate at {spm} stitches/min. Planned in {ms} ms."
+msgstr "분당 {spm}땀 기준 추정. {ms} ms에 계획됨."
 
 #: src/studio/chrome.rs
 msgid "Units for sizes, positions, the grid and measuring"
@@ -3423,6 +3383,10 @@ msgstr "다시 클릭하면 수놓지 않습니다."
 msgid "Off: not stitched. Pick a stitch type to stitch it."
 msgstr "끔: 수놓지 않습니다. 수놓으려면 스티치 유형을 선택하십시오."
 
+#: src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs src/studio/tablet_chrome.rs
+msgid "Angle"
+msgstr "각도"
+
 #: src/studio/dock.rs
 msgid "Draw"
 msgstr "그리기"
@@ -3430,6 +3394,10 @@ msgstr "그리기"
 #: src/studio/dock.rs
 msgid "Drag across the shape to set the angle (G)"
 msgstr "모양을 가로질러 드래그하여 각도 설정(G)"
+
+#: src/studio/dock.rs src/studio/swatches.rs src/studio/tablet_chrome.rs
+msgid "Spacing"
+msgstr "간격"
 
 #: src/studio/dock.rs
 msgid "Row spacing: smaller is denser"
@@ -3451,9 +3419,17 @@ msgstr "뒤집기"
 msgid "Fade from the other side"
 msgstr "반대쪽에서 페이드"
 
+#: src/studio/dock.rs src/studio/shapes.rs src/studio/tablet_chrome.rs
+msgid "Length"
+msgstr "길이"
+
 #: src/studio/dock.rs
 msgid "Longest stitch in a row"
 msgstr "한 줄에서 가장 긴 스티치"
+
+#: src/studio/dock.rs src/studio/tablet_chrome.rs
+msgid "Pull comp."
+msgstr "당김 보정"
 
 #: src/studio/dock.rs
 msgid "Extends rows at the edges to counter fabric pulling in"
@@ -3545,6 +3521,10 @@ msgstr "마지막 실 제거"
 #: src/studio/dock.rs
 msgid "one"
 msgstr "하나"
+
+#: src/studio/dock.rs src/studio/tablet_chrome.rs
+msgid "Density"
+msgstr "밀도"
 
 #: src/studio/dock.rs
 msgid "Distance between zigzags (auto-adjusted for width unless set)"
@@ -5953,6 +5933,10 @@ msgstr "새 자수틀 높이"
 msgid "Add Hoop"
 msgstr "자수틀 추가"
 
+#: src/studio/settings.rs src/studio/simplify.rs src/studio/tablet_chrome.rs
+msgid "Stitches"
+msgstr "스티치"
+
 #: src/studio/settings.rs
 msgid "Min stitch"
 msgstr "최소 스티치"
@@ -7109,6 +7093,10 @@ msgstr "{n} / {total}"
 msgid "all {total}"
 msgstr "전체 {total}"
 
+#: src/studio/simplify.rs src/studio/tablet_chrome.rs
+msgid "Details"
+msgstr "세부"
+
 #: src/studio/simplify.rs
 msgid "Take out layers smaller than this across: details too small to sew well, each of which costs a stop. Lettering is left alone."
 msgstr "이보다 작은 레이어 제거: 잘 수놓기에는 너무 작고, 하나마다 정지가 한 번씩 생기는 세부입니다. 레터링은 그대로 둡니다."
@@ -7471,6 +7459,18 @@ msgstr "견본을 만들 수 없습니다: {error}"
 #: src/studio/swatches.rs
 msgid "select the object to test first"
 msgstr "먼저 테스트할 오브젝트를 선택하십시오"
+
+#: src/studio/tablet_chrome.rs
+msgid "Stitch types"
+msgstr "스티치 종류"
+
+#: src/studio/tablet_chrome.rs
+msgid "Select an object to change its stitch type."
+msgstr "개체를 선택하여 스티치 종류를 변경하세요."
+
+#: src/studio/tablet_chrome.rs
+msgid "Stitch settings"
+msgstr "스티치 설정"
 
 #: src/studio/tabs.rs src/studio/wlan.rs
 msgid "Untitled"
@@ -8755,7 +8755,4 @@ msgstr "{host}에 다시 확인"
 #: src/studio/wlan.rs
 msgid "Connect {name}"
 msgstr "{name} 연결"
-
-#~ msgid "Android EXP export requires a folder picker."
-#~ msgstr "Android에서 EXP 내보내기에는 폴더 선택기가 필요합니다."
 

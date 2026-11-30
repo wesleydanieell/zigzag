@@ -814,6 +814,10 @@ impl DockState {
     }
 
     fn load_from(path: Option<std::path::PathBuf>) -> DockState {
+        Self::load_for_platform(path, crate::platform::TABLET_WORKSPACE)
+    }
+
+    fn load_for_platform(path: Option<std::path::PathBuf>, tablet: bool) -> DockState {
         let mut d = DockState {
             path: path.clone(),
             ..DockState::default()
@@ -846,15 +850,17 @@ impl DockState {
             .and_then(crate::units::Unit::named)
             .unwrap_or_default();
         d.task_bar = v["task_bar"].as_bool().unwrap_or(true);
-        d.stitch_toolbar = v["stitch_toolbar"].as_bool().unwrap_or(crate::platform::TABLET_WORKSPACE);
-        d.stitch_toolbar_floating = v["stitch_toolbar_floating"].as_bool().unwrap_or(false);
-        d.thread_strip = v["thread_strip"].as_bool().unwrap_or(false);
-        d.thread_strip_chart = v["thread_strip_chart"].as_bool().unwrap_or(false);
-        d.thread_strip_at = v["thread_strip_at"].as_array().and_then(|a| {
-            Some(Pos2::new(a.first()?.as_f64()?.clamp(0.0, 1.0) as f32,
-                a.get(1)?.as_f64()?.clamp(0.0, 1.0) as f32))
-        });
-        d.drawing_thread = serde_json::from_value(v["drawing_thread"].clone()).ok();
+        if tablet {
+            d.stitch_toolbar = v["stitch_toolbar"].as_bool().unwrap_or(crate::platform::TABLET_WORKSPACE);
+            d.stitch_toolbar_floating = v["stitch_toolbar_floating"].as_bool().unwrap_or(false);
+            d.thread_strip = v["thread_strip"].as_bool().unwrap_or(false);
+            d.thread_strip_chart = v["thread_strip_chart"].as_bool().unwrap_or(false);
+            d.thread_strip_at = v["thread_strip_at"].as_array().and_then(|a| {
+                Some(Pos2::new(a.first()?.as_f64()?.clamp(0.0, 1.0) as f32,
+                    a.get(1)?.as_f64()?.clamp(0.0, 1.0) as f32))
+            });
+            d.drawing_thread = serde_json::from_value(v["drawing_thread"].clone()).ok();
+        }
         d.agent_share = v["agent_share"].as_f64().unwrap_or(0.55).clamp(0.15, 0.95) as f32;
         d.agent_float_h = v["agent_float_h"]
             .as_f64()
@@ -863,11 +869,13 @@ impl DockState {
             let e = &v["panels"][id.key()];
             d.hidden[k] = e["hidden"].as_bool().unwrap_or(false);
             d.collapsed[k] = e["collapsed"].as_bool().unwrap_or(false);
-            if let (Some(w), Some(h)) = (e["float_width"].as_f64(), e["float_height"].as_f64()) {
-                d.float_size[k] = Some(Vec2::new(w.clamp(160.0, 4000.0) as f32, h.clamp(90.0, 4000.0) as f32));
-            }
-            if let (Some(x), Some(y)) = (e["popup_x"].as_f64(), e["popup_y"].as_f64()) {
-                d.popup_at[k] = Some(Pos2::new(x as f32, y as f32));
+            if tablet {
+                if let (Some(w), Some(h)) = (e["float_width"].as_f64(), e["float_height"].as_f64()) {
+                    d.float_size[k] = Some(Vec2::new(w.clamp(160.0, 4000.0) as f32, h.clamp(90.0, 4000.0) as f32));
+                }
+                if let (Some(x), Some(y)) = (e["popup_x"].as_f64(), e["popup_y"].as_f64()) {
+                    d.popup_at[k] = Some(Pos2::new(x as f32, y as f32));
+                }
             }
             d.heights[k] = e["height"]
                 .as_f64()
@@ -944,31 +952,35 @@ impl DockState {
     }
 
     pub fn save(&self) {
+        self.save_for_platform(crate::platform::TABLET_WORKSPACE);
+    }
+
+    fn save_for_platform(&self, tablet: bool) {
         let Some(path) = &self.path else { return };
         let panels: serde_json::Map<String, serde_json::Value> = ALL
             .iter()
             .enumerate()
             .map(|(k, id)| {
-                (
-                    id.key().to_string(),
-                    serde_json::json!({
-                        "hidden": self.hidden[k],
-                        "collapsed": self.collapsed[k],
-                        "height": self.heights[k],
-                        "popup_x": self.popup_at[k].map(|p| p.x),
-                        "popup_y": self.popup_at[k].map(|p| p.y),
-                        "float_width": self.float_size[k].map(|v| v.x),
-                        "float_height": self.float_size[k].map(|v| v.y),
-                        "place": self.place[k].key(),
-                        "x": self.float_at[k].x,
-                        "bottom": self.float_at[k].y,
-                        "tab_of": self.tab_of[k].map(|l| l.key()),
-                        "active": self.active[k].map(|a| a.key()),
-                    }),
-                )
+                let mut panel = serde_json::json!({
+                    "hidden": self.hidden[k],
+                    "collapsed": self.collapsed[k],
+                    "height": self.heights[k],
+                    "place": self.place[k].key(),
+                    "x": self.float_at[k].x,
+                    "bottom": self.float_at[k].y,
+                    "tab_of": self.tab_of[k].map(|l| l.key()),
+                    "active": self.active[k].map(|a| a.key()),
+                });
+                if tablet {
+                    panel["popup_x"] = serde_json::json!(self.popup_at[k].map(|p| p.x));
+                    panel["popup_y"] = serde_json::json!(self.popup_at[k].map(|p| p.y));
+                    panel["float_width"] = serde_json::json!(self.float_size[k].map(|v| v.x));
+                    panel["float_height"] = serde_json::json!(self.float_size[k].map(|v| v.y));
+                }
+                (id.key().to_string(), panel)
             })
             .collect();
-        let v = serde_json::json!({
+        let mut v = serde_json::json!({
             "left": self.left,
             "right": self.right,
             "show_palette": self.show_palette,
@@ -980,18 +992,20 @@ impl DockState {
             "agent_auto_hide": self.agent_auto_hide,
             "units": self.units.suffix(),
             "task_bar": self.task_bar,
-            "stitch_toolbar": self.stitch_toolbar,
-            "stitch_toolbar_floating": self.stitch_toolbar_floating,
-            "thread_strip": self.thread_strip,
-            "thread_strip_chart": self.thread_strip_chart,
-            "thread_strip_at": self.thread_strip_at.map(|p| [p.x,p.y]),
-            "drawing_thread": self.drawing_thread,
             "agent_share": self.agent_share,
             "agent_float_h": self.agent_float_h,
             "panels": panels,
             "order": self.order.iter().map(|p| p.key()).collect::<Vec<_>>(),
             "iconic": { "left": self.iconic[0], "right": self.iconic[1] },
         });
+        if tablet {
+            v["stitch_toolbar"] = serde_json::json!(self.stitch_toolbar);
+            v["stitch_toolbar_floating"] = serde_json::json!(self.stitch_toolbar_floating);
+            v["thread_strip"] = serde_json::json!(self.thread_strip);
+            v["thread_strip_chart"] = serde_json::json!(self.thread_strip_chart);
+            v["thread_strip_at"] = serde_json::json!(self.thread_strip_at.map(|p| [p.x,p.y]));
+            v["drawing_thread"] = serde_json::json!(self.drawing_thread);
+        }
         if let Some(dir) = path.parent() {
             let _ = std::fs::create_dir_all(dir);
         }
@@ -6868,6 +6882,27 @@ mod tests {
     use egui_kittest::kittest::Queryable;
 
     #[test]
+    fn desktop_layout_does_not_read_or_write_tablet_preferences() {
+        let file = std::env::temp_dir().join(format!("zigzag-desktop-layout-{}.json",std::process::id()));
+        let mut d = DockState::default();
+        d.path = Some(file.clone());
+        d.thread_strip = true;
+        d.drawing_thread = Some([1,2,3]);
+        d.stitch_toolbar = true;
+        d.popup_at[PanelId::Threads.index()] = Some(Pos2::new(10.0,20.0));
+        d.save_for_platform(true);
+        let desktop = DockState::load_for_platform(Some(file.clone()),false);
+        assert!(!desktop.thread_strip);
+        assert_eq!(desktop.drawing_thread,None);
+        assert_eq!(desktop.popup_at[PanelId::Threads.index()],None);
+        desktop.save_for_platform(false);
+        let v: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(&file).unwrap()).unwrap();
+        assert!(v.get("thread_strip").is_none());
+        assert!(v["panels"][PanelId::Threads.key()].get("popup_x").is_none());
+        let _ = std::fs::remove_file(file);
+    }
+
+    #[test]
     fn tablet_resize_corners_follow_pointer_without_anchor_drift() {
         let bounds = Rect::from_min_max(Pos2::ZERO, Pos2::new(1000.0, 800.0));
         let r = Rect::from_min_max(Pos2::new(200.0, 120.0), Pos2::new(560.0, 420.0));
@@ -9566,8 +9601,8 @@ mod tests {
         d.thread_strip_at = Some(Pos2::new(0.25,0.75));
         d.drawing_thread = Some([12,34,56]);
         d.popup_at[PanelId::Threads.index()] = Some(Pos2::new(123.0, 234.0));
-        d.save();
-        let e = DockState::load_from(Some(file.clone()));
+        d.save_for_platform(true);
+        let e = DockState::load_for_platform(Some(file.clone()), true);
         assert!(e.layers_sewing_order);
         assert!((e.sequence_commands, e.layers_commands) == (true, false));
         assert_eq!(e.heights[PanelId::Objects.index()], Some(240.0));
