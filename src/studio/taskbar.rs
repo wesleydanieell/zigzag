@@ -411,6 +411,9 @@ impl Studio {
                             {
                                 act = Some(Action::Duplicate);
                             }
+                            if icon_button(ui, Icon::Trash, tr("Delete"), false, BUTTON).clicked() {
+                                act = Some(Action::Delete);
+                            }
                             separator(ui);
                             let more =
                                 icon_button(ui, Icon::More, tr("Task bar options"), false, BUTTON);
@@ -943,6 +946,33 @@ mod tests {
         assert!(near(bar(&h), swoosh_by_sel));
         select(&mut h, sun);
         assert!(near(bar(&h), by_sel));
+    }
+
+    #[test]
+    fn task_bar_delete_is_undoable() {
+        let path = PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/examples/badge.svg"));
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(1400.0, 1000.0))
+            .build_ui_state(
+                |ui, s: &mut Studio| s.frame(ui),
+                Studio::with_file(Some(path), None),
+            );
+        h.run_steps(4);
+        let sun = h.state().names.iter().position(|n| n == "sun").unwrap();
+        h.state_mut().set_selection(&[sun]);
+        h.run_steps(3);
+        let row = h.get_by_label("Stitch type").rect();
+        let n = h.state().doc.shapes.len();
+        h.get_all_by_label("Delete")
+            .find(|node| (node.rect().top() - row.top()).abs() <= 2.0)
+            .expect("the task bar's Delete")
+            .click();
+        h.run_steps(3);
+        assert!(h.state().doc.shapes.len() < n);
+        assert!(h.state().sel_indices().is_empty());
+        h.state_mut().run_action(Action::Undo);
+        h.run_steps(3);
+        assert_eq!(h.state().doc.shapes.len(), n);
     }
 
     #[test]
