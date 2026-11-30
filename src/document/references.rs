@@ -20,6 +20,8 @@ pub struct ReferenceImage {
     pub x: f64,
     pub y: f64,
     pub width: f64,
+    /// Clockwise rotation about the image center, degrees.
+    pub angle: f64,
     pub opacity: f64,
     pub name: String,
     pub visible: bool,
@@ -51,6 +53,7 @@ impl ReferenceImage {
             x: 0.,
             y: 0.,
             width: 500.,
+            angle: 0.,
             opacity: 0.5,
             name: String::new(),
             visible: true,
@@ -59,6 +62,34 @@ impl ReferenceImage {
     pub fn height(&self) -> f64 {
         self.width * self.pixel_size[1] as f64 / self.pixel_size[0] as f64
     }
+    pub fn center(&self) -> P {
+        P::new(self.x + self.width / 2., self.y + self.height() / 2.)
+    }
+
+    pub fn corners(&self) -> [P; 4] {
+        let center = self.center();
+        let (sin, cos) = self.angle.to_radians().sin_cos();
+        let w = self.width / 2.;
+        let h = self.height() / 2.;
+        [(-w, -h), (w, -h), (w, h), (-w, h)]
+            .map(|(x, y)| center + P::new(x * cos - y * sin, x * sin + y * cos))
+    }
+
+    /// Fit the rotated artwork into the hoop, without changing its proportions.
+    pub fn fit_to_hoop(&mut self, center: P, (w, h): (f64, f64)) {
+        let (sin, cos) = self.angle.to_radians().sin_cos();
+        let ratio = self.pixel_size[1] as f64 / self.pixel_size[0] as f64;
+        self.width = (w * 10. / (cos.abs() + ratio * sin.abs()))
+            .min(h * 10. / (sin.abs() + ratio * cos.abs()))
+            * 0.95;
+        self.center_at(center);
+    }
+
+    pub fn center_at(&mut self, center: P) {
+        self.x = center.x - self.width / 2.;
+        self.y = center.y - self.height() / 2.;
+    }
+
     fn validate(&self) -> Result<()> {
         anyhow::ensure!(
             self.x.is_finite()
@@ -68,6 +99,8 @@ impl ReferenceImage {
                 && self.width <= 100000.
                 && self.x.abs() <= 100000.
                 && self.y.abs() <= 100000.
+                && self.angle.is_finite()
+                && (-360.0..=360.0).contains(&self.angle)
                 && self.opacity.is_finite()
                 && (0.0..=1.0).contains(&self.opacity),
             "invalid reference image placement"
@@ -123,6 +156,11 @@ pub(super) fn read(xml: &str) -> Result<Vec<ReferenceImage>> {
             r.y = number("y")?;
             r.width = number("width")?;
             r.opacity = number("opacity")?;
+            r.angle = if v.get("angle").is_some() {
+                number("angle")?
+            } else {
+                0.
+            };
             r.name = v["name"]
                 .as_str()
                 .unwrap_or_default()
@@ -160,7 +198,7 @@ pub(super) fn write(mut xml: String, refs: &[ReferenceImage]) -> Result<String> 
         .map(|r| {
             serde_json::json!({
                 "data": STANDARD.encode(r.bytes.as_slice()), "x":r.x, "y":r.y,
-                "width":r.width, "opacity":r.opacity, "name":r.name, "visible":r.visible
+                "width":r.width, "angle":r.angle, "opacity":r.opacity, "name":r.name, "visible":r.visible
             })
         })
         .collect();
@@ -269,6 +307,7 @@ mod tests {
         refs[0].x += 25.;
         refs[0].width = 300.;
         refs[0].opacity = 0.7;
+        refs[0].angle = 37.;
         refs[0].visible = false;
         refs[0].name = "A & B.png".into();
         d.set_references(refs).unwrap();
@@ -285,6 +324,7 @@ mod tests {
         );
         assert_eq!(reopened.references[0].width, 300.);
         assert_eq!(reopened.references[0].opacity, 0.7);
+        assert_eq!(reopened.references[0].angle, 37.);
         assert!(!reopened.references[0].visible);
         assert_eq!(reopened.references[0].name, "A & B.png");
         assert!(!d.xml.contains(ATTR));
@@ -323,6 +363,26 @@ mod tests {
             assert_eq!(doc.references[0].x - doc.offset.x, x);
             assert_eq!(doc.references[0].y - doc.offset.y, y);
             assert_eq!(doc.references[0].width, width);
+        }
+    }
+
+    #[test]
+    fn rotated_fit_stays_inside_hoop_and_preserves_aspect() {
+        let mut r = ReferenceImage::decode(png()).unwrap();
+        let center = P::new(321., 456.);
+        for angle in [0., 27., 90., 135., -180.] {
+            r.angle = angle;
+            r.fit_to_hoop(center, (70., 130.));
+            assert!((r.center().x - center.x).abs() < 1e-9);
+            assert!((r.center().y - center.y).abs() < 1e-9);
+            assert!((r.width / r.height() - 2.).abs() < 1e-9);
+            for p in r.corners() {
+                assert!((p.x - center.x).abs() <= 350.);
+                assert!((p.y - center.y).abs() <= 650.);
+            }
+            let [a, b, c, _] = r.corners();
+            assert!(((b - a).len() - r.width).abs() < 1e-8);
+            assert!(((c - b).len() - r.height()).abs() < 1e-8);
         }
     }
 
