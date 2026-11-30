@@ -487,7 +487,7 @@ msgstr "Ingrandisci"
 msgid "Zoom Out"
 msgstr "Riduci"
 
-#: src/studio/app.rs src/studio/chrome.rs src/studio/commands.rs src/studio/touch.rs
+#: src/studio/app.rs src/studio/chrome.rs src/studio/commands.rs src/studio/settings.rs src/studio/touch.rs
 msgid "Zoom to Fit"
 msgstr "Adatta alla finestra"
 
@@ -1370,6 +1370,18 @@ msgstr "Tocco con due dita"
 #: src/studio/settings.rs
 msgid "Three-finger tap"
 msgstr "Tocco con tre dita"
+
+#: src/studio/settings.rs
+msgid "Long press shortcut"
+msgstr "Scorciatoia pressione prolungata"
+
+#: src/studio/settings.rs
+msgid "Pen primary button"
+msgstr "Pulsante primario della penna"
+
+#: src/studio/settings.rs
+msgid "Pen secondary button"
+msgstr "Pulsante secondario della penna"
 
 #: src/studio/commands.rs
 msgctxt "tool"
@@ -6163,6 +6175,18 @@ msgid "Pinch to zoom"
 msgstr "Pizzica per zoomare"
 
 #: src/studio/settings.rs
+msgid "Fast pinch"
+msgstr "Pizzico rapido"
+
+#: src/studio/settings.rs
+msgid "Long press"
+msgstr "Pressione prolungata"
+
+#: src/studio/settings.rs
+msgid "Context menu"
+msgstr "Menu contestuale"
+
+#: src/studio/settings.rs
 msgid "Gestures"
 msgstr "Gesti"
 
@@ -7846,22 +7870,6 @@ msgstr "Rimodella la linea gialla, poi Oggetto › Guida il filo lungo il tracci
 #: src/studio/tools.rs
 msgid "Couldn't make its line: {error}"
 msgstr "Impossibile creare la sua linea: {error}"
-
-#: src/studio/touch.rs
-msgid "Add to selection / constrain"
-msgstr "Aggiungi alla selezione / vincola"
-
-#: src/studio/touch.rs
-msgid "Duplicate while dragging"
-msgstr "Duplica trascinando"
-
-#: src/studio/touch.rs
-msgid "Direct selection"
-msgstr "Selezione diretta"
-
-#: src/studio/touch.rs
-msgid "Clear modifiers"
-msgstr "Azzera modificatori"
 
 #: src/studio/trace_ui.rs
 msgid "Tracing {file}…"

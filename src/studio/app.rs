@@ -2328,6 +2328,8 @@ impl Studio {
     /// One UI frame. Separate from `eframe::App::ui` so tests can drive it with plain egui.
     pub fn frame(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
+        self.poll_modifier_wheel(&ctx);
+        self.poll_pen_buttons(&ctx);
         // Settings that follow you, while signed in (see `sync`).
         self.take_account_news();
         self.sync_tick(&ctx);

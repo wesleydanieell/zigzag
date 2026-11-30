@@ -191,3 +191,20 @@ pub mod activity {
 pub fn set_reject_touch_with_pen(enabled: bool) {
     crate::platform_impl::REJECT_TOUCH_WITH_PEN.store(enabled, std::sync::atomic::Ordering::Relaxed);
 }
+
+/// Route a deliberate contact in this physical-pixel circle to the command
+/// controller instead of the ordinary mouse-emulated touch stream.
+pub fn set_command_region(region: Option<(f64, f64, f64)>) {
+    let mut input = crate::platform_impl::COMMAND_INPUT.lock().unwrap();
+    input.set_region(region);
+}
+
+/// Drain independent controller events, including canceled contacts.
+pub fn take_command_events() -> Vec<(crate::event::TouchPhase, f64, f64, i64)> {
+    std::mem::take(&mut crate::platform_impl::COMMAND_INPUT.lock().unwrap().events)
+}
+
+/// Pressed hover buttons (bit 0 primary, bit 1 secondary), consumed once.
+pub fn take_stylus_buttons() -> u8 {
+    crate::platform_impl::STYLUS_BUTTONS.swap(0, std::sync::atomic::Ordering::Relaxed)
+}

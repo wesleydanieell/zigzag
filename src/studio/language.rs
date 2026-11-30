@@ -225,7 +225,7 @@ mod tests {
         for shortcut in crate::touch::Shortcut::ALL {
             add(None, shortcut.label(), None, "src/studio/touch.rs");
         }
-        for label in ["Two-finger tap", "Three-finger tap"] {
+        for label in ["Two-finger tap", "Three-finger tap", "Long press shortcut", "Pen primary button", "Pen secondary button"] {
             add(None, label, None, "src/studio/settings.rs");
         }
         let tools = crate::commands::TOOLS.iter().map(|t| t.1);

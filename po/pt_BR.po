@@ -487,7 +487,7 @@ msgstr "Ampliar"
 msgid "Zoom Out"
 msgstr "Reduzir"
 
-#: src/studio/app.rs src/studio/chrome.rs src/studio/commands.rs src/studio/touch.rs
+#: src/studio/app.rs src/studio/chrome.rs src/studio/commands.rs src/studio/settings.rs src/studio/touch.rs
 msgid "Zoom to Fit"
 msgstr "Ajustar à janela"
 
@@ -1370,6 +1370,18 @@ msgstr "Toque com dois dedos"
 #: src/studio/settings.rs
 msgid "Three-finger tap"
 msgstr "Toque com três dedos"
+
+#: src/studio/settings.rs
+msgid "Long press shortcut"
+msgstr "Atalho de toque prolongado"
+
+#: src/studio/settings.rs
+msgid "Pen primary button"
+msgstr "Botão principal da caneta"
+
+#: src/studio/settings.rs
+msgid "Pen secondary button"
+msgstr "Botão secundário da caneta"
 
 #: src/studio/commands.rs
 msgctxt "tool"
@@ -6163,6 +6175,18 @@ msgid "Pinch to zoom"
 msgstr "Pinça para zoom"
 
 #: src/studio/settings.rs
+msgid "Fast pinch"
+msgstr "Pinça rápida"
+
+#: src/studio/settings.rs
+msgid "Long press"
+msgstr "Toque prolongado"
+
+#: src/studio/settings.rs
+msgid "Context menu"
+msgstr "Menu contextual"
+
+#: src/studio/settings.rs
 msgid "Gestures"
 msgstr "Gestos"
 
@@ -7846,22 +7870,6 @@ msgstr "Remodele o traço amarelo e depois Objeto › Passar linha pelo demarcad
 #: src/studio/tools.rs
 msgid "Couldn't make its line: {error}"
 msgstr "Não foi possível criar o traço: {error}"
-
-#: src/studio/touch.rs
-msgid "Add to selection / constrain"
-msgstr "Adicionar à seleção / restringir"
-
-#: src/studio/touch.rs
-msgid "Duplicate while dragging"
-msgstr "Duplicar ao arrastar"
-
-#: src/studio/touch.rs
-msgid "Direct selection"
-msgstr "Seleção direta"
-
-#: src/studio/touch.rs
-msgid "Clear modifiers"
-msgstr "Limpar modificadores"
 
 #: src/studio/trace_ui.rs
 msgid "Tracing {file}…"

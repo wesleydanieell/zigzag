@@ -81,11 +81,12 @@ impl Studio {
         rect: Rect,
     ) {
         self.snap_targets(None, false);
+        let mods = self.edit_modifiers(ui.ctx());
         let (pressed, down, alt, press_pos, pos, now) = ui.input(|i| {
             (
                 i.pointer.primary_pressed(),
                 i.pointer.primary_down(),
-                i.modifiers.alt,
+                mods.alt,
                 i.pointer.press_origin(),
                 i.pointer.interact_pos(),
                 i.time,

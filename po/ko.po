@@ -487,7 +487,7 @@ msgstr "확대"
 msgid "Zoom Out"
 msgstr "축소"
 
-#: src/studio/app.rs src/studio/chrome.rs src/studio/commands.rs src/studio/touch.rs
+#: src/studio/app.rs src/studio/chrome.rs src/studio/commands.rs src/studio/settings.rs src/studio/touch.rs
 msgid "Zoom to Fit"
 msgstr "화면에 맞추기"
 
@@ -1370,6 +1370,18 @@ msgstr "두 손가락 탭"
 #: src/studio/settings.rs
 msgid "Three-finger tap"
 msgstr "세 손가락 탭"
+
+#: src/studio/settings.rs
+msgid "Long press shortcut"
+msgstr "길게 누르기 단축키"
+
+#: src/studio/settings.rs
+msgid "Pen primary button"
+msgstr "펜 기본 버튼"
+
+#: src/studio/settings.rs
+msgid "Pen secondary button"
+msgstr "펜 보조 버튼"
 
 #: src/studio/commands.rs
 msgctxt "tool"
@@ -6090,6 +6102,18 @@ msgid "Pinch to zoom"
 msgstr "핀치하여 확대/축소"
 
 #: src/studio/settings.rs
+msgid "Fast pinch"
+msgstr "빠른 핀치"
+
+#: src/studio/settings.rs
+msgid "Long press"
+msgstr "길게 누르기"
+
+#: src/studio/settings.rs
+msgid "Context menu"
+msgstr "상황별 메뉴"
+
+#: src/studio/settings.rs
 msgid "Gestures"
 msgstr "제스처"
 
@@ -7756,22 +7780,6 @@ msgstr "노란 선의 모양을 바꾼 다음 오브젝트 › 패스를 따라 
 #: src/studio/tools.rs
 msgid "Couldn't make its line: {error}"
 msgstr "선을 만들 수 없습니다: {error}"
-
-#: src/studio/touch.rs
-msgid "Add to selection / constrain"
-msgstr "선택 추가 / 제한"
-
-#: src/studio/touch.rs
-msgid "Duplicate while dragging"
-msgstr "끌어서 복제"
-
-#: src/studio/touch.rs
-msgid "Direct selection"
-msgstr "직접 선택"
-
-#: src/studio/touch.rs
-msgid "Clear modifiers"
-msgstr "보조 키 초기화"
 
 #: src/studio/trace_ui.rs
 msgid "Tracing {file}…"

@@ -1537,11 +1537,22 @@ impl Studio {
                 ui.checkbox(&mut prefs.touch.two_finger_pan, tr("Pan"));
                 ui.checkbox(&mut prefs.touch.pinch_zoom, tr("Pinch to zoom"));
             });
+            row(ui, tr("Fast pinch"), |ui, _| {
+                ui.add_enabled(prefs.touch.pinch_zoom, egui::Checkbox::new(&mut prefs.touch.fast_pinch_fit, tr("Zoom to Fit")));
+            });
+            row(ui, tr("Long press"), |ui, _| {
+                ui.checkbox(&mut prefs.touch.long_press_menu, tr("Context menu"));
+            });
+            let long_press_menu = prefs.touch.long_press_menu;
             for (id, label, value) in [
                 ("two-tap", "Two-finger tap", &mut prefs.touch.two_tap),
                 ("three-tap", "Three-finger tap", &mut prefs.touch.three_tap),
+                ("long-press", "Long press shortcut", &mut prefs.touch.long_press),
+                ("pen-primary", "Pen primary button", &mut prefs.touch.pen_button),
+                ("pen-secondary", "Pen secondary button", &mut prefs.touch.pen_button_secondary),
             ] {
                 row(ui, tr(label), |ui, _| {
+                    ui.add_enabled_ui(id != "long-press" || !long_press_menu, |ui| {
                     egui::ComboBox::from_id_salt(id)
                         .selected_text(tr(value.label()))
                         .width(160.0)
@@ -1550,6 +1561,7 @@ impl Studio {
                                 ui.selectable_value(value, choice, tr(choice.label()));
                             }
                         });
+                    });
                 });
             }
             row(ui, tr("Gestures"), |ui, _| {

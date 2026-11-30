@@ -203,14 +203,15 @@ impl Studio {
         let own: Vec<P> = self.view_tools.pen.iter().map(|a| a.p).collect();
         let tol = 6.0 * 10.0 / self.view.scale as f64;
         let manual = self.view_tools.pen_mode == PenMode::Manual;
+        let mods = self.edit_modifiers(ui.ctx());
         let (pressed, down, released, alt, cmd, shift, space, press_pos, pos) = ui.input(|i| {
             (
                 i.pointer.primary_pressed(),
                 i.pointer.primary_down(),
                 i.pointer.primary_released(),
-                i.modifiers.alt,
-                i.modifiers.command,
-                i.modifiers.shift,
+                mods.alt,
+                mods.command,
+                mods.shift,
                 i.key_down(Key::Space),
                 i.pointer.press_origin(),
                 i.pointer.interact_pos(),

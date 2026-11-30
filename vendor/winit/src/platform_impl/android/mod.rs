@@ -2,7 +2,7 @@ use std::cell::Cell;
 use std::collections::VecDeque;
 use std::hash::Hash;
 use std::marker::PhantomData;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -33,7 +33,49 @@ pub(crate) use crate::cursor::{
 pub(crate) use crate::icon::NoIcon as PlatformIcon;
 
 // ZigZag Android extension: keep source identity through winit::Touch.
+pub static STYLUS_BUTTONS: AtomicU8 = AtomicU8::new(0);
 pub static REJECT_TOUCH_WITH_PEN: AtomicBool = AtomicBool::new(true);
+// A deliberately captured contact on the command wheel never becomes
+// egui's emulated mouse pointer. The pen can continue to edit independently.
+#[derive(Default)]
+pub struct CommandInput {
+    pub region: Option<(f64, f64, f64)>,
+    active: Option<u64>,
+    pub events: Vec<(event::TouchPhase, f64, f64, i64)>,
+}
+pub static COMMAND_INPUT: Mutex<CommandInput> = Mutex::new(CommandInput {
+    region: None, active: None, events: Vec::new(),
+});
+
+impl CommandInput {
+    pub fn set_region(&mut self, region: Option<(f64, f64, f64)>) {
+        self.region = region;
+        if region.is_none() {
+            self.active = None;
+            self.events.clear();
+        }
+    }
+    fn capture(&mut self, id: u64, phase: event::TouchPhase, x: f64, y: f64, time: i64) -> bool {
+        if phase == event::TouchPhase::Started && self.active.is_none()
+            && self.region.is_some_and(|(cx,cy,r)| (x-cx).hypot(y-cy) <= r)
+        {
+            self.active = Some(id);
+        }
+        if self.active != Some(id) { return false; }
+        // Coalesce motion, but preserve transitions.
+        if phase == event::TouchPhase::Moved
+            && self.events.last().is_some_and(|e| e.0 == event::TouchPhase::Moved)
+        {
+            self.events.pop();
+        }
+        self.events.push((phase,x,y,time));
+        if matches!(phase, event::TouchPhase::Ended | event::TouchPhase::Cancelled) {
+            self.active = None;
+        }
+        true
+    }
+}
+
 const PRECISION_ID: u64 = 1 << 63;
 static HAS_FOCUS: AtomicBool = AtomicBool::new(true);
 
@@ -147,6 +189,7 @@ pub struct EventLoop<T: 'static> {
     ignore_volume_keys: bool,
     combining_accent: Option<char>,
     accepted_touch: std::collections::HashMap<u64, PhysicalPosition<f64>>,
+    stylus_buttons: u8,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -197,6 +240,7 @@ impl<T: 'static> EventLoop<T> {
             ignore_volume_keys: attributes.ignore_volume_keys,
             combining_accent: None,
             accepted_touch: Default::default(),
+            stylus_buttons: 0,
         })
     }
 
@@ -382,6 +426,22 @@ impl<T: 'static> EventLoop<T> {
                 let window_id = window::WindowId(WindowId);
                 let device_id = event::DeviceId(DeviceId(motion_event.device_id()));
 
+                if motion_event.pointers().any(|p| matches!(p.tool_type(), ToolType::Stylus | ToolType::Eraser)) {
+                    let b = motion_event.button_state();
+                    let state = u8::from(b.stylus_primary()) | (u8::from(b.stylus_secondary()) << 1);
+                    let pressed = state & !self.stylus_buttons;
+                    self.stylus_buttons = state;
+                    // Hover buttons only: do not invoke an action mid-stroke.
+                    if pressed != 0 && self.accepted_touch.is_empty()
+                        && !matches!(motion_event.action(), MotionAction::Down | MotionAction::PointerDown | MotionAction::Move)
+                    {
+                        STYLUS_BUTTONS.fetch_or(pressed, Ordering::Relaxed);
+                        self.redraw_flag.setter().set();
+                    }
+                    if matches!(motion_event.action(), MotionAction::Cancel | MotionAction::HoverExit) {
+                        self.stylus_buttons = 0;
+                    }
+                }
                 let phase = match motion_event.action() {
                     MotionAction::Down | MotionAction::PointerDown => {
                         Some(event::TouchPhase::Started)
@@ -428,6 +488,13 @@ impl<T: 'static> EventLoop<T> {
                         let location = PhysicalPosition { x: pointer.x() as f64, y: pointer.y() as f64 };
                         let palm = pointer.tool_type() == ToolType::Palm;
                         let mut phase = phase;
+                        let wheel_phase = if palm || canceled && phase == event::TouchPhase::Ended {
+                            event::TouchPhase::Cancelled
+                        } else { phase };
+                        if COMMAND_INPUT.lock().unwrap().capture(raw, wheel_phase, location.x, location.y, motion_event.event_time()) {
+                            self.redraw_flag.setter().set();
+                            continue;
+                        }
                         if palm || (reject && !precision) {
                             // A driver can reclassify an active finger as a palm.
                             if self.accepted_touch.remove(&id).is_none() { continue; }

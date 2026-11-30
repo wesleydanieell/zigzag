@@ -86,6 +86,7 @@ mod theme;
 mod threads;
 mod tools;
 mod touch;
+mod modifier_wheel;
 mod trace_ui;
 mod ui_scale;
 mod units;

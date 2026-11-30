@@ -487,7 +487,7 @@ msgstr "Vergrößern"
 msgid "Zoom Out"
 msgstr "Verkleinern"
 
-#: src/studio/app.rs src/studio/chrome.rs src/studio/commands.rs src/studio/touch.rs
+#: src/studio/app.rs src/studio/chrome.rs src/studio/commands.rs src/studio/settings.rs src/studio/touch.rs
 msgid "Zoom to Fit"
 msgstr "Einpassen"
 
@@ -1370,6 +1370,18 @@ msgstr "Zweifingertipp"
 #: src/studio/settings.rs
 msgid "Three-finger tap"
 msgstr "Dreifingertipp"
+
+#: src/studio/settings.rs
+msgid "Long press shortcut"
+msgstr "Tastenkürzel für langes Drücken"
+
+#: src/studio/settings.rs
+msgid "Pen primary button"
+msgstr "Primäre Stifttaste"
+
+#: src/studio/settings.rs
+msgid "Pen secondary button"
+msgstr "Sekundäre Stifttaste"
 
 #: src/studio/commands.rs
 msgctxt "tool"
@@ -6163,6 +6175,18 @@ msgid "Pinch to zoom"
 msgstr "Mit zwei Fingern zoomen"
 
 #: src/studio/settings.rs
+msgid "Fast pinch"
+msgstr "Schnelle Pinch-Geste"
+
+#: src/studio/settings.rs
+msgid "Long press"
+msgstr "Langes Drücken"
+
+#: src/studio/settings.rs
+msgid "Context menu"
+msgstr "Kontextmenü"
+
+#: src/studio/settings.rs
 msgid "Gestures"
 msgstr "Gesten"
 
@@ -7846,22 +7870,6 @@ msgstr "Forme die gelbe Linie um, dann Objekt › Faden entlang Pfad führen."
 #: src/studio/tools.rs
 msgid "Couldn't make its line: {error}"
 msgstr "Konnte seine Linie nicht erstellen: {error}"
-
-#: src/studio/touch.rs
-msgid "Add to selection / constrain"
-msgstr "Auswahl erweitern / beschränken"
-
-#: src/studio/touch.rs
-msgid "Duplicate while dragging"
-msgstr "Beim Ziehen duplizieren"
-
-#: src/studio/touch.rs
-msgid "Direct selection"
-msgstr "Direktauswahl"
-
-#: src/studio/touch.rs
-msgid "Clear modifiers"
-msgstr "Modifikatortasten zurücksetzen"
 
 #: src/studio/trace_ui.rs
 msgid "Tracing {file}…"

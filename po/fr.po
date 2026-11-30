@@ -487,7 +487,7 @@ msgstr "Zoom avant"
 msgid "Zoom Out"
 msgstr "Zoom arrière"
 
-#: src/studio/app.rs src/studio/chrome.rs src/studio/commands.rs src/studio/touch.rs
+#: src/studio/app.rs src/studio/chrome.rs src/studio/commands.rs src/studio/settings.rs src/studio/touch.rs
 msgid "Zoom to Fit"
 msgstr "Ajuster à la fenêtre"
 
@@ -1370,6 +1370,18 @@ msgstr "Toucher à deux doigts"
 #: src/studio/settings.rs
 msgid "Three-finger tap"
 msgstr "Toucher à trois doigts"
+
+#: src/studio/settings.rs
+msgid "Long press shortcut"
+msgstr "Raccourci d’appui prolongé"
+
+#: src/studio/settings.rs
+msgid "Pen primary button"
+msgstr "Bouton principal du stylet"
+
+#: src/studio/settings.rs
+msgid "Pen secondary button"
+msgstr "Bouton secondaire du stylet"
 
 #: src/studio/commands.rs
 msgctxt "tool"
@@ -6163,6 +6175,18 @@ msgid "Pinch to zoom"
 msgstr "Pincer pour zoomer"
 
 #: src/studio/settings.rs
+msgid "Fast pinch"
+msgstr "Pincement rapide"
+
+#: src/studio/settings.rs
+msgid "Long press"
+msgstr "Appui prolongé"
+
+#: src/studio/settings.rs
+msgid "Context menu"
+msgstr "Menu contextuel"
+
+#: src/studio/settings.rs
 msgid "Gestures"
 msgstr "Gestes"
 
@@ -7846,22 +7870,6 @@ msgstr "Remodelez la ligne jaune, puis Objet › Faire suivre le tracé au fil."
 #: src/studio/tools.rs
 msgid "Couldn't make its line: {error}"
 msgstr "Impossible de créer sa ligne : {error}"
-
-#: src/studio/touch.rs
-msgid "Add to selection / constrain"
-msgstr "Ajouter à la sélection / contraindre"
-
-#: src/studio/touch.rs
-msgid "Duplicate while dragging"
-msgstr "Dupliquer en glissant"
-
-#: src/studio/touch.rs
-msgid "Direct selection"
-msgstr "Sélection directe"
-
-#: src/studio/touch.rs
-msgid "Clear modifiers"
-msgstr "Effacer les modificateurs"
 
 #: src/studio/trace_ui.rs
 msgid "Tracing {file}…"

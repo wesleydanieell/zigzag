@@ -107,15 +107,14 @@ impl Studio {
                 3.0,
             ));
         }
-        let mode = ui.input(|i| {
-            if i.modifiers.alt {
-                Mode::Subtract
-            } else if i.modifiers.shift {
-                Mode::Add
-            } else {
-                Mode::Set
-            }
-        });
+        let mods = self.edit_modifiers(ui.ctx());
+        let mode = if mods.alt {
+            Mode::Subtract
+        } else if mods.shift {
+            Mode::Add
+        } else {
+            Mode::Set
+        };
         if resp.drag_stopped() {
             let drawn = std::mem::take(&mut self.view_tools.lasso);
             if drawn.len() >= 3 {

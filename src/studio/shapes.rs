@@ -219,7 +219,8 @@ impl Studio {
         rect: Rect,
     ) {
         self.want_cursor(crate::cursors::Glyph::Cross(Some(self.shapes.kind.icon())));
-        let (shift, alt) = ui.input(|i| (i.modifiers.shift, i.modifiers.alt));
+        let mods = self.edit_modifiers(ui.ctx());
+        let (shift, alt) = (mods.shift, mods.alt);
         self.snap_targets(None, false);
         if resp.drag_started_by(egui::PointerButton::Primary)
             && let Some(at) = ui.input(|i| i.pointer.press_origin())

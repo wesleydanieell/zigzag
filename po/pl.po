@@ -487,7 +487,7 @@ msgstr "Powiększ"
 msgid "Zoom Out"
 msgstr "Pomniejsz"
 
-#: src/studio/app.rs src/studio/chrome.rs src/studio/commands.rs src/studio/touch.rs
+#: src/studio/app.rs src/studio/chrome.rs src/studio/commands.rs src/studio/settings.rs src/studio/touch.rs
 msgid "Zoom to Fit"
 msgstr "Dopasuj do okna"
 
@@ -1370,6 +1370,18 @@ msgstr "Dotknięcie dwoma palcami"
 #: src/studio/settings.rs
 msgid "Three-finger tap"
 msgstr "Dotknięcie trzema palcami"
+
+#: src/studio/settings.rs
+msgid "Long press shortcut"
+msgstr "Skrót długiego naciśnięcia"
+
+#: src/studio/settings.rs
+msgid "Pen primary button"
+msgstr "Główny przycisk pióra"
+
+#: src/studio/settings.rs
+msgid "Pen secondary button"
+msgstr "Drugi przycisk pióra"
 
 #: src/studio/commands.rs
 msgctxt "tool"
@@ -6236,6 +6248,18 @@ msgid "Pinch to zoom"
 msgstr "Zbliżaj palce, aby zmieniać powiększenie"
 
 #: src/studio/settings.rs
+msgid "Fast pinch"
+msgstr "Szybkie uszczypnięcie"
+
+#: src/studio/settings.rs
+msgid "Long press"
+msgstr "Długie naciśnięcie"
+
+#: src/studio/settings.rs
+msgid "Context menu"
+msgstr "Menu kontekstowe"
+
+#: src/studio/settings.rs
 msgid "Gestures"
 msgstr "Gesty"
 
@@ -7936,22 +7960,6 @@ msgstr "Zmień kształt żółtej linii, a potem Obiekt › Prowadź nić wzdłu
 #: src/studio/tools.rs
 msgid "Couldn't make its line: {error}"
 msgstr "Nie udało się utworzyć jego linii: {error}"
-
-#: src/studio/touch.rs
-msgid "Add to selection / constrain"
-msgstr "Dodaj do zaznaczenia / ogranicz"
-
-#: src/studio/touch.rs
-msgid "Duplicate while dragging"
-msgstr "Powiel podczas przeciągania"
-
-#: src/studio/touch.rs
-msgid "Direct selection"
-msgstr "Zaznaczanie bezpośrednie"
-
-#: src/studio/touch.rs
-msgid "Clear modifiers"
-msgstr "Wyczyść modyfikatory"
 
 #: src/studio/trace_ui.rs
 msgid "Tracing {file}…"

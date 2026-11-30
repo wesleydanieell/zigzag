@@ -487,7 +487,7 @@ msgstr "拡大"
 msgid "Zoom Out"
 msgstr "縮小"
 
-#: src/studio/app.rs src/studio/chrome.rs src/studio/commands.rs src/studio/touch.rs
+#: src/studio/app.rs src/studio/chrome.rs src/studio/commands.rs src/studio/settings.rs src/studio/touch.rs
 msgid "Zoom to Fit"
 msgstr "全体を表示"
 
@@ -1370,6 +1370,18 @@ msgstr "2本指タップ"
 #: src/studio/settings.rs
 msgid "Three-finger tap"
 msgstr "3本指タップ"
+
+#: src/studio/settings.rs
+msgid "Long press shortcut"
+msgstr "長押しショートカット"
+
+#: src/studio/settings.rs
+msgid "Pen primary button"
+msgstr "ペンの第1ボタン"
+
+#: src/studio/settings.rs
+msgid "Pen secondary button"
+msgstr "ペンの第2ボタン"
 
 #: src/studio/commands.rs
 msgctxt "tool"
@@ -6090,6 +6102,18 @@ msgid "Pinch to zoom"
 msgstr "ピンチでズーム"
 
 #: src/studio/settings.rs
+msgid "Fast pinch"
+msgstr "素早いピンチ"
+
+#: src/studio/settings.rs
+msgid "Long press"
+msgstr "長押し"
+
+#: src/studio/settings.rs
+msgid "Context menu"
+msgstr "コンテキストメニュー"
+
+#: src/studio/settings.rs
 msgid "Gestures"
 msgstr "ジェスチャー"
 
@@ -7756,22 +7780,6 @@ msgstr "黄色い線の形を整えてから、オブジェクト › パスに�
 #: src/studio/tools.rs
 msgid "Couldn't make its line: {error}"
 msgstr "線を作成できませんでした：{error}"
-
-#: src/studio/touch.rs
-msgid "Add to selection / constrain"
-msgstr "選択に追加 / 制約"
-
-#: src/studio/touch.rs
-msgid "Duplicate while dragging"
-msgstr "ドラッグで複製"
-
-#: src/studio/touch.rs
-msgid "Direct selection"
-msgstr "ダイレクト選択"
-
-#: src/studio/touch.rs
-msgid "Clear modifiers"
-msgstr "修飾キーを解除"
 
 #: src/studio/trace_ui.rs
 msgid "Tracing {file}…"

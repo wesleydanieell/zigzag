@@ -46,7 +46,8 @@ impl Studio {
         };
         let q = self.view.to_design(rect, pos);
         let tol = 6.0 * 10.0 / self.view.scale as f64;
-        let (shift, alt) = ui.input(|i| (i.modifiers.shift, i.modifiers.alt));
+        let mods = self.edit_modifiers(ui.ctx());
+        let (shift, alt) = (mods.shift, mods.alt);
         if alt {
             // The other way: onto the object clicked, which has to be one
             // that can be changed.

@@ -484,7 +484,7 @@ msgstr ""
 msgid "Zoom Out"
 msgstr ""
 
-#: src/studio/app.rs src/studio/chrome.rs src/studio/commands.rs src/studio/touch.rs
+#: src/studio/app.rs src/studio/chrome.rs src/studio/commands.rs src/studio/settings.rs src/studio/touch.rs
 msgid "Zoom to Fit"
 msgstr ""
 
@@ -1366,6 +1366,18 @@ msgstr ""
 
 #: src/studio/settings.rs
 msgid "Three-finger tap"
+msgstr ""
+
+#: src/studio/settings.rs
+msgid "Long press shortcut"
+msgstr ""
+
+#: src/studio/settings.rs
+msgid "Pen primary button"
+msgstr ""
+
+#: src/studio/settings.rs
+msgid "Pen secondary button"
 msgstr ""
 
 #: src/studio/commands.rs
@@ -6160,6 +6172,18 @@ msgid "Pinch to zoom"
 msgstr ""
 
 #: src/studio/settings.rs
+msgid "Fast pinch"
+msgstr ""
+
+#: src/studio/settings.rs
+msgid "Long press"
+msgstr ""
+
+#: src/studio/settings.rs
+msgid "Context menu"
+msgstr ""
+
+#: src/studio/settings.rs
 msgid "Gestures"
 msgstr ""
 
@@ -7842,22 +7866,6 @@ msgstr ""
 
 #: src/studio/tools.rs
 msgid "Couldn't make its line: {error}"
-msgstr ""
-
-#: src/studio/touch.rs
-msgid "Add to selection / constrain"
-msgstr ""
-
-#: src/studio/touch.rs
-msgid "Duplicate while dragging"
-msgstr ""
-
-#: src/studio/touch.rs
-msgid "Direct selection"
-msgstr ""
-
-#: src/studio/touch.rs
-msgid "Clear modifiers"
 msgstr ""
 
 #: src/studio/trace_ui.rs

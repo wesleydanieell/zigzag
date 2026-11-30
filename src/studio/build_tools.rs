@@ -152,7 +152,8 @@ impl Studio {
         straight: bool,
     ) -> Option<Vec<P>> {
         let px = self.view.scale as f64 / 10.0;
-        let (alt, shift) = ui.input(|i| (i.modifiers.alt, i.modifiers.shift));
+        let mods = self.edit_modifiers(ui.ctx());
+        let (alt, shift) = (mods.alt, mods.shift);
         if resp.drag_started_by(egui::PointerButton::Primary)
             && let Some(at) = ui.input(|i| i.pointer.press_origin())
         {
@@ -486,7 +487,7 @@ impl Studio {
         let erase = if dragging {
             b.alt
         } else {
-            ui.input(|i| i.modifiers.alt)
+            self.edit_modifiers(ui.ctx()).alt
         };
         let color = if erase { RED } else { BLUE };
         // The faces the drag has reached; or with nothing held, the one

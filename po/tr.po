@@ -487,7 +487,7 @@ msgstr "Yakınlaştır"
 msgid "Zoom Out"
 msgstr "Uzaklaştır"
 
-#: src/studio/app.rs src/studio/chrome.rs src/studio/commands.rs src/studio/touch.rs
+#: src/studio/app.rs src/studio/chrome.rs src/studio/commands.rs src/studio/settings.rs src/studio/touch.rs
 msgid "Zoom to Fit"
 msgstr "Sığacak Şekilde Yakınlaştır"
 
@@ -1370,6 +1370,18 @@ msgstr "İki parmakla dokun"
 #: src/studio/settings.rs
 msgid "Three-finger tap"
 msgstr "Üç parmakla dokun"
+
+#: src/studio/settings.rs
+msgid "Long press shortcut"
+msgstr "Uzun basma kısayolu"
+
+#: src/studio/settings.rs
+msgid "Pen primary button"
+msgstr "Birincil kalem düğmesi"
+
+#: src/studio/settings.rs
+msgid "Pen secondary button"
+msgstr "İkincil kalem düğmesi"
 
 #: src/studio/commands.rs
 msgctxt "tool"
@@ -6163,6 +6175,18 @@ msgid "Pinch to zoom"
 msgstr "Yakınlaştırmak için sıkıştır"
 
 #: src/studio/settings.rs
+msgid "Fast pinch"
+msgstr "Hızlı kıstırma"
+
+#: src/studio/settings.rs
+msgid "Long press"
+msgstr "Uzun basma"
+
+#: src/studio/settings.rs
+msgid "Context menu"
+msgstr "Bağlam menüsü"
+
+#: src/studio/settings.rs
 msgid "Gestures"
 msgstr "Hareketler"
 
@@ -7846,22 +7870,6 @@ msgstr "Sarı çizgiyi yeniden şekillendirin, ardından Nesne › İpliği Yol 
 #: src/studio/tools.rs
 msgid "Couldn't make its line: {error}"
 msgstr "Çizgisi oluşturulamadı: {error}"
-
-#: src/studio/touch.rs
-msgid "Add to selection / constrain"
-msgstr "Seçime ekle / kısıtla"
-
-#: src/studio/touch.rs
-msgid "Duplicate while dragging"
-msgstr "Sürüklerken çoğalt"
-
-#: src/studio/touch.rs
-msgid "Direct selection"
-msgstr "Doğrudan seçim"
-
-#: src/studio/touch.rs
-msgid "Clear modifiers"
-msgstr "Değiştiricileri temizle"
 
 #: src/studio/trace_ui.rs
 msgid "Tracing {file}…"

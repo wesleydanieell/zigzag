@@ -410,7 +410,7 @@ impl Studio {
         )));
         let dragging = resp.dragged_by(egui::PointerButton::Primary);
         self.snap_targets(None, dragging);
-        let shift = ui.input(|i| i.modifiers.shift);
+        let shift = self.edit_modifiers(ui.ctx()).shift;
         if resp.drag_started_by(egui::PointerButton::Primary)
             && let Some(p) = ui.input(|i| i.pointer.press_origin())
         {

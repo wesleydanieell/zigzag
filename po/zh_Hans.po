@@ -487,7 +487,7 @@ msgstr "放大"
 msgid "Zoom Out"
 msgstr "缩小"
 
-#: src/studio/app.rs src/studio/chrome.rs src/studio/commands.rs src/studio/touch.rs
+#: src/studio/app.rs src/studio/chrome.rs src/studio/commands.rs src/studio/settings.rs src/studio/touch.rs
 msgid "Zoom to Fit"
 msgstr "缩放以适合"
 
@@ -1370,6 +1370,18 @@ msgstr "双指轻点"
 #: src/studio/settings.rs
 msgid "Three-finger tap"
 msgstr "三指轻点"
+
+#: src/studio/settings.rs
+msgid "Long press shortcut"
+msgstr "长按快捷操作"
+
+#: src/studio/settings.rs
+msgid "Pen primary button"
+msgstr "笔主按钮"
+
+#: src/studio/settings.rs
+msgid "Pen secondary button"
+msgstr "笔副按钮"
 
 #: src/studio/commands.rs
 msgctxt "tool"
@@ -6090,6 +6102,18 @@ msgid "Pinch to zoom"
 msgstr "捏合缩放"
 
 #: src/studio/settings.rs
+msgid "Fast pinch"
+msgstr "快速捏合"
+
+#: src/studio/settings.rs
+msgid "Long press"
+msgstr "长按"
+
+#: src/studio/settings.rs
+msgid "Context menu"
+msgstr "上下文菜单"
+
+#: src/studio/settings.rs
 msgid "Gestures"
 msgstr "手势"
 
@@ -7756,22 +7780,6 @@ msgstr "调整黄色线条的形状，然后选择 对象 › 沿路径走线。
 #: src/studio/tools.rs
 msgid "Couldn't make its line: {error}"
 msgstr "无法创建它的线条：{error}"
-
-#: src/studio/touch.rs
-msgid "Add to selection / constrain"
-msgstr "添加到选区 / 约束"
-
-#: src/studio/touch.rs
-msgid "Duplicate while dragging"
-msgstr "拖动时复制"
-
-#: src/studio/touch.rs
-msgid "Direct selection"
-msgstr "直接选择"
-
-#: src/studio/touch.rs
-msgid "Clear modifiers"
-msgstr "清除修饰键"
 
 #: src/studio/trace_ui.rs
 msgid "Tracing {file}…"

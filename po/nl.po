@@ -487,7 +487,7 @@ msgstr "Zoom in"
 msgid "Zoom Out"
 msgstr "Zoom uit"
 
-#: src/studio/app.rs src/studio/chrome.rs src/studio/commands.rs src/studio/touch.rs
+#: src/studio/app.rs src/studio/chrome.rs src/studio/commands.rs src/studio/settings.rs src/studio/touch.rs
 msgid "Zoom to Fit"
 msgstr "Zoom passend"
 
@@ -1370,6 +1370,18 @@ msgstr "Tik met twee vingers"
 #: src/studio/settings.rs
 msgid "Three-finger tap"
 msgstr "Tik met drie vingers"
+
+#: src/studio/settings.rs
+msgid "Long press shortcut"
+msgstr "Sneltoets lang indrukken"
+
+#: src/studio/settings.rs
+msgid "Pen primary button"
+msgstr "Primaire penknop"
+
+#: src/studio/settings.rs
+msgid "Pen secondary button"
+msgstr "Secundaire penknop"
 
 #: src/studio/commands.rs
 msgctxt "tool"
@@ -6163,6 +6175,18 @@ msgid "Pinch to zoom"
 msgstr "Knijpen om te zoomen"
 
 #: src/studio/settings.rs
+msgid "Fast pinch"
+msgstr "Snel knijpen"
+
+#: src/studio/settings.rs
+msgid "Long press"
+msgstr "Lang indrukken"
+
+#: src/studio/settings.rs
+msgid "Context menu"
+msgstr "Contextmenu"
+
+#: src/studio/settings.rs
 msgid "Gestures"
 msgstr "Gebaren"
 
@@ -7846,22 +7870,6 @@ msgstr "Vorm de gele lijn om, en dan Object › Leid draad langs pad."
 #: src/studio/tools.rs
 msgid "Couldn't make its line: {error}"
 msgstr "Kon de lijn niet maken: {error}"
-
-#: src/studio/touch.rs
-msgid "Add to selection / constrain"
-msgstr "Aan selectie toevoegen / beperken"
-
-#: src/studio/touch.rs
-msgid "Duplicate while dragging"
-msgstr "Dupliceren tijdens slepen"
-
-#: src/studio/touch.rs
-msgid "Direct selection"
-msgstr "Directe selectie"
-
-#: src/studio/touch.rs
-msgid "Clear modifiers"
-msgstr "Modificatietoetsen wissen"
 
 #: src/studio/trace_ui.rs
 msgid "Tracing {file}…"
