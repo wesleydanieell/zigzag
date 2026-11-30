@@ -125,10 +125,6 @@ impl Studio {
                     ui.add_space(4.0);
                 }
             }
-            if crate::platform::TABLET_WORKSPACE {
-                ui.separator();
-                self.tablet_stitch_picker(ui);
-            }
             // Only while there's a panel in the left dock to show: the
             // Agent floating, it's empty (the tool strip's Agent button
             // shows and hides the floating chat).
@@ -166,6 +162,19 @@ impl Studio {
                     .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
                     .show(|ui| {
                         ui.set_min_width(200.0);
+                        if crate::platform::TABLET_WORKSPACE {
+                            ui.checkbox(&mut self.dock.stitch_toolbar, tr("Stitch toolbar"));
+                            ui.add_enabled_ui(self.dock.stitch_toolbar, |ui| {
+                                ui.horizontal(|ui| {
+                                    ui.selectable_value(&mut self.dock.stitch_toolbar_floating, false, tr("Dock toolbar"));
+                                    ui.selectable_value(&mut self.dock.stitch_toolbar_floating, true, tr("Float"));
+                                });
+                            });
+                            if ui.checkbox(&mut self.prefs.touch.modifier_bar, tr("Modifier controller")).changed() {
+                                self.prefs.save();
+                            }
+                            ui.separator();
+                        }
                         ui.checkbox(&mut self.view_tools.grid, tr("Grid"));
                         ui.checkbox(&mut self.view_tools.points, tr("Needle points"));
                         if ui
@@ -186,6 +195,18 @@ impl Studio {
                 // (To the left of the rest, when there's a newer ZigZag.)
                 ui.add_space(crate::theme::space::XS);
                 self.update_button(ui);
+                // Reserve the right-hand commands first, then let the stitch
+                // tools scroll in the remaining width of the original bar.
+                if crate::platform::TABLET_WORKSPACE && self.dock.stitch_toolbar
+                    && !self.dock.stitch_toolbar_floating
+                {
+                    let rect = ui.available_rect_before_wrap();
+                    ui.scope_builder(
+                        egui::UiBuilder::new().max_rect(rect)
+                            .layout(egui::Layout::left_to_right(egui::Align::Center)),
+                        |ui| self.tablet_stitch_controls(ui),
+                    );
+                }
             });
         });
         ui.painter().hline(
@@ -505,7 +526,7 @@ impl Studio {
         use zigzag::params::Kind;
         let has_selection = self.has_selection();
         let mut chosen = None;
-        if ui.available_width() > 420.0 {
+        {
             for k in [Kind::Fill, Kind::Satin, Kind::Run, Kind::Contour] {
                 let a = Action::Kind(k);
                 if kind_button(
@@ -522,8 +543,12 @@ impl Studio {
                 }
             }
         }
-        ui.menu_button(tr("Stitch"), |ui| {
+        let more = icon_button(ui, Icon::More, tr("Stitch types"), false, 30.0);
+        egui::Popup::menu(&more).show(|ui| {
             let w = 76.0;
+            egui::ScrollArea::vertical()
+                .max_height((ui.ctx().content_rect().height() - 120.0).max(90.0))
+                .show(ui, |ui| {
             for row in ALL_KINDS.chunks(3) {
                 ui.horizontal(|ui| {
                     for &k in row {
@@ -549,9 +574,109 @@ impl Studio {
             if !has_selection {
                 ui.label(tr("Select an object to change its stitch type."));
             }
+            });
         });
         if let Some(k) = chosen {
             self.run_action(Action::Kind(k));
+        }
+    }
+
+    /// The same strip can be docked in the title bar or floated over
+    /// the canvas. Hiding it remembers its last placement.
+    pub(crate) fn tablet_stitch_toolbar(&mut self, ctx: &egui::Context) {
+        if !crate::platform::TABLET_WORKSPACE || !self.dock.stitch_toolbar
+            || !self.dock.stitch_toolbar_floating || !self.canvas_rect.is_positive()
+        {
+            return;
+        }
+        let canvas = self.canvas_rect.shrink(6.0);
+        let mut area = egui::Area::new(egui::Id::unique("tablet-stitch-toolbar"))
+            .order(egui::Order::Foreground)
+            .default_pos(canvas.left_top())
+            .movable(true)
+            .constrain_to(canvas);
+        if let Some(pos) = ctx.data_mut(|d| d.remove_temp::<Pos2>(egui::Id::unique("stitch-detach-at"))) {
+            area = area.current_pos(pos);
+        }
+        area.show(ctx, |ui| {
+                egui::Frame::popup(ui.style())
+                    .inner_margin(egui::Margin::symmetric(5, 2))
+                    .show(ui, |ui| {
+                        ui.set_max_width((canvas.width() - 12.0).max(80.0));
+                        self.tablet_stitch_controls(ui);
+                    });
+            });
+    }
+
+    pub(crate) fn tablet_stitch_controls(&mut self, ui: &mut egui::Ui) {
+        ui.horizontal_centered(|ui| {
+            let floating = self.dock.stitch_toolbar_floating;
+            let (grip, response) = ui.allocate_exact_size(
+                Vec2::new(18.0, 30.0),
+                if floating { Sense::hover() } else { Sense::click_and_drag() },
+            );
+            for x in [-3.0, 3.0] {
+                for y in [-6.0, 0.0, 6.0] {
+                    ui.painter().circle_filled(grip.center() + Vec2::new(x, y), 1.2, pal_ui(ui).secondary);
+                }
+            }
+            if !floating && response.drag_stopped()
+                && let Some(pos) = ui.input(|i| i.pointer.interact_pos())
+                && pos.y > grip.bottom() + 12.0
+            {
+                self.dock.stitch_toolbar_floating = true;
+                ui.ctx().data_mut(|d| d.insert_temp(egui::Id::unique("stitch-detach-at"), pos - Vec2::new(9.0, 15.0)));
+                ui.ctx().request_repaint();
+            }
+            ui.separator();
+            egui::ScrollArea::horizontal().id_salt("tablet-stitch-tools")
+                .auto_shrink([true, true])
+                .show(ui, |ui| {
+                    ui.horizontal_centered(|ui| {
+                        self.tablet_stitch_picker(ui);
+                        if let Some(&i) = self.subjects().first() {
+                            ui.separator();
+                            self.tablet_stitch_properties(ui, i);
+                        }
+                    });
+                });
+        });
+    }
+
+    /// Quick properties use the same units, fabric defaults and limits as
+    /// the Stitch panel. As there, values edit the primary subject only.
+    fn tablet_stitch_properties(&mut self, ui: &mut egui::Ui, i: usize) {
+        use zigzag::params::{Kind, defaults};
+        let f = self.doc.settings.fabric();
+        let pr = &mut self.doc.shapes[i].params;
+        match pr.kind.unwrap_or(Kind::Fill) {
+            Kind::Fill => {
+                quick_mm(ui, tr("Spacing"), &mut pr.spacing, f.fill_spacing, 0.15..=0.8, 0.01);
+                let mut angle = pr.angle.unwrap_or(defaults::FILL_ANGLE);
+                ui.label(tr("Angle"));
+                if ui.add(egui::DragValue::new(&mut angle).range(-90.0..=90.0).speed(1.0).suffix("°")).changed() {
+                    pr.angle = Some(angle);
+                }
+                quick_mm(ui, tr("Length"), &mut pr.len, f.fill_len, 1.5..=7.0, 0.1);
+            }
+            Kind::Satin => {
+                quick_mm(ui, tr("Density"), &mut pr.spacing, f.satin_spacing, 0.2..=1.0, 0.01);
+                quick_mm(ui, tr("Pull comp."), &mut pr.pull, f.satin_pull, 0.0..=0.6, 0.05);
+            }
+            Kind::Run => quick_mm(ui, tr("Length"), &mut pr.len, f.run_len, 1.0..=5.0, 0.1),
+            Kind::Contour => {
+                quick_mm(ui, tr("Spacing"), &mut pr.spacing, defaults::CONTOUR_SPACING, 0.25..=1.5, 0.05);
+                quick_mm(ui, tr("Length"), &mut pr.len, f.run_len, 1.0..=5.0, 0.1);
+            }
+            _ => {}
+        }
+        if icon_button(ui, Icon::ViewOptions, tr("Stitch settings"), false, 28.0).clicked() {
+            let id = crate::dock::PanelId::Stitch;
+            self.dock.reveal(id);
+            let side = self.dock.place_of(id);
+            if side != crate::dock::Place::Float && self.dock_iconic(side) {
+                self.dock_ui.flyout = Some(id);
+            }
         }
     }
 
@@ -593,7 +718,7 @@ impl Studio {
                 }
             });
             let track = if wide {
-                (width * 0.30).clamp(120.0, 360.0)
+                (width * 0.23).clamp(100.0, 260.0)
             } else {
                 (width - 240.0).clamp(48.0, 200.0)
             };
@@ -632,12 +757,11 @@ impl Studio {
                 }
                 let b = self.design_bounds();
                 let size = crate::units::fmt_size(b.width(), b.height());
+                let stats = format!("{} · {}", trn!("{n} color", "{n} colors", n = self.design.blocks.len()),
+                    trn!("{n} trim", "{n} trims", n = self.design.trim_count()));
+                let label = if width >= 1050.0 { format!("{size} · {stats}") } else { size.clone() };
                 ui.menu_button(
-                    if wide {
-                        size.clone()
-                    } else {
-                        tr("Details").to_string()
-                    },
+                    if wide { label } else { tr("Details").to_string() },
                     |ui| {
                         ui.set_min_width(200.0);
                         ui.label(size);
@@ -657,6 +781,8 @@ impl Studio {
                             "~{minutes} min",
                             minutes = (total as f64 / SPM).ceil() as u64
                         ));
+                        ui.label(tr!("Estimate at {spm} stitches/min. Planned in {ms} ms.",
+                            spm = SPM, ms = format!("{:.1}", self.plan_ms)));
                         if self.planner.pending {
                             ui.label(tr("Updating stitches…"));
                         }
@@ -1069,5 +1195,19 @@ impl Studio {
         let bg = Rect::from_min_size(pos, size);
         painter.rect_filled(bg, size.y.min(30.0) / 2.0, p.hud);
         painter.galley(bg.min + Vec2::new(14.0, 6.0), galley, Color32::WHITE);
+    }
+}
+
+fn quick_mm(ui: &mut egui::Ui, label: &str, value: &mut Option<f64>, default: f64,
+    range: std::ops::RangeInclusive<f64>, speed: f64) {
+    let shown = value.unwrap_or((default / speed).round() * speed);
+    let mut v = shown;
+    let range = range.start().min(shown)..=range.end().max(shown);
+    let decimals = if speed >= 0.1 { 1 } else { 2 };
+    ui.label(label);
+    let field = ui.add(egui::DragValue::new(&mut v).range(range)
+        .speed(speed).fixed_decimals(decimals).suffix(" mm"));
+    if field.changed() && v != shown {
+        *value = Some(v);
     }
 }

@@ -114,3 +114,26 @@ roundtrip, precision-pointer editing, cancellation, and delayed
 emulated mouse release. Android ARM64 debug APK built/signed and
 installed/launched on Redmi Pad 2; physical palm and multi-touch testing
 remains pending.
+
+## Tablet workspace refinements (2026-11-30)
+
+- Main menu uses an icon and the original category/submenu hierarchy.
+  Long menus have bounded vertical scrolling, including Object.
+- The stitch tools remain in the original title bar by default, with four
+  common types, ellipsis for the full picker, and quick properties of the
+  primary selected subject. View Options controls visibility and docked/
+  floating placement; pull the six-dot grip downward to detach.
+- Footer displays playback, progress and available production counts; the
+  details popup retains units, speed, dimensions, estimated time, planning
+  time and status. No desktop command was removed.
+- Floating panels and dock flyouts have a corner resize grip with saved
+  dimensions; docked panels use a central resize grip. Layer/sequence
+  thumbnails act as reorder handles, leaving the row available to scroll.
+  Row-local widget identities prevent duplicate end-command widgets.
+- Settings > General > Touch & Pen offers an optional floating Shift/Alt/Ctrl
+  controller with latched modifiers for editor interactions (not global
+  keyboard shortcuts). Gesture mappings also include duplicate/group/ungroup.
+- Device screenshots verify the same-line toolbar, successful detach, and
+  clean layer/sequence rendering. Physical stylus and resize/reorder
+  ergonomics, narrow windows and all modifier/tool combinations need
+  manual validation. Native file access is still pending.

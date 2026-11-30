@@ -99,15 +99,19 @@ msgstr "打印工单…"
 msgid "Send to Machine…"
 msgstr "发送到机器…"
 
+#: src/studio/commands.rs src/studio/update.rs
+msgid "Quit ZigZag"
+msgstr "退出 ZigZag"
+
 #: src/studio/commands.rs
 msgid "Edit"
 msgstr "编辑"
 
-#: src/studio/commands.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/touch.rs
 msgid "Undo"
 msgstr "撤销"
 
-#: src/studio/commands.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/touch.rs
 msgid "Redo"
 msgstr "重做"
 
@@ -119,7 +123,7 @@ msgstr "拷贝"
 msgid "Paste"
 msgstr "粘贴"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/taskbar.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/taskbar.rs src/studio/touch.rs
 msgid "Duplicate"
 msgstr "复制"
 
@@ -135,7 +139,7 @@ msgstr "拷贝针迹设置"
 msgid "Paste Stitch Settings"
 msgstr "粘贴针迹设置"
 
-#: src/studio/app.rs src/studio/commands.rs
+#: src/studio/app.rs src/studio/commands.rs src/studio/touch.rs
 msgid "Select All"
 msgstr "全选"
 
@@ -146,6 +150,10 @@ msgstr "取消全选"
 #: src/studio/commands.rs
 msgid "Select Same Stitch Type"
 msgstr "选择相同针迹类型"
+
+#: src/studio/commands.rs
+msgid "Settings…"
+msgstr "设置…"
 
 #: src/studio/commands.rs
 msgid "Object"
@@ -355,11 +363,11 @@ msgstr "减去后方对象"
 msgid "Repeat Pathfinder"
 msgstr "重复路径查找器"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/touch.rs
 msgid "Group"
 msgstr "编组"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/touch.rs
 msgid "Ungroup"
 msgstr "取消编组"
 
@@ -479,7 +487,7 @@ msgstr "放大"
 msgid "Zoom Out"
 msgstr "缩小"
 
-#: src/studio/app.rs src/studio/chrome.rs src/studio/commands.rs
+#: src/studio/app.rs src/studio/chrome.rs src/studio/commands.rs src/studio/touch.rs
 msgid "Zoom to Fit"
 msgstr "缩放以适合"
 
@@ -495,7 +503,7 @@ msgstr "网格"
 msgid "Smart Guides"
 msgstr "智能参考线"
 
-#: src/studio/commands.rs src/studio/settings.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/settings.rs
 msgid "Units"
 msgstr "单位"
 
@@ -620,6 +628,10 @@ msgid "Help"
 msgstr "帮助"
 
 #: src/studio/commands.rs
+msgid "Check for Updates…"
+msgstr "检查更新…"
+
+#: src/studio/commands.rs
 msgid "What's New in ZigZag"
 msgstr "ZigZag 的新功能"
 
@@ -650,18 +662,6 @@ msgstr "显示崩溃日志"
 #: src/studio/commands.rs
 msgid "About ZigZag"
 msgstr "关于 ZigZag"
-
-#: src/studio/commands.rs
-msgid "Check for Updates…"
-msgstr "检查更新…"
-
-#: src/studio/commands.rs
-msgid "Settings…"
-msgstr "设置…"
-
-#: src/studio/commands.rs src/studio/update.rs
-msgid "Quit ZigZag"
-msgstr "退出 ZigZag"
 
 #: src/machine/profile.rs
 msgid "Bluetooth (Brother Skitch)"
@@ -1343,6 +1343,34 @@ msgstr "然后在终端中运行一次 `claude` 进行登录。"
 msgid "Then run `agy` once in a terminal to sign in with your Google account."
 msgstr "然后在终端中运行一次 `agy`，用你的 Google 账户登录。"
 
+#: src/studio/settings.rs src/studio/touch.rs
+msgid "None"
+msgstr "无"
+
+#: src/studio/touch.rs
+msgid "Deselect"
+msgstr "取消选择"
+
+#: src/studio/touch.rs
+msgid "Play / Pause"
+msgstr "播放 / 暂停"
+
+#: src/studio/touch.rs
+msgid "Selection Tool"
+msgstr "选择工具"
+
+#: src/studio/touch.rs
+msgid "Direct Selection Tool"
+msgstr "直接选择工具"
+
+#: src/studio/settings.rs
+msgid "Two-finger tap"
+msgstr "双指轻点"
+
+#: src/studio/settings.rs
+msgid "Three-finger tap"
+msgstr "三指轻点"
+
 #: src/studio/commands.rs
 msgctxt "tool"
 msgid "Select"
@@ -1660,10 +1688,6 @@ msgstr "系统"
 msgid "Chip"
 msgstr "芯片"
 
-#: src/studio/settings.rs src/studio/sew.rs src/studio/support.rs
-msgid "Model"
-msgstr "型号"
-
 #: src/studio/support.rs
 msgid "Memory"
 msgstr "内存"
@@ -1679,6 +1703,10 @@ msgstr "屏幕缩放"
 #: src/studio/support.rs
 msgid "Stitches drawn by"
 msgstr "针迹绘制方式"
+
+#: src/studio/settings.rs src/studio/support.rs
+msgid "Language"
+msgstr "语言"
 
 #: src/studio/about.rs
 msgid "Version {version} · SVG to machine embroidery"
@@ -2649,6 +2677,22 @@ msgid "View Options"
 msgstr "显示选项"
 
 #: src/studio/chrome.rs
+msgid "Stitch toolbar"
+msgstr "针迹工具栏"
+
+#: src/studio/chrome.rs
+msgid "Dock toolbar"
+msgstr "停靠工具栏"
+
+#: src/studio/chrome.rs src/studio/dock.rs
+msgid "Float"
+msgstr "浮动"
+
+#: src/studio/chrome.rs src/studio/settings.rs
+msgid "Modifier controller"
+msgstr "修饰键"
+
+#: src/studio/chrome.rs
 msgid "Needle points"
 msgstr "针点"
 
@@ -2721,6 +2765,38 @@ msgstr "选择图层以设定其绣线颜色"
 msgid "{agent} (Cmd+K) · working"
 msgstr "{agent}（Cmd+K）· 工作中"
 
+#: src/studio/chrome.rs
+msgid "Stitch types"
+msgstr "针迹类型"
+
+#: src/studio/chrome.rs
+msgid "Select an object to change its stitch type."
+msgstr "选择对象以更改针迹类型。"
+
+#: src/studio/chrome.rs src/studio/dock.rs src/studio/swatches.rs
+msgid "Spacing"
+msgstr "间距"
+
+#: src/studio/chrome.rs src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs
+msgid "Angle"
+msgstr "角度"
+
+#: src/studio/chrome.rs src/studio/dock.rs src/studio/shapes.rs
+msgid "Length"
+msgstr "长度"
+
+#: src/studio/chrome.rs src/studio/dock.rs
+msgid "Density"
+msgstr "密度"
+
+#: src/studio/chrome.rs src/studio/dock.rs
+msgid "Pull comp."
+msgstr "拉力补偿"
+
+#: src/studio/chrome.rs
+msgid "Stitch settings"
+msgstr "针迹设置"
+
 #: src/studio/chrome.rs src/studio/sew.rs src/studio/stitch_bar.rs
 msgid "Pause"
 msgstr "暂停"
@@ -2728,6 +2804,44 @@ msgstr "暂停"
 #: src/studio/chrome.rs
 msgid "Play"
 msgstr "播放"
+
+#: src/studio/chrome.rs src/studio/review.rs src/studio/trace_ui.rs src/studio/wlan.rs
+msgid "{n} color"
+msgid_plural "{n} colors"
+msgstr[0] "{n} 种颜色"
+
+#: src/studio/chrome.rs src/studio/dock.rs
+msgid "{n} trim"
+msgid_plural "{n} trims"
+msgstr[0] "{n} 次剪线"
+
+#: src/studio/chrome.rs src/studio/simplify.rs
+msgid "Details"
+msgstr "细节"
+
+#: src/studio/chrome.rs src/studio/settings.rs src/studio/simplify.rs
+msgid "Stitches"
+msgstr "针迹"
+
+#: src/studio/chrome.rs
+msgid "~{minutes} min"
+msgstr "约 {minutes} 分钟"
+
+#: src/studio/chrome.rs
+msgid "Estimate at {spm} stitches/min. Planned in {ms} ms."
+msgstr "按每分钟 {spm} 针估算。规划用时 {ms} 毫秒。"
+
+#: src/studio/chrome.rs
+msgid "Updating stitches…"
+msgstr "正在更新针迹…"
+
+#: src/studio/chrome.rs
+msgid "Playback speed"
+msgstr "播放速度"
+
+#: src/studio/chrome.rs
+msgid "Thread"
+msgstr "绣线"
 
 #: src/studio/chrome.rs
 msgid "Play the stitch-out (Space)"
@@ -2740,36 +2854,6 @@ msgstr "回到此停止的开始处 (,)"
 #: src/studio/chrome.rs
 msgid "On to where this stop ends, where the machine stops (.)"
 msgstr "前往此停止的结尾，即机器停下处 (.)"
-
-#: src/studio/chrome.rs
-msgid "Playback speed"
-msgstr "播放速度"
-
-#: src/studio/chrome.rs
-msgid "Thread"
-msgstr "绣线"
-
-#: src/studio/chrome.rs src/studio/review.rs src/studio/trace_ui.rs src/studio/wlan.rs
-msgid "{n} color"
-msgid_plural "{n} colors"
-msgstr[0] "{n} 种颜色"
-
-#: src/studio/chrome.rs src/studio/dock.rs
-msgid "{n} trim"
-msgid_plural "{n} trims"
-msgstr[0] "{n} 次剪线"
-
-#: src/studio/chrome.rs
-msgid "~{minutes} min"
-msgstr "约 {minutes} 分钟"
-
-#: src/studio/chrome.rs
-msgid "Updating stitches…"
-msgstr "正在更新针迹…"
-
-#: src/studio/chrome.rs
-msgid "Estimate at {spm} stitches/min. Planned in {ms} ms."
-msgstr "按每分钟 {spm} 针估算。规划用时 {ms} 毫秒。"
 
 #: src/studio/chrome.rs
 msgid "Units for sizes, positions, the grid and measuring"
@@ -2835,6 +2919,10 @@ msgstr "没有过密的地方：每平方毫米最多 {peak} 针。"
 #: src/studio/commands.rs
 msgid "Yellow to red: {heavy} to {too_heavy} stitches per mm² and up (peak {peak}). Two fills on top of each other, or dense satin over fill, get there."
 msgstr "黄到红：每平方毫米 {heavy} 到 {too_heavy} 针及以上（峰值 {peak}）。两层填充叠在一起，或在填充上绣密集缎纹，就会到这个程度。"
+
+#: src/studio/commands.rs
+msgid "Menu"
+msgstr "菜单"
 
 #: src/studio/crash.rs
 msgid "Crash logs are kept in {folder}."
@@ -3016,10 +3104,6 @@ msgid "Dock Right"
 msgstr "停靠到右侧"
 
 #: src/studio/dock.rs
-msgid "Float"
-msgstr "浮动"
-
-#: src/studio/dock.rs
 msgid "Separate {panel}"
 msgstr "分离{panel}"
 
@@ -3054,6 +3138,10 @@ msgstr "展开面板"
 #: src/studio/dock.rs
 msgid "Agent panel divider"
 msgstr "智能体面板分隔条"
+
+#: src/studio/dock.rs
+msgid "Resize panel"
+msgstr "调整面板大小"
 
 #: src/studio/dock.rs
 msgid "Not sewn"
@@ -3319,10 +3407,6 @@ msgstr "再次点按可关闭其刺绣。"
 msgid "Off: not stitched. Pick a stitch type to stitch it."
 msgstr "关闭：不刺绣。选择一种针迹类型即可刺绣。"
 
-#: src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs
-msgid "Angle"
-msgstr "角度"
-
 #: src/studio/dock.rs
 msgid "Draw"
 msgstr "绘制"
@@ -3330,10 +3414,6 @@ msgstr "绘制"
 #: src/studio/dock.rs
 msgid "Drag across the shape to set the angle (G)"
 msgstr "在形状上拖移以设定角度（G）"
-
-#: src/studio/dock.rs src/studio/swatches.rs
-msgid "Spacing"
-msgstr "间距"
 
 #: src/studio/dock.rs
 msgid "Row spacing: smaller is denser"
@@ -3355,17 +3435,9 @@ msgstr "翻转"
 msgid "Fade from the other side"
 msgstr "从另一侧渐隐"
 
-#: src/studio/dock.rs src/studio/shapes.rs
-msgid "Length"
-msgstr "长度"
-
 #: src/studio/dock.rs
 msgid "Longest stitch in a row"
 msgstr "一行中最长的针迹"
-
-#: src/studio/dock.rs
-msgid "Pull comp."
-msgstr "拉力补偿"
 
 #: src/studio/dock.rs
 msgid "Extends rows at the edges to counter fabric pulling in"
@@ -3457,10 +3529,6 @@ msgstr "移除最后一种绣线"
 #: src/studio/dock.rs
 msgid "one"
 msgstr "一种"
-
-#: src/studio/dock.rs
-msgid "Density"
-msgstr "密度"
 
 #: src/studio/dock.rs
 msgid "Distance between zigzags (auto-adjusted for width unless set)"
@@ -3810,6 +3878,10 @@ msgid "No cuts"
 msgstr "无剪线"
 
 #: src/studio/dock.rs
+msgid "Drag thumbnail to reorder"
+msgstr "拖动缩略图以重新排序"
+
+#: src/studio/dock.rs
 msgid "Pattern"
 msgstr "图样"
 
@@ -3878,6 +3950,10 @@ msgstr[0] "吸管：已将线赋予 {n} 个对象。"
 msgid "Eyedropper: {n} object given the thread and stitch settings."
 msgid_plural "Eyedropper: {n} objects given the thread and stitch settings."
 msgstr[0] "吸管：已将线和针迹设置赋予 {n} 个对象。"
+
+#: src/studio/file_dialog.rs
+msgid "Android file picker is not available in this experimental build."
+msgstr "此实验版本暂不支持 Android 文件选择器。"
 
 #: src/studio/file_dialog.rs
 msgid "Exported {file}"
@@ -5754,10 +5830,6 @@ msgid "Triangle"
 msgstr "三角形"
 
 #: src/studio/settings.rs
-msgid "None"
-msgstr "无"
-
-#: src/studio/settings.rs
 msgid "Settings"
 msgstr "设置"
 
@@ -5861,10 +5933,6 @@ msgstr "新绣框高度"
 msgid "Add Hoop"
 msgstr "添加绣框"
 
-#: src/studio/settings.rs src/studio/simplify.rs
-msgid "Stitches"
-msgstr "针迹"
-
 #: src/studio/settings.rs
 msgid "Min stitch"
 msgstr "最短针迹"
@@ -5900,10 +5968,6 @@ msgstr "锁针"
 #: src/studio/settings.rs src/studio/wlan.rs
 msgid "Connections"
 msgstr "连接"
-
-#: src/studio/settings.rs
-msgid "Language"
-msgstr "语言"
 
 #: src/studio/settings.rs
 msgid "Match System ({language})"
@@ -5972,6 +6036,58 @@ msgstr "紧凑"
 #: src/studio/settings.rs
 msgid "Compact has slimmer bars, and panels that fit a narrow dock, leaving more of the window to your design."
 msgstr "紧凑模式的栏更窄，面板能放进窄停靠栏，给你的图案留出更多窗口空间。"
+
+#: src/studio/settings.rs
+msgid "Touch & Pen"
+msgstr "触控和笔"
+
+#: src/studio/settings.rs
+msgid "Show floating Shift / Alt / Ctrl"
+msgstr "显示浮动 Shift / Alt / Ctrl"
+
+#: src/studio/settings.rs
+msgid "Pen mode"
+msgstr "笔模式"
+
+#: src/studio/settings.rs
+msgid "Only pen edits canvas"
+msgstr "仅使用笔编辑画布"
+
+#: src/studio/settings.rs
+msgid "Palm rejection"
+msgstr "防误触"
+
+#: src/studio/settings.rs
+msgid "Ignore fingers while pen is down"
+msgstr "笔接触屏幕时忽略手指"
+
+#: src/studio/settings.rs
+msgid "One finger"
+msgstr "单指"
+
+#: src/studio/settings.rs
+msgid "Pan in pen mode"
+msgstr "笔模式下平移"
+
+#: src/studio/settings.rs
+msgid "Two fingers"
+msgstr "双指"
+
+#: src/studio/settings.rs
+msgid "Pan"
+msgstr "平移"
+
+#: src/studio/settings.rs
+msgid "Pinch to zoom"
+msgstr "捏合缩放"
+
+#: src/studio/settings.rs
+msgid "Gestures"
+msgstr "手势"
+
+#: src/studio/settings.rs
+msgid "Restore Defaults"
+msgstr "恢复默认设置"
 
 #: src/studio/settings.rs
 msgid "Performance"
@@ -6056,6 +6172,10 @@ msgstr "“智能体”面板所对话的智能体。更改它会开始新对话
 #: src/studio/settings.rs src/studio/slash.rs
 msgid "Default"
 msgstr "默认"
+
+#: src/studio/settings.rs src/studio/sew.rs
+msgid "Model"
+msgstr "型号"
 
 #: src/studio/settings.rs
 msgid "Effort"
@@ -6950,10 +7070,6 @@ msgid "all {total}"
 msgstr "全部 {total} 种"
 
 #: src/studio/simplify.rs
-msgid "Details"
-msgstr "细节"
-
-#: src/studio/simplify.rs
 msgid "Take out layers smaller than this across: details too small to sew well, each of which costs a stop. Lettering is left alone."
 msgstr "去除横向尺寸小于此值的图层：太小而绣不好的细节，每个都要多停一次。文字不受影响。"
 
@@ -7632,6 +7748,22 @@ msgstr "调整黄色线条的形状，然后选择 对象 › 沿路径走线。
 #: src/studio/tools.rs
 msgid "Couldn't make its line: {error}"
 msgstr "无法创建它的线条：{error}"
+
+#: src/studio/touch.rs
+msgid "Add to selection / constrain"
+msgstr "添加到选区 / 约束"
+
+#: src/studio/touch.rs
+msgid "Duplicate while dragging"
+msgstr "拖动时复制"
+
+#: src/studio/touch.rs
+msgid "Direct selection"
+msgstr "直接选择"
+
+#: src/studio/touch.rs
+msgid "Clear modifiers"
+msgstr "清除修饰键"
 
 #: src/studio/trace_ui.rs
 msgid "Tracing {file}…"

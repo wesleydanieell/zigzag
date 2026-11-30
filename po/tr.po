@@ -99,15 +99,19 @@ msgstr "Föyü Yazdır…"
 msgid "Send to Machine…"
 msgstr "Makineye Gönder…"
 
+#: src/studio/commands.rs src/studio/update.rs
+msgid "Quit ZigZag"
+msgstr "ZigZag’dan Çık"
+
 #: src/studio/commands.rs
 msgid "Edit"
 msgstr "Düzen"
 
-#: src/studio/commands.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/touch.rs
 msgid "Undo"
 msgstr "Geri Al"
 
-#: src/studio/commands.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/touch.rs
 msgid "Redo"
 msgstr "Yinele"
 
@@ -119,7 +123,7 @@ msgstr "Kopyala"
 msgid "Paste"
 msgstr "Yapıştır"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/taskbar.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/taskbar.rs src/studio/touch.rs
 msgid "Duplicate"
 msgstr "Çoğalt"
 
@@ -135,7 +139,7 @@ msgstr "Dikiş Ayarlarını Kopyala"
 msgid "Paste Stitch Settings"
 msgstr "Dikiş Ayarlarını Yapıştır"
 
-#: src/studio/app.rs src/studio/commands.rs
+#: src/studio/app.rs src/studio/commands.rs src/studio/touch.rs
 msgid "Select All"
 msgstr "Tümünü Seç"
 
@@ -146,6 +150,10 @@ msgstr "Seçimi Kaldır"
 #: src/studio/commands.rs
 msgid "Select Same Stitch Type"
 msgstr "Aynı Dikiş Türünü Seç"
+
+#: src/studio/commands.rs
+msgid "Settings…"
+msgstr "Ayarlar…"
 
 #: src/studio/commands.rs
 msgid "Object"
@@ -355,11 +363,11 @@ msgstr "Arkayı Çıkar"
 msgid "Repeat Pathfinder"
 msgstr "Yol Bulucuyu Yinele"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/touch.rs
 msgid "Group"
 msgstr "Grupla"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/touch.rs
 msgid "Ungroup"
 msgstr "Grubu Çöz"
 
@@ -479,7 +487,7 @@ msgstr "Yakınlaştır"
 msgid "Zoom Out"
 msgstr "Uzaklaştır"
 
-#: src/studio/app.rs src/studio/chrome.rs src/studio/commands.rs
+#: src/studio/app.rs src/studio/chrome.rs src/studio/commands.rs src/studio/touch.rs
 msgid "Zoom to Fit"
 msgstr "Sığacak Şekilde Yakınlaştır"
 
@@ -495,7 +503,7 @@ msgstr "Izgara"
 msgid "Smart Guides"
 msgstr "Akıllı Kılavuzlar"
 
-#: src/studio/commands.rs src/studio/settings.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/settings.rs
 msgid "Units"
 msgstr "Birimler"
 
@@ -620,6 +628,10 @@ msgid "Help"
 msgstr "Yardım"
 
 #: src/studio/commands.rs
+msgid "Check for Updates…"
+msgstr "Güncellemeleri Denetle…"
+
+#: src/studio/commands.rs
 msgid "What's New in ZigZag"
 msgstr "ZigZag’deki Yenilikler"
 
@@ -650,18 +662,6 @@ msgstr "Çökme Kayıtlarını Göster"
 #: src/studio/commands.rs
 msgid "About ZigZag"
 msgstr "ZigZag Hakkında"
-
-#: src/studio/commands.rs
-msgid "Check for Updates…"
-msgstr "Güncellemeleri Denetle…"
-
-#: src/studio/commands.rs
-msgid "Settings…"
-msgstr "Ayarlar…"
-
-#: src/studio/commands.rs src/studio/update.rs
-msgid "Quit ZigZag"
-msgstr "ZigZag’dan Çık"
 
 #: src/machine/profile.rs
 msgid "Bluetooth (Brother Skitch)"
@@ -1343,6 +1343,34 @@ msgstr "Sonra oturum açmak için bir terminalde `claude` komutunu bir kez çal�
 msgid "Then run `agy` once in a terminal to sign in with your Google account."
 msgstr "Sonra Google hesabınızla oturum açmak için bir terminalde `agy` komutunu bir kez çalıştırın."
 
+#: src/studio/settings.rs src/studio/touch.rs
+msgid "None"
+msgstr "Yok"
+
+#: src/studio/touch.rs
+msgid "Deselect"
+msgstr "Seçimi kaldır"
+
+#: src/studio/touch.rs
+msgid "Play / Pause"
+msgstr "Oynat / duraklat"
+
+#: src/studio/touch.rs
+msgid "Selection Tool"
+msgstr "Seçim aracı"
+
+#: src/studio/touch.rs
+msgid "Direct Selection Tool"
+msgstr "Doğrudan seçim aracı"
+
+#: src/studio/settings.rs
+msgid "Two-finger tap"
+msgstr "İki parmakla dokun"
+
+#: src/studio/settings.rs
+msgid "Three-finger tap"
+msgstr "Üç parmakla dokun"
+
 #: src/studio/commands.rs
 msgctxt "tool"
 msgid "Select"
@@ -1660,10 +1688,6 @@ msgstr "Sistem"
 msgid "Chip"
 msgstr "Yonga"
 
-#: src/studio/settings.rs src/studio/sew.rs src/studio/support.rs
-msgid "Model"
-msgstr "Model"
-
 #: src/studio/support.rs
 msgid "Memory"
 msgstr "Bellek"
@@ -1679,6 +1703,10 @@ msgstr "Ekran ölçeği"
 #: src/studio/support.rs
 msgid "Stitches drawn by"
 msgstr "Dikişleri çizen"
+
+#: src/studio/settings.rs src/studio/support.rs
+msgid "Language"
+msgstr "Dil"
 
 #: src/studio/about.rs
 msgid "Version {version} · SVG to machine embroidery"
@@ -2660,6 +2688,22 @@ msgid "View Options"
 msgstr "Görüntü Seçenekleri"
 
 #: src/studio/chrome.rs
+msgid "Stitch toolbar"
+msgstr "Dikiş araç çubuğu"
+
+#: src/studio/chrome.rs
+msgid "Dock toolbar"
+msgstr "Araç çubuğunu sabitle"
+
+#: src/studio/chrome.rs src/studio/dock.rs
+msgid "Float"
+msgstr "Yüzen"
+
+#: src/studio/chrome.rs src/studio/settings.rs
+msgid "Modifier controller"
+msgstr "Değiştirici tuşlar"
+
+#: src/studio/chrome.rs
 msgid "Needle points"
 msgstr "İğne noktaları"
 
@@ -2732,6 +2776,38 @@ msgstr "İplik rengini ayarlamak için katman seçin"
 msgid "{agent} (Cmd+K) · working"
 msgstr "{agent} (Cmd+K) · çalışıyor"
 
+#: src/studio/chrome.rs
+msgid "Stitch types"
+msgstr "Dikiş türleri"
+
+#: src/studio/chrome.rs
+msgid "Select an object to change its stitch type."
+msgstr "Dikiş türünü değiştirmek için bir nesne seçin."
+
+#: src/studio/chrome.rs src/studio/dock.rs src/studio/swatches.rs
+msgid "Spacing"
+msgstr "Aralık"
+
+#: src/studio/chrome.rs src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs
+msgid "Angle"
+msgstr "Açı"
+
+#: src/studio/chrome.rs src/studio/dock.rs src/studio/shapes.rs
+msgid "Length"
+msgstr "Uzunluk"
+
+#: src/studio/chrome.rs src/studio/dock.rs
+msgid "Density"
+msgstr "Yoğunluk"
+
+#: src/studio/chrome.rs src/studio/dock.rs
+msgid "Pull comp."
+msgstr "Çekme tel."
+
+#: src/studio/chrome.rs
+msgid "Stitch settings"
+msgstr "Dikiş ayarları"
+
 #: src/studio/chrome.rs src/studio/sew.rs src/studio/stitch_bar.rs
 msgid "Pause"
 msgstr "Duraklat"
@@ -2739,26 +2815,6 @@ msgstr "Duraklat"
 #: src/studio/chrome.rs
 msgid "Play"
 msgstr "Oynat"
-
-#: src/studio/chrome.rs
-msgid "Play the stitch-out (Space)"
-msgstr "Dikişi oynat (Boşluk)"
-
-#: src/studio/chrome.rs
-msgid "Back to where this stop began (,)"
-msgstr "Bu duruşun başına dön (,)"
-
-#: src/studio/chrome.rs
-msgid "On to where this stop ends, where the machine stops (.)"
-msgstr "Bu duruşun sonuna, makinenin durduğu yere git (.)"
-
-#: src/studio/chrome.rs
-msgid "Playback speed"
-msgstr "Oynatma hızı"
-
-#: src/studio/chrome.rs
-msgid "Thread"
-msgstr "İplik"
 
 #: src/studio/chrome.rs src/studio/review.rs src/studio/trace_ui.rs src/studio/wlan.rs
 msgid "{n} color"
@@ -2772,17 +2828,45 @@ msgid_plural "{n} trims"
 msgstr[0] "{n} kesme"
 msgstr[1] "{n} kesme"
 
+#: src/studio/chrome.rs src/studio/simplify.rs
+msgid "Details"
+msgstr "Ayrıntılar"
+
+#: src/studio/chrome.rs src/studio/settings.rs src/studio/simplify.rs
+msgid "Stitches"
+msgstr "Dikişler"
+
 #: src/studio/chrome.rs
 msgid "~{minutes} min"
 msgstr "~{minutes} dk"
+
+#: src/studio/chrome.rs
+msgid "Estimate at {spm} stitches/min. Planned in {ms} ms."
+msgstr "Dakikada {spm} dikişe göre tahmin. {ms} ms’de planlandı."
 
 #: src/studio/chrome.rs
 msgid "Updating stitches…"
 msgstr "Dikişler güncelleniyor…"
 
 #: src/studio/chrome.rs
-msgid "Estimate at {spm} stitches/min. Planned in {ms} ms."
-msgstr "Dakikada {spm} dikişe göre tahmin. {ms} ms’de planlandı."
+msgid "Playback speed"
+msgstr "Oynatma hızı"
+
+#: src/studio/chrome.rs
+msgid "Thread"
+msgstr "İplik"
+
+#: src/studio/chrome.rs
+msgid "Play the stitch-out (Space)"
+msgstr "Dikişi oynat (Boşluk)"
+
+#: src/studio/chrome.rs
+msgid "Back to where this stop began (,)"
+msgstr "Bu duruşun başına dön (,)"
+
+#: src/studio/chrome.rs
+msgid "On to where this stop ends, where the machine stops (.)"
+msgstr "Bu duruşun sonuna, makinenin durduğu yere git (.)"
 
 #: src/studio/chrome.rs
 msgid "Units for sizes, positions, the grid and measuring"
@@ -2849,6 +2933,10 @@ msgstr "Aşırı yoğun nokta yok: en fazla mm² başına {peak} dikiş."
 #: src/studio/commands.rs
 msgid "Yellow to red: {heavy} to {too_heavy} stitches per mm² and up (peak {peak}). Two fills on top of each other, or dense satin over fill, get there."
 msgstr "Sarıdan kırmızıya: mm² başına {heavy} ile {too_heavy} ve üzeri dikiş (en yüksek {peak}). Üst üste iki dolgu ya da dolgu üzerinde yoğun saten bu düzeye ulaşır."
+
+#: src/studio/commands.rs
+msgid "Menu"
+msgstr "Menü"
 
 #: src/studio/crash.rs
 msgid "Crash logs are kept in {folder}."
@@ -3033,10 +3121,6 @@ msgid "Dock Right"
 msgstr "Sağa Yerleştir"
 
 #: src/studio/dock.rs
-msgid "Float"
-msgstr "Yüzen"
-
-#: src/studio/dock.rs
 msgid "Separate {panel}"
 msgstr "{panel} panelini ayır"
 
@@ -3071,6 +3155,10 @@ msgstr "Panelleri genişlet"
 #: src/studio/dock.rs
 msgid "Agent panel divider"
 msgstr "Ajan paneli ayırıcısı"
+
+#: src/studio/dock.rs
+msgid "Resize panel"
+msgstr "Paneli yeniden boyutlandır"
 
 #: src/studio/dock.rs
 msgid "Not sewn"
@@ -3344,10 +3432,6 @@ msgstr "İşlemeyi kapatmak için yeniden tıklayın."
 msgid "Off: not stitched. Pick a stitch type to stitch it."
 msgstr "Kapalı: işlenmez. İşlemek için bir dikiş türü seçin."
 
-#: src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs
-msgid "Angle"
-msgstr "Açı"
-
 #: src/studio/dock.rs
 msgid "Draw"
 msgstr "Çiz"
@@ -3355,10 +3439,6 @@ msgstr "Çiz"
 #: src/studio/dock.rs
 msgid "Drag across the shape to set the angle (G)"
 msgstr "Açıyı ayarlamak için şeklin üzerinde sürükleyin (G)"
-
-#: src/studio/dock.rs src/studio/swatches.rs
-msgid "Spacing"
-msgstr "Aralık"
 
 #: src/studio/dock.rs
 msgid "Row spacing: smaller is denser"
@@ -3380,17 +3460,9 @@ msgstr "Çevir"
 msgid "Fade from the other side"
 msgstr "Diğer taraftan soldur"
 
-#: src/studio/dock.rs src/studio/shapes.rs
-msgid "Length"
-msgstr "Uzunluk"
-
 #: src/studio/dock.rs
 msgid "Longest stitch in a row"
 msgstr "Bir sıradaki en uzun dikiş"
-
-#: src/studio/dock.rs
-msgid "Pull comp."
-msgstr "Çekme tel."
 
 #: src/studio/dock.rs
 msgid "Extends rows at the edges to counter fabric pulling in"
@@ -3482,10 +3554,6 @@ msgstr "Son ipliği kaldır"
 #: src/studio/dock.rs
 msgid "one"
 msgstr "bir"
-
-#: src/studio/dock.rs
-msgid "Density"
-msgstr "Yoğunluk"
 
 #: src/studio/dock.rs
 msgid "Distance between zigzags (auto-adjusted for width unless set)"
@@ -3839,6 +3907,10 @@ msgid "No cuts"
 msgstr "Kesme yok"
 
 #: src/studio/dock.rs
+msgid "Drag thumbnail to reorder"
+msgstr "Sıralamak için küçük resmi sürükle"
+
+#: src/studio/dock.rs
 msgid "Pattern"
 msgstr "Desen"
 
@@ -3909,6 +3981,10 @@ msgid "Eyedropper: {n} object given the thread and stitch settings."
 msgid_plural "Eyedropper: {n} objects given the thread and stitch settings."
 msgstr[0] "Damlalık: {n} nesneye iplik ve dikiş ayarları verildi."
 msgstr[1] "Damlalık: {n} nesneye iplik ve dikiş ayarları verildi."
+
+#: src/studio/file_dialog.rs
+msgid "Android file picker is not available in this experimental build."
+msgstr "Bu deneysel sürümde Android dosya seçici kullanılamıyor."
 
 #: src/studio/file_dialog.rs
 msgid "Exported {file}"
@@ -5827,10 +5903,6 @@ msgid "Triangle"
 msgstr "Üçgen"
 
 #: src/studio/settings.rs
-msgid "None"
-msgstr "Yok"
-
-#: src/studio/settings.rs
 msgid "Settings"
 msgstr "Ayarlar"
 
@@ -5934,10 +6006,6 @@ msgstr "Yeni kasnak yüksekliği"
 msgid "Add Hoop"
 msgstr "Kasnak Ekle"
 
-#: src/studio/settings.rs src/studio/simplify.rs
-msgid "Stitches"
-msgstr "Dikişler"
-
 #: src/studio/settings.rs
 msgid "Min stitch"
 msgstr "En kısa dikiş"
@@ -5973,10 +6041,6 @@ msgstr "Sabitleme dikişleri"
 #: src/studio/settings.rs src/studio/wlan.rs
 msgid "Connections"
 msgstr "Bağlantılar"
-
-#: src/studio/settings.rs
-msgid "Language"
-msgstr "Dil"
 
 #: src/studio/settings.rs
 msgid "Match System ({language})"
@@ -6045,6 +6109,58 @@ msgstr "Sıkışık"
 #: src/studio/settings.rs
 msgid "Compact has slimmer bars, and panels that fit a narrow dock, leaving more of the window to your design."
 msgstr "Sıkışık görünümde çubuklar daha ince, paneller dar bir kenara sığar; pencerenin daha fazlası tasarımınıza kalır."
+
+#: src/studio/settings.rs
+msgid "Touch & Pen"
+msgstr "Dokunma ve kalem"
+
+#: src/studio/settings.rs
+msgid "Show floating Shift / Alt / Ctrl"
+msgstr "Yüzen Shift / Alt / Ctrl tuşlarını göster"
+
+#: src/studio/settings.rs
+msgid "Pen mode"
+msgstr "Kalem modu"
+
+#: src/studio/settings.rs
+msgid "Only pen edits canvas"
+msgstr "Tuvali yalnızca kalem düzenler"
+
+#: src/studio/settings.rs
+msgid "Palm rejection"
+msgstr "Avuç içi reddi"
+
+#: src/studio/settings.rs
+msgid "Ignore fingers while pen is down"
+msgstr "Kalem ekrana değdiğinde parmakları yok say"
+
+#: src/studio/settings.rs
+msgid "One finger"
+msgstr "Tek parmak"
+
+#: src/studio/settings.rs
+msgid "Pan in pen mode"
+msgstr "Kalem modunda kaydır"
+
+#: src/studio/settings.rs
+msgid "Two fingers"
+msgstr "İki parmak"
+
+#: src/studio/settings.rs
+msgid "Pan"
+msgstr "Kaydır"
+
+#: src/studio/settings.rs
+msgid "Pinch to zoom"
+msgstr "Yakınlaştırmak için sıkıştır"
+
+#: src/studio/settings.rs
+msgid "Gestures"
+msgstr "Hareketler"
+
+#: src/studio/settings.rs
+msgid "Restore Defaults"
+msgstr "Varsayılanları geri yükle"
 
 #: src/studio/settings.rs
 msgid "Performance"
@@ -6129,6 +6245,10 @@ msgstr "Ajan panelinin konuştuğu ajan. Değiştirmek yeni bir sohbet başlatı
 #: src/studio/settings.rs src/studio/slash.rs
 msgid "Default"
 msgstr "Varsayılan"
+
+#: src/studio/settings.rs src/studio/sew.rs
+msgid "Model"
+msgstr "Model"
 
 #: src/studio/settings.rs
 msgid "Effort"
@@ -7029,10 +7149,6 @@ msgid "all {total}"
 msgstr "tümü ({total})"
 
 #: src/studio/simplify.rs
-msgid "Details"
-msgstr "Ayrıntılar"
-
-#: src/studio/simplify.rs
 msgid "Take out layers smaller than this across: details too small to sew well, each of which costs a stop. Lettering is left alone."
 msgstr "Bundan küçük katmanları çıkar: iyi dikilemeyecek kadar küçük ve her biri bir duruşa mal olan ayrıntılar. Yazıya dokunulmaz."
 
@@ -7722,6 +7838,22 @@ msgstr "Sarı çizgiyi yeniden şekillendirin, ardından Nesne › İpliği Yol 
 #: src/studio/tools.rs
 msgid "Couldn't make its line: {error}"
 msgstr "Çizgisi oluşturulamadı: {error}"
+
+#: src/studio/touch.rs
+msgid "Add to selection / constrain"
+msgstr "Seçime ekle / kısıtla"
+
+#: src/studio/touch.rs
+msgid "Duplicate while dragging"
+msgstr "Sürüklerken çoğalt"
+
+#: src/studio/touch.rs
+msgid "Direct selection"
+msgstr "Doğrudan seçim"
+
+#: src/studio/touch.rs
+msgid "Clear modifiers"
+msgstr "Değiştiricileri temizle"
 
 #: src/studio/trace_ui.rs
 msgid "Tracing {file}…"

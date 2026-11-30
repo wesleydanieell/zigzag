@@ -99,15 +99,19 @@ msgstr "Druk werkblad af…"
 msgid "Send to Machine…"
 msgstr "Stuur naar machine…"
 
+#: src/studio/commands.rs src/studio/update.rs
+msgid "Quit ZigZag"
+msgstr "Stop ZigZag"
+
 #: src/studio/commands.rs
 msgid "Edit"
 msgstr "Wijzig"
 
-#: src/studio/commands.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/touch.rs
 msgid "Undo"
 msgstr "Herstel"
 
-#: src/studio/commands.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/touch.rs
 msgid "Redo"
 msgstr "Opnieuw"
 
@@ -119,7 +123,7 @@ msgstr "Kopieer"
 msgid "Paste"
 msgstr "Plak"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/taskbar.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/taskbar.rs src/studio/touch.rs
 msgid "Duplicate"
 msgstr "Dupliceer"
 
@@ -135,7 +139,7 @@ msgstr "Kopieer steekinstellingen"
 msgid "Paste Stitch Settings"
 msgstr "Plak steekinstellingen"
 
-#: src/studio/app.rs src/studio/commands.rs
+#: src/studio/app.rs src/studio/commands.rs src/studio/touch.rs
 msgid "Select All"
 msgstr "Selecteer alles"
 
@@ -146,6 +150,10 @@ msgstr "Deselecteer alles"
 #: src/studio/commands.rs
 msgid "Select Same Stitch Type"
 msgstr "Selecteer zelfde steeksoort"
+
+#: src/studio/commands.rs
+msgid "Settings…"
+msgstr "Instellingen…"
 
 #: src/studio/commands.rs
 msgid "Object"
@@ -355,11 +363,11 @@ msgstr "Achterste min"
 msgid "Repeat Pathfinder"
 msgstr "Herhaal Pathfinder"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/touch.rs
 msgid "Group"
 msgstr "Groepeer"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/touch.rs
 msgid "Ungroup"
 msgstr "Hef groep op"
 
@@ -479,7 +487,7 @@ msgstr "Zoom in"
 msgid "Zoom Out"
 msgstr "Zoom uit"
 
-#: src/studio/app.rs src/studio/chrome.rs src/studio/commands.rs
+#: src/studio/app.rs src/studio/chrome.rs src/studio/commands.rs src/studio/touch.rs
 msgid "Zoom to Fit"
 msgstr "Zoom passend"
 
@@ -495,7 +503,7 @@ msgstr "Raster"
 msgid "Smart Guides"
 msgstr "Slimme hulplijnen"
 
-#: src/studio/commands.rs src/studio/settings.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/settings.rs
 msgid "Units"
 msgstr "Eenheden"
 
@@ -620,6 +628,10 @@ msgid "Help"
 msgstr "Help"
 
 #: src/studio/commands.rs
+msgid "Check for Updates…"
+msgstr "Zoek naar updates…"
+
+#: src/studio/commands.rs
 msgid "What's New in ZigZag"
 msgstr "Nieuw in ZigZag"
 
@@ -650,18 +662,6 @@ msgstr "Toon crashlogs"
 #: src/studio/commands.rs
 msgid "About ZigZag"
 msgstr "Over ZigZag"
-
-#: src/studio/commands.rs
-msgid "Check for Updates…"
-msgstr "Zoek naar updates…"
-
-#: src/studio/commands.rs
-msgid "Settings…"
-msgstr "Instellingen…"
-
-#: src/studio/commands.rs src/studio/update.rs
-msgid "Quit ZigZag"
-msgstr "Stop ZigZag"
 
 #: src/machine/profile.rs
 msgid "Bluetooth (Brother Skitch)"
@@ -1343,6 +1343,34 @@ msgstr "Voer daarna eenmaal `claude` uit in een terminal om in te loggen."
 msgid "Then run `agy` once in a terminal to sign in with your Google account."
 msgstr "Voer daarna eenmaal `agy` uit in een terminal om in te loggen met je Google-account."
 
+#: src/studio/settings.rs src/studio/touch.rs
+msgid "None"
+msgstr "Geen"
+
+#: src/studio/touch.rs
+msgid "Deselect"
+msgstr "Deselecteren"
+
+#: src/studio/touch.rs
+msgid "Play / Pause"
+msgstr "Afspelen / pauzeren"
+
+#: src/studio/touch.rs
+msgid "Selection Tool"
+msgstr "Selectiegereedschap"
+
+#: src/studio/touch.rs
+msgid "Direct Selection Tool"
+msgstr "Direct selecteren"
+
+#: src/studio/settings.rs
+msgid "Two-finger tap"
+msgstr "Tik met twee vingers"
+
+#: src/studio/settings.rs
+msgid "Three-finger tap"
+msgstr "Tik met drie vingers"
+
 #: src/studio/commands.rs
 msgctxt "tool"
 msgid "Select"
@@ -1660,10 +1688,6 @@ msgstr "Systeem"
 msgid "Chip"
 msgstr "Chip"
 
-#: src/studio/settings.rs src/studio/sew.rs src/studio/support.rs
-msgid "Model"
-msgstr "Model"
-
 #: src/studio/support.rs
 msgid "Memory"
 msgstr "Geheugen"
@@ -1679,6 +1703,10 @@ msgstr "Schermschaal"
 #: src/studio/support.rs
 msgid "Stitches drawn by"
 msgstr "Steken getekend door"
+
+#: src/studio/settings.rs src/studio/support.rs
+msgid "Language"
+msgstr "Taal"
 
 #: src/studio/about.rs
 msgid "Version {version} · SVG to machine embroidery"
@@ -2660,6 +2688,22 @@ msgid "View Options"
 msgstr "Weergaveopties"
 
 #: src/studio/chrome.rs
+msgid "Stitch toolbar"
+msgstr "Stekenbalk"
+
+#: src/studio/chrome.rs
+msgid "Dock toolbar"
+msgstr "Werkbalk vastzetten"
+
+#: src/studio/chrome.rs src/studio/dock.rs
+msgid "Float"
+msgstr "Zwevend"
+
+#: src/studio/chrome.rs src/studio/settings.rs
+msgid "Modifier controller"
+msgstr "Modificatietoetsen"
+
+#: src/studio/chrome.rs
 msgid "Needle points"
 msgstr "Naaldpunten"
 
@@ -2732,6 +2776,38 @@ msgstr "Selecteer lagen om hun garenkleur in te stellen"
 msgid "{agent} (Cmd+K) · working"
 msgstr "{agent} (Cmd+K) · bezig"
 
+#: src/studio/chrome.rs
+msgid "Stitch types"
+msgstr "Steektypen"
+
+#: src/studio/chrome.rs
+msgid "Select an object to change its stitch type."
+msgstr "Selecteer een object om het steektype te wijzigen."
+
+#: src/studio/chrome.rs src/studio/dock.rs src/studio/swatches.rs
+msgid "Spacing"
+msgstr "Afstand"
+
+#: src/studio/chrome.rs src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs
+msgid "Angle"
+msgstr "Hoek"
+
+#: src/studio/chrome.rs src/studio/dock.rs src/studio/shapes.rs
+msgid "Length"
+msgstr "Lengte"
+
+#: src/studio/chrome.rs src/studio/dock.rs
+msgid "Density"
+msgstr "Dichtheid"
+
+#: src/studio/chrome.rs src/studio/dock.rs
+msgid "Pull comp."
+msgstr "Trekcomp."
+
+#: src/studio/chrome.rs
+msgid "Stitch settings"
+msgstr "Steekinstellingen"
+
 #: src/studio/chrome.rs src/studio/sew.rs src/studio/stitch_bar.rs
 msgid "Pause"
 msgstr "Pauzeer"
@@ -2739,26 +2815,6 @@ msgstr "Pauzeer"
 #: src/studio/chrome.rs
 msgid "Play"
 msgstr "Speel af"
-
-#: src/studio/chrome.rs
-msgid "Play the stitch-out (Space)"
-msgstr "Speel het borduren af (spatiebalk)"
-
-#: src/studio/chrome.rs
-msgid "Back to where this stop began (,)"
-msgstr "Terug naar het begin van deze stop (,)"
-
-#: src/studio/chrome.rs
-msgid "On to where this stop ends, where the machine stops (.)"
-msgstr "Door naar het einde van deze stop, waar de machine stopt (.)"
-
-#: src/studio/chrome.rs
-msgid "Playback speed"
-msgstr "Afspeelsnelheid"
-
-#: src/studio/chrome.rs
-msgid "Thread"
-msgstr "Garen"
 
 #: src/studio/chrome.rs src/studio/review.rs src/studio/trace_ui.rs src/studio/wlan.rs
 msgid "{n} color"
@@ -2772,17 +2828,45 @@ msgid_plural "{n} trims"
 msgstr[0] "{n} keer afknippen"
 msgstr[1] "{n} keer afknippen"
 
+#: src/studio/chrome.rs src/studio/simplify.rs
+msgid "Details"
+msgstr "Details"
+
+#: src/studio/chrome.rs src/studio/settings.rs src/studio/simplify.rs
+msgid "Stitches"
+msgstr "Steken"
+
 #: src/studio/chrome.rs
 msgid "~{minutes} min"
 msgstr "~{minutes} min"
+
+#: src/studio/chrome.rs
+msgid "Estimate at {spm} stitches/min. Planned in {ms} ms."
+msgstr "Schatting bij {spm} steken/min. Gepland in {ms} ms."
 
 #: src/studio/chrome.rs
 msgid "Updating stitches…"
 msgstr "Steken worden bijgewerkt…"
 
 #: src/studio/chrome.rs
-msgid "Estimate at {spm} stitches/min. Planned in {ms} ms."
-msgstr "Schatting bij {spm} steken/min. Gepland in {ms} ms."
+msgid "Playback speed"
+msgstr "Afspeelsnelheid"
+
+#: src/studio/chrome.rs
+msgid "Thread"
+msgstr "Garen"
+
+#: src/studio/chrome.rs
+msgid "Play the stitch-out (Space)"
+msgstr "Speel het borduren af (spatiebalk)"
+
+#: src/studio/chrome.rs
+msgid "Back to where this stop began (,)"
+msgstr "Terug naar het begin van deze stop (,)"
+
+#: src/studio/chrome.rs
+msgid "On to where this stop ends, where the machine stops (.)"
+msgstr "Door naar het einde van deze stop, waar de machine stopt (.)"
 
 #: src/studio/chrome.rs
 msgid "Units for sizes, positions, the grid and measuring"
@@ -2849,6 +2933,10 @@ msgstr "Geen zware plekken: hoogstens {peak} steken per mm²."
 #: src/studio/commands.rs
 msgid "Yellow to red: {heavy} to {too_heavy} stitches per mm² and up (peak {peak}). Two fills on top of each other, or dense satin over fill, get there."
 msgstr "Geel tot rood: {heavy} tot {too_heavy} steken per mm² en meer (piek {peak}). Twee vullingen over elkaar, of dichte satijnsteek over een vulling, komen daar."
+
+#: src/studio/commands.rs
+msgid "Menu"
+msgstr "Menu"
 
 #: src/studio/crash.rs
 msgid "Crash logs are kept in {folder}."
@@ -3033,10 +3121,6 @@ msgid "Dock Right"
 msgstr "Koppel rechts"
 
 #: src/studio/dock.rs
-msgid "Float"
-msgstr "Zwevend"
-
-#: src/studio/dock.rs
 msgid "Separate {panel}"
 msgstr "Maak {panel} los"
 
@@ -3071,6 +3155,10 @@ msgstr "Vouw de panelen uit"
 #: src/studio/dock.rs
 msgid "Agent panel divider"
 msgstr "Scheiding agentpaneel"
+
+#: src/studio/dock.rs
+msgid "Resize panel"
+msgstr "Paneel vergroten/verkleinen"
 
 #: src/studio/dock.rs
 msgid "Not sewn"
@@ -3344,10 +3432,6 @@ msgstr "Klik nogmaals om het niet te borduren."
 msgid "Off: not stitched. Pick a stitch type to stitch it."
 msgstr "Uit: wordt niet geborduurd. Kies een steeksoort om het te borduren."
 
-#: src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs
-msgid "Angle"
-msgstr "Hoek"
-
 #: src/studio/dock.rs
 msgid "Draw"
 msgstr "Teken"
@@ -3355,10 +3439,6 @@ msgstr "Teken"
 #: src/studio/dock.rs
 msgid "Drag across the shape to set the angle (G)"
 msgstr "Sleep over de vorm om de hoek in te stellen (G)"
-
-#: src/studio/dock.rs src/studio/swatches.rs
-msgid "Spacing"
-msgstr "Afstand"
 
 #: src/studio/dock.rs
 msgid "Row spacing: smaller is denser"
@@ -3380,17 +3460,9 @@ msgstr "Spiegel"
 msgid "Fade from the other side"
 msgstr "Vervagen vanaf de andere kant"
 
-#: src/studio/dock.rs src/studio/shapes.rs
-msgid "Length"
-msgstr "Lengte"
-
 #: src/studio/dock.rs
 msgid "Longest stitch in a row"
 msgstr "Langste steek in een rij"
-
-#: src/studio/dock.rs
-msgid "Pull comp."
-msgstr "Trekcomp."
 
 #: src/studio/dock.rs
 msgid "Extends rows at the edges to counter fabric pulling in"
@@ -3482,10 +3554,6 @@ msgstr "Verwijder het laatste garen"
 #: src/studio/dock.rs
 msgid "one"
 msgstr "één"
-
-#: src/studio/dock.rs
-msgid "Density"
-msgstr "Dichtheid"
 
 #: src/studio/dock.rs
 msgid "Distance between zigzags (auto-adjusted for width unless set)"
@@ -3839,6 +3907,10 @@ msgid "No cuts"
 msgstr "Geen knippen"
 
 #: src/studio/dock.rs
+msgid "Drag thumbnail to reorder"
+msgstr "Sleep miniatuur om te herschikken"
+
+#: src/studio/dock.rs
 msgid "Pattern"
 msgstr "Patroon"
 
@@ -3909,6 +3981,10 @@ msgid "Eyedropper: {n} object given the thread and stitch settings."
 msgid_plural "Eyedropper: {n} objects given the thread and stitch settings."
 msgstr[0] "Pipet: {n} object kreeg de draad en steekinstellingen."
 msgstr[1] "Pipet: {n} objecten kregen de draad en steekinstellingen."
+
+#: src/studio/file_dialog.rs
+msgid "Android file picker is not available in this experimental build."
+msgstr "De Android-bestandskiezer is niet beschikbaar in deze experimentele versie."
 
 #: src/studio/file_dialog.rs
 msgid "Exported {file}"
@@ -5827,10 +5903,6 @@ msgid "Triangle"
 msgstr "Driehoek"
 
 #: src/studio/settings.rs
-msgid "None"
-msgstr "Geen"
-
-#: src/studio/settings.rs
 msgid "Settings"
 msgstr "Instellingen"
 
@@ -5934,10 +6006,6 @@ msgstr "Hoogte nieuw raam"
 msgid "Add Hoop"
 msgstr "Voeg raam toe"
 
-#: src/studio/settings.rs src/studio/simplify.rs
-msgid "Stitches"
-msgstr "Steken"
-
 #: src/studio/settings.rs
 msgid "Min stitch"
 msgstr "Min. steek"
@@ -5973,10 +6041,6 @@ msgstr "Afhechtsteken"
 #: src/studio/settings.rs src/studio/wlan.rs
 msgid "Connections"
 msgstr "Verbindingen"
-
-#: src/studio/settings.rs
-msgid "Language"
-msgstr "Taal"
 
 #: src/studio/settings.rs
 msgid "Match System ({language})"
@@ -6045,6 +6109,58 @@ msgstr "Compact"
 #: src/studio/settings.rs
 msgid "Compact has slimmer bars, and panels that fit a narrow dock, leaving more of the window to your design."
 msgstr "Compact heeft smallere balken en panelen die in een smal dock passen, zodat er meer van het venster overblijft voor je ontwerp."
+
+#: src/studio/settings.rs
+msgid "Touch & Pen"
+msgstr "Aanraking en pen"
+
+#: src/studio/settings.rs
+msgid "Show floating Shift / Alt / Ctrl"
+msgstr "Zwevende Shift / Alt / Ctrl tonen"
+
+#: src/studio/settings.rs
+msgid "Pen mode"
+msgstr "Penmodus"
+
+#: src/studio/settings.rs
+msgid "Only pen edits canvas"
+msgstr "Alleen de pen bewerkt het canvas"
+
+#: src/studio/settings.rs
+msgid "Palm rejection"
+msgstr "Handpalmherkenning"
+
+#: src/studio/settings.rs
+msgid "Ignore fingers while pen is down"
+msgstr "Vingers negeren terwijl de pen het scherm raakt"
+
+#: src/studio/settings.rs
+msgid "One finger"
+msgstr "Eén vinger"
+
+#: src/studio/settings.rs
+msgid "Pan in pen mode"
+msgstr "Verschuiven in penmodus"
+
+#: src/studio/settings.rs
+msgid "Two fingers"
+msgstr "Twee vingers"
+
+#: src/studio/settings.rs
+msgid "Pan"
+msgstr "Verschuiven"
+
+#: src/studio/settings.rs
+msgid "Pinch to zoom"
+msgstr "Knijpen om te zoomen"
+
+#: src/studio/settings.rs
+msgid "Gestures"
+msgstr "Gebaren"
+
+#: src/studio/settings.rs
+msgid "Restore Defaults"
+msgstr "Standaard herstellen"
 
 #: src/studio/settings.rs
 msgid "Performance"
@@ -6129,6 +6245,10 @@ msgstr "De agent waarmee het agentpaneel praat. Wijzigen begint een nieuwe chat.
 #: src/studio/settings.rs src/studio/slash.rs
 msgid "Default"
 msgstr "Standaard"
+
+#: src/studio/settings.rs src/studio/sew.rs
+msgid "Model"
+msgstr "Model"
 
 #: src/studio/settings.rs
 msgid "Effort"
@@ -7029,10 +7149,6 @@ msgid "all {total}"
 msgstr "alle {total}"
 
 #: src/studio/simplify.rs
-msgid "Details"
-msgstr "Details"
-
-#: src/studio/simplify.rs
 msgid "Take out layers smaller than this across: details too small to sew well, each of which costs a stop. Lettering is left alone."
 msgstr "Haal lagen weg die smaller zijn dan dit: details die te klein zijn om goed te borduren en die elk een stop kosten. Belettering blijft ongemoeid."
 
@@ -7722,6 +7838,22 @@ msgstr "Vorm de gele lijn om, en dan Object › Leid draad langs pad."
 #: src/studio/tools.rs
 msgid "Couldn't make its line: {error}"
 msgstr "Kon de lijn niet maken: {error}"
+
+#: src/studio/touch.rs
+msgid "Add to selection / constrain"
+msgstr "Aan selectie toevoegen / beperken"
+
+#: src/studio/touch.rs
+msgid "Duplicate while dragging"
+msgstr "Dupliceren tijdens slepen"
+
+#: src/studio/touch.rs
+msgid "Direct selection"
+msgstr "Directe selectie"
+
+#: src/studio/touch.rs
+msgid "Clear modifiers"
+msgstr "Modificatietoetsen wissen"
 
 #: src/studio/trace_ui.rs
 msgid "Tracing {file}…"

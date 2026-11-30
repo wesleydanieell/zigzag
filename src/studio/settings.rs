@@ -1512,6 +1512,9 @@ impl Studio {
 
         if crate::platform::TABLET_WORKSPACE {
             group(ui, tr("Touch & Pen"), false);
+            row(ui, tr("Modifier controller"), |ui, _| {
+                ui.checkbox(&mut prefs.touch.modifier_bar, tr("Show floating Shift / Alt / Ctrl"));
+            });
             row(ui, tr("Pen mode"), |ui, _| {
                 ui.checkbox(&mut prefs.touch.pen_only, tr("Only pen edits canvas"));
             });

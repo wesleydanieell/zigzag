@@ -99,15 +99,19 @@ msgstr "Imprimer la fiche…"
 msgid "Send to Machine…"
 msgstr "Envoyer à la machine…"
 
+#: src/studio/commands.rs src/studio/update.rs
+msgid "Quit ZigZag"
+msgstr "Quitter ZigZag"
+
 #: src/studio/commands.rs
 msgid "Edit"
 msgstr "Édition"
 
-#: src/studio/commands.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/touch.rs
 msgid "Undo"
 msgstr "Annuler"
 
-#: src/studio/commands.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/touch.rs
 msgid "Redo"
 msgstr "Rétablir"
 
@@ -119,7 +123,7 @@ msgstr "Copier"
 msgid "Paste"
 msgstr "Coller"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/taskbar.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/taskbar.rs src/studio/touch.rs
 msgid "Duplicate"
 msgstr "Dupliquer"
 
@@ -135,7 +139,7 @@ msgstr "Copier les réglages de point"
 msgid "Paste Stitch Settings"
 msgstr "Coller les réglages de point"
 
-#: src/studio/app.rs src/studio/commands.rs
+#: src/studio/app.rs src/studio/commands.rs src/studio/touch.rs
 msgid "Select All"
 msgstr "Tout sélectionner"
 
@@ -146,6 +150,10 @@ msgstr "Tout désélectionner"
 #: src/studio/commands.rs
 msgid "Select Same Stitch Type"
 msgstr "Sélectionner le même type de point"
+
+#: src/studio/commands.rs
+msgid "Settings…"
+msgstr "Réglages…"
 
 #: src/studio/commands.rs
 msgid "Object"
@@ -355,11 +363,11 @@ msgstr "Soustraction arrière"
 msgid "Repeat Pathfinder"
 msgstr "Répéter Pathfinder"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/touch.rs
 msgid "Group"
 msgstr "Grouper"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/touch.rs
 msgid "Ungroup"
 msgstr "Dégrouper"
 
@@ -479,7 +487,7 @@ msgstr "Zoom avant"
 msgid "Zoom Out"
 msgstr "Zoom arrière"
 
-#: src/studio/app.rs src/studio/chrome.rs src/studio/commands.rs
+#: src/studio/app.rs src/studio/chrome.rs src/studio/commands.rs src/studio/touch.rs
 msgid "Zoom to Fit"
 msgstr "Ajuster à la fenêtre"
 
@@ -495,7 +503,7 @@ msgstr "Grille"
 msgid "Smart Guides"
 msgstr "Repères commentés"
 
-#: src/studio/commands.rs src/studio/settings.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/settings.rs
 msgid "Units"
 msgstr "Unités"
 
@@ -620,6 +628,10 @@ msgid "Help"
 msgstr "Aide"
 
 #: src/studio/commands.rs
+msgid "Check for Updates…"
+msgstr "Rechercher des mises à jour…"
+
+#: src/studio/commands.rs
 msgid "What's New in ZigZag"
 msgstr "Nouveautés de ZigZag"
 
@@ -650,18 +662,6 @@ msgstr "Afficher les rapports de plantage"
 #: src/studio/commands.rs
 msgid "About ZigZag"
 msgstr "À propos de ZigZag"
-
-#: src/studio/commands.rs
-msgid "Check for Updates…"
-msgstr "Rechercher des mises à jour…"
-
-#: src/studio/commands.rs
-msgid "Settings…"
-msgstr "Réglages…"
-
-#: src/studio/commands.rs src/studio/update.rs
-msgid "Quit ZigZag"
-msgstr "Quitter ZigZag"
 
 #: src/machine/profile.rs
 msgid "Bluetooth (Brother Skitch)"
@@ -1343,6 +1343,34 @@ msgstr "Puis lancez `claude` une fois dans un terminal pour vous connecter."
 msgid "Then run `agy` once in a terminal to sign in with your Google account."
 msgstr "Puis lancez `agy` une fois dans un terminal pour vous connecter avec votre compte Google."
 
+#: src/studio/settings.rs src/studio/touch.rs
+msgid "None"
+msgstr "Aucun"
+
+#: src/studio/touch.rs
+msgid "Deselect"
+msgstr "Désélectionner"
+
+#: src/studio/touch.rs
+msgid "Play / Pause"
+msgstr "Lecture / pause"
+
+#: src/studio/touch.rs
+msgid "Selection Tool"
+msgstr "Outil de sélection"
+
+#: src/studio/touch.rs
+msgid "Direct Selection Tool"
+msgstr "Sélection directe"
+
+#: src/studio/settings.rs
+msgid "Two-finger tap"
+msgstr "Toucher à deux doigts"
+
+#: src/studio/settings.rs
+msgid "Three-finger tap"
+msgstr "Toucher à trois doigts"
+
 #: src/studio/commands.rs
 msgctxt "tool"
 msgid "Select"
@@ -1660,10 +1688,6 @@ msgstr "Système"
 msgid "Chip"
 msgstr "Puce"
 
-#: src/studio/settings.rs src/studio/sew.rs src/studio/support.rs
-msgid "Model"
-msgstr "Modèle"
-
 #: src/studio/support.rs
 msgid "Memory"
 msgstr "Mémoire"
@@ -1679,6 +1703,10 @@ msgstr "Échelle de l’écran"
 #: src/studio/support.rs
 msgid "Stitches drawn by"
 msgstr "Points dessinés par"
+
+#: src/studio/settings.rs src/studio/support.rs
+msgid "Language"
+msgstr "Langue"
 
 #: src/studio/about.rs
 msgid "Version {version} · SVG to machine embroidery"
@@ -2660,6 +2688,22 @@ msgid "View Options"
 msgstr "Options d’affichage"
 
 #: src/studio/chrome.rs
+msgid "Stitch toolbar"
+msgstr "Barre de points"
+
+#: src/studio/chrome.rs
+msgid "Dock toolbar"
+msgstr "Ancrer la barre"
+
+#: src/studio/chrome.rs src/studio/dock.rs
+msgid "Float"
+msgstr "Flottant"
+
+#: src/studio/chrome.rs src/studio/settings.rs
+msgid "Modifier controller"
+msgstr "Touches de modification"
+
+#: src/studio/chrome.rs
 msgid "Needle points"
 msgstr "Points d’aiguille"
 
@@ -2732,6 +2776,38 @@ msgstr "Sélectionnez des calques pour définir la couleur de leur fil"
 msgid "{agent} (Cmd+K) · working"
 msgstr "{agent} (Cmd+K) · au travail"
 
+#: src/studio/chrome.rs
+msgid "Stitch types"
+msgstr "Types de points"
+
+#: src/studio/chrome.rs
+msgid "Select an object to change its stitch type."
+msgstr "Sélectionnez un objet pour changer son type de point."
+
+#: src/studio/chrome.rs src/studio/dock.rs src/studio/swatches.rs
+msgid "Spacing"
+msgstr "Espacement"
+
+#: src/studio/chrome.rs src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs
+msgid "Angle"
+msgstr "Angle"
+
+#: src/studio/chrome.rs src/studio/dock.rs src/studio/shapes.rs
+msgid "Length"
+msgstr "Longueur"
+
+#: src/studio/chrome.rs src/studio/dock.rs
+msgid "Density"
+msgstr "Densité"
+
+#: src/studio/chrome.rs src/studio/dock.rs
+msgid "Pull comp."
+msgstr "Comp. traction"
+
+#: src/studio/chrome.rs
+msgid "Stitch settings"
+msgstr "Réglages de point"
+
 #: src/studio/chrome.rs src/studio/sew.rs src/studio/stitch_bar.rs
 msgid "Pause"
 msgstr "Pause"
@@ -2739,26 +2815,6 @@ msgstr "Pause"
 #: src/studio/chrome.rs
 msgid "Play"
 msgstr "Lecture"
-
-#: src/studio/chrome.rs
-msgid "Play the stitch-out (Space)"
-msgstr "Lire la broderie (Espace)"
-
-#: src/studio/chrome.rs
-msgid "Back to where this stop began (,)"
-msgstr "Retour au début de cet arrêt (,)"
-
-#: src/studio/chrome.rs
-msgid "On to where this stop ends, where the machine stops (.)"
-msgstr "Jusqu’à la fin de cet arrêt, où la machine s’arrête (.)"
-
-#: src/studio/chrome.rs
-msgid "Playback speed"
-msgstr "Vitesse de lecture"
-
-#: src/studio/chrome.rs
-msgid "Thread"
-msgstr "Fil"
 
 #: src/studio/chrome.rs src/studio/review.rs src/studio/trace_ui.rs src/studio/wlan.rs
 msgid "{n} color"
@@ -2772,17 +2828,45 @@ msgid_plural "{n} trims"
 msgstr[0] "{n} coupe"
 msgstr[1] "{n} coupes"
 
+#: src/studio/chrome.rs src/studio/simplify.rs
+msgid "Details"
+msgstr "Détails"
+
+#: src/studio/chrome.rs src/studio/settings.rs src/studio/simplify.rs
+msgid "Stitches"
+msgstr "Points"
+
 #: src/studio/chrome.rs
 msgid "~{minutes} min"
 msgstr "~{minutes} min"
+
+#: src/studio/chrome.rs
+msgid "Estimate at {spm} stitches/min. Planned in {ms} ms."
+msgstr "Estimation à {spm} points/min. Planifié en {ms} ms."
 
 #: src/studio/chrome.rs
 msgid "Updating stitches…"
 msgstr "Mise à jour des points…"
 
 #: src/studio/chrome.rs
-msgid "Estimate at {spm} stitches/min. Planned in {ms} ms."
-msgstr "Estimation à {spm} points/min. Planifié en {ms} ms."
+msgid "Playback speed"
+msgstr "Vitesse de lecture"
+
+#: src/studio/chrome.rs
+msgid "Thread"
+msgstr "Fil"
+
+#: src/studio/chrome.rs
+msgid "Play the stitch-out (Space)"
+msgstr "Lire la broderie (Espace)"
+
+#: src/studio/chrome.rs
+msgid "Back to where this stop began (,)"
+msgstr "Retour au début de cet arrêt (,)"
+
+#: src/studio/chrome.rs
+msgid "On to where this stop ends, where the machine stops (.)"
+msgstr "Jusqu’à la fin de cet arrêt, où la machine s’arrête (.)"
 
 #: src/studio/chrome.rs
 msgid "Units for sizes, positions, the grid and measuring"
@@ -2849,6 +2933,10 @@ msgstr "Aucune zone trop dense : au plus {peak} points par mm²."
 #: src/studio/commands.rs
 msgid "Yellow to red: {heavy} to {too_heavy} stitches per mm² and up (peak {peak}). Two fills on top of each other, or dense satin over fill, get there."
 msgstr "Du jaune au rouge : de {heavy} à {too_heavy} points par mm² et plus (pic {peak}). Deux remplissages superposés, ou un satin dense sur un remplissage, y arrivent."
+
+#: src/studio/commands.rs
+msgid "Menu"
+msgstr "Menu"
 
 #: src/studio/crash.rs
 msgid "Crash logs are kept in {folder}."
@@ -3033,10 +3121,6 @@ msgid "Dock Right"
 msgstr "Ancrer à droite"
 
 #: src/studio/dock.rs
-msgid "Float"
-msgstr "Flottant"
-
-#: src/studio/dock.rs
 msgid "Separate {panel}"
 msgstr "Détacher {panel}"
 
@@ -3071,6 +3155,10 @@ msgstr "Développer les panneaux"
 #: src/studio/dock.rs
 msgid "Agent panel divider"
 msgstr "Séparateur du panneau Agent"
+
+#: src/studio/dock.rs
+msgid "Resize panel"
+msgstr "Redimensionner le panneau"
 
 #: src/studio/dock.rs
 msgid "Not sewn"
@@ -3344,10 +3432,6 @@ msgstr "Cliquez à nouveau pour ne plus le broder."
 msgid "Off: not stitched. Pick a stitch type to stitch it."
 msgstr "Désactivé : pas brodé. Choisissez un type de point pour le broder."
 
-#: src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs
-msgid "Angle"
-msgstr "Angle"
-
 #: src/studio/dock.rs
 msgid "Draw"
 msgstr "Tracer"
@@ -3355,10 +3439,6 @@ msgstr "Tracer"
 #: src/studio/dock.rs
 msgid "Drag across the shape to set the angle (G)"
 msgstr "Faites glisser sur la forme pour définir l’angle (G)"
-
-#: src/studio/dock.rs src/studio/swatches.rs
-msgid "Spacing"
-msgstr "Espacement"
 
 #: src/studio/dock.rs
 msgid "Row spacing: smaller is denser"
@@ -3380,17 +3460,9 @@ msgstr "Symétrie"
 msgid "Fade from the other side"
 msgstr "Fondu depuis l’autre côté"
 
-#: src/studio/dock.rs src/studio/shapes.rs
-msgid "Length"
-msgstr "Longueur"
-
 #: src/studio/dock.rs
 msgid "Longest stitch in a row"
 msgstr "Point le plus long d’un rang"
-
-#: src/studio/dock.rs
-msgid "Pull comp."
-msgstr "Comp. traction"
 
 #: src/studio/dock.rs
 msgid "Extends rows at the edges to counter fabric pulling in"
@@ -3482,10 +3554,6 @@ msgstr "Supprimer le dernier fil"
 #: src/studio/dock.rs
 msgid "one"
 msgstr "un"
-
-#: src/studio/dock.rs
-msgid "Density"
-msgstr "Densité"
 
 #: src/studio/dock.rs
 msgid "Distance between zigzags (auto-adjusted for width unless set)"
@@ -3839,6 +3907,10 @@ msgid "No cuts"
 msgstr "Aucune coupe"
 
 #: src/studio/dock.rs
+msgid "Drag thumbnail to reorder"
+msgstr "Glisser la miniature pour réordonner"
+
+#: src/studio/dock.rs
 msgid "Pattern"
 msgstr "Motif"
 
@@ -3909,6 +3981,10 @@ msgid "Eyedropper: {n} object given the thread and stitch settings."
 msgid_plural "Eyedropper: {n} objects given the thread and stitch settings."
 msgstr[0] "Pipette : {n} objet a reçu le fil et les réglages de point."
 msgstr[1] "Pipette : {n} objets ont reçu le fil et les réglages de point."
+
+#: src/studio/file_dialog.rs
+msgid "Android file picker is not available in this experimental build."
+msgstr "Le sélecteur de fichiers Android est indisponible dans cette version expérimentale."
 
 #: src/studio/file_dialog.rs
 msgid "Exported {file}"
@@ -5827,10 +5903,6 @@ msgid "Triangle"
 msgstr "Triangle"
 
 #: src/studio/settings.rs
-msgid "None"
-msgstr "Aucun"
-
-#: src/studio/settings.rs
 msgid "Settings"
 msgstr "Réglages"
 
@@ -5934,10 +6006,6 @@ msgstr "Hauteur du nouveau cadre"
 msgid "Add Hoop"
 msgstr "Ajouter un cadre"
 
-#: src/studio/settings.rs src/studio/simplify.rs
-msgid "Stitches"
-msgstr "Points"
-
 #: src/studio/settings.rs
 msgid "Min stitch"
 msgstr "Point min."
@@ -5973,10 +6041,6 @@ msgstr "Points d’arrêt"
 #: src/studio/settings.rs src/studio/wlan.rs
 msgid "Connections"
 msgstr "Connexions"
-
-#: src/studio/settings.rs
-msgid "Language"
-msgstr "Langue"
 
 #: src/studio/settings.rs
 msgid "Match System ({language})"
@@ -6045,6 +6109,58 @@ msgstr "Compacte"
 #: src/studio/settings.rs
 msgid "Compact has slimmer bars, and panels that fit a narrow dock, leaving more of the window to your design."
 msgstr "Compacte a des barres plus fines, et des panneaux qui tiennent dans un dock étroit, laissant plus de place à votre dessin."
+
+#: src/studio/settings.rs
+msgid "Touch & Pen"
+msgstr "Toucher et stylet"
+
+#: src/studio/settings.rs
+msgid "Show floating Shift / Alt / Ctrl"
+msgstr "Afficher Maj / Alt / Ctrl flottants"
+
+#: src/studio/settings.rs
+msgid "Pen mode"
+msgstr "Mode stylet"
+
+#: src/studio/settings.rs
+msgid "Only pen edits canvas"
+msgstr "Seul le stylet modifie la zone de travail"
+
+#: src/studio/settings.rs
+msgid "Palm rejection"
+msgstr "Rejet de la paume"
+
+#: src/studio/settings.rs
+msgid "Ignore fingers while pen is down"
+msgstr "Ignorer les doigts lorsque le stylet touche l’écran"
+
+#: src/studio/settings.rs
+msgid "One finger"
+msgstr "Un doigt"
+
+#: src/studio/settings.rs
+msgid "Pan in pen mode"
+msgstr "Déplacer en mode stylet"
+
+#: src/studio/settings.rs
+msgid "Two fingers"
+msgstr "Deux doigts"
+
+#: src/studio/settings.rs
+msgid "Pan"
+msgstr "Déplacer"
+
+#: src/studio/settings.rs
+msgid "Pinch to zoom"
+msgstr "Pincer pour zoomer"
+
+#: src/studio/settings.rs
+msgid "Gestures"
+msgstr "Gestes"
+
+#: src/studio/settings.rs
+msgid "Restore Defaults"
+msgstr "Rétablir les valeurs par défaut"
 
 #: src/studio/settings.rs
 msgid "Performance"
@@ -6129,6 +6245,10 @@ msgstr "L’agent auquel parle le panneau Agent. Le changer démarre une nouvell
 #: src/studio/settings.rs src/studio/slash.rs
 msgid "Default"
 msgstr "Par défaut"
+
+#: src/studio/settings.rs src/studio/sew.rs
+msgid "Model"
+msgstr "Modèle"
 
 #: src/studio/settings.rs
 msgid "Effort"
@@ -7029,10 +7149,6 @@ msgid "all {total}"
 msgstr "les {total}"
 
 #: src/studio/simplify.rs
-msgid "Details"
-msgstr "Détails"
-
-#: src/studio/simplify.rs
 msgid "Take out layers smaller than this across: details too small to sew well, each of which costs a stop. Lettering is left alone."
 msgstr "Retirer les calques plus petits que ceci : des détails trop petits pour bien se broder, qui coûtent chacun un arrêt. Le lettrage n’est pas touché."
 
@@ -7722,6 +7838,22 @@ msgstr "Remodelez la ligne jaune, puis Objet › Faire suivre le tracé au fil."
 #: src/studio/tools.rs
 msgid "Couldn't make its line: {error}"
 msgstr "Impossible de créer sa ligne : {error}"
+
+#: src/studio/touch.rs
+msgid "Add to selection / constrain"
+msgstr "Ajouter à la sélection / contraindre"
+
+#: src/studio/touch.rs
+msgid "Duplicate while dragging"
+msgstr "Dupliquer en glissant"
+
+#: src/studio/touch.rs
+msgid "Direct selection"
+msgstr "Sélection directe"
+
+#: src/studio/touch.rs
+msgid "Clear modifiers"
+msgstr "Effacer les modificateurs"
 
 #: src/studio/trace_ui.rs
 msgid "Tracing {file}…"

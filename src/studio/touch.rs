@@ -28,9 +28,12 @@ pub enum Shortcut {
     PlayPause,
     SelectTool,
     NodeTool,
+    Duplicate,
+    Group,
+    Ungroup,
 }
 impl Shortcut {
-    pub const ALL: [Self; 9] = [
+    pub const ALL: [Self; 12] = [
         Self::None,
         Self::Undo,
         Self::Redo,
@@ -40,6 +43,9 @@ impl Shortcut {
         Self::PlayPause,
         Self::SelectTool,
         Self::NodeTool,
+        Self::Duplicate,
+        Self::Group,
+        Self::Ungroup,
     ];
     pub fn key(self) -> &'static str {
         match self {
@@ -52,6 +58,9 @@ impl Shortcut {
             Self::PlayPause => "play-pause",
             Self::SelectTool => "select-tool",
             Self::NodeTool => "node-tool",
+            Self::Duplicate => "duplicate",
+            Self::Group => "group",
+            Self::Ungroup => "ungroup",
         }
     }
     pub fn label(self) -> &'static str {
@@ -65,6 +74,9 @@ impl Shortcut {
             Self::PlayPause => "Play / Pause",
             Self::SelectTool => "Selection Tool",
             Self::NodeTool => "Direct Selection Tool",
+            Self::Duplicate => "Duplicate",
+            Self::Group => "Group",
+            Self::Ungroup => "Ungroup",
         }
     }
     pub fn from_key(s: &str) -> Option<Self> {
@@ -82,12 +94,16 @@ impl Shortcut {
             Self::PlayPause => Action::PlayPause,
             Self::SelectTool => Action::Tool(Tool::Select),
             Self::NodeTool => Action::Tool(Tool::Direct),
+            Self::Duplicate => Action::Duplicate,
+            Self::Group => Action::Group,
+            Self::Ungroup => Action::Ungroup,
         })
     }
 }
 #[derive(Clone, Debug, PartialEq)]
 pub struct TouchPrefs {
     pub pen_only: bool,
+    pub modifier_bar: bool,
     pub palm_rejection: bool,
     pub one_finger_pan: bool,
     pub pinch_zoom: bool,
@@ -99,6 +115,7 @@ impl Default for TouchPrefs {
     fn default() -> Self {
         Self {
             pen_only: false,
+            modifier_bar: false,
             palm_rejection: true,
             one_finger_pan: true,
             pinch_zoom: true,
@@ -113,6 +130,7 @@ impl TouchPrefs {
         let d = Self::default();
         Self {
             pen_only: v["pen_only"].as_bool().unwrap_or(d.pen_only),
+            modifier_bar: v["modifier_bar"].as_bool().unwrap_or(d.modifier_bar),
             palm_rejection: v["palm_rejection"].as_bool().unwrap_or(d.palm_rejection),
             one_finger_pan: v["one_finger_pan"].as_bool().unwrap_or(d.one_finger_pan),
             pinch_zoom: v["pinch_zoom"].as_bool().unwrap_or(d.pinch_zoom),
@@ -128,7 +146,7 @@ impl TouchPrefs {
         }
     }
     pub fn json(&self) -> serde_json::Value {
-        serde_json::json!({"pen_only":self.pen_only,"palm_rejection":self.palm_rejection,
+        serde_json::json!({"pen_only":self.pen_only,"modifier_bar":self.modifier_bar,"palm_rejection":self.palm_rejection,
             "one_finger_pan":self.one_finger_pan,"pinch_zoom":self.pinch_zoom,
             "two_finger_pan":self.two_finger_pan,"two_tap":self.two_tap.key(),"three_tap":self.three_tap.key()})
     }
@@ -188,6 +206,8 @@ pub struct Fingers {
     /// Two of them are moving the view: until every one is up, the tools
     /// sit out.
     pub nav: bool,
+    /// Latched touch modifiers; never synthesize keyboard shortcuts.
+    virtual_modifiers: egui::Modifiers,
     tablet_tap: Tap,
     tablet_canvas: bool,
     precision: Vec<u64>,
@@ -235,6 +255,50 @@ fn suppress_response(resp: &mut egui::Response) {
 }
 
 impl Studio {
+    /// Merge the on-screen modifiers with the real keyboard, only for
+    /// editor interactions (not text fields or keyboard shortcuts).
+    pub(crate) fn edit_modifiers(&self, ctx: &egui::Context) -> egui::Modifiers {
+        let physical = ctx.input(|i| i.modifiers);
+        if crate::platform::TABLET_WORKSPACE && self.prefs.touch.modifier_bar {
+            physical | self.fingers.virtual_modifiers
+        } else {
+            physical
+        }
+    }
+
+    pub(crate) fn tablet_modifier_bar(&mut self, ctx: &egui::Context) {
+        if !crate::platform::TABLET_WORKSPACE || !self.prefs.touch.modifier_bar {
+            self.fingers.virtual_modifiers = Default::default();
+            return;
+        }
+        if !self.canvas_rect.is_positive() { return; }
+        if !ctx.input(|i| i.focused) {
+            self.fingers.virtual_modifiers = Default::default();
+        }
+        let canvas = self.canvas_rect.shrink(8.0);
+        egui::Area::new(egui::Id::unique("tablet-modifiers"))
+            .order(egui::Order::Foreground)
+            .default_pos(canvas.left_bottom() - egui::vec2(0.0, 80.0))
+            .constrain_to(canvas)
+            .movable(true)
+            .show(ctx, |ui| {
+                egui::Frame::popup(ui.style()).inner_margin(egui::Margin::symmetric(4,3))
+                    .show(ui, |ui| {
+                        ui.horizontal(|ui| {
+                            let mods = &mut self.fingers.virtual_modifiers;
+                            ui.toggle_value(&mut mods.shift, "Shift").on_hover_text(zigzag::i18n::tr("Add to selection / constrain"));
+                            ui.toggle_value(&mut mods.alt, "Alt").on_hover_text(zigzag::i18n::tr("Duplicate while dragging"));
+                            ui.toggle_value(&mut mods.command, "Ctrl").on_hover_text(zigzag::i18n::tr("Direct selection"));
+                            mods.ctrl = mods.command;
+                            if crate::theme::icon_button(ui, crate::icons::Icon::Close,
+                                zigzag::i18n::tr("Clear modifiers"), false, 24.0).clicked() {
+                                *mods = Default::default();
+                            }
+                        });
+                    });
+            });
+    }
+
     /// Once a frame, with the canvas's response before any tool has seen
     /// it: move the view with two fingers, and keep the tools out of it.
     pub(crate) fn touch_navigate(&mut self, ctx: &egui::Context, resp: &mut egui::Response) {
@@ -816,6 +880,7 @@ mod tests {
     fn tablet_preferences_roundtrip_and_migrate() {
         let mut p = TouchPrefs::default();
         p.pen_only = true;
+        p.modifier_bar = true;
         p.palm_rejection = false;
         p.one_finger_pan = false;
         p.pinch_zoom = false;

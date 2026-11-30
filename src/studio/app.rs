@@ -2337,8 +2337,11 @@ impl Studio {
         // A finger is blunter than a pointer: on a touch screen, a touch that
         // lands near a control (within 10 points, twice egui's own
         // allowance) is a touch on it.
-        if crate::dock::touch_screen(&ctx) && ctx.global_style().interaction.interact_radius < 10.0 {
-            ctx.all_styles_mut(|s| s.interaction.interact_radius = 10.0);
+        let radius = if crate::platform::TABLET_WORKSPACE { 4.0 } else { 10.0 };
+        let current_radius = ctx.global_style().interaction.interact_radius;
+        if crate::dock::touch_screen(&ctx)
+            && (if crate::platform::TABLET_WORKSPACE { current_radius != radius } else { current_radius < radius }) {
+            ctx.all_styles_mut(|s| s.interaction.interact_radius = radius);
         }
         crate::profile::begin();
         self.sync_ui_scale(&ctx);
@@ -2480,6 +2483,10 @@ impl Studio {
             let resizable = !self.dock_iconic(side);
             panel = if !resizable {
                 panel.exact_size(bars.icon_strip).resizable(false)
+            } else if crate::platform::TABLET_WORKSPACE {
+                let room = (ctx.content_rect().width() * 0.58).max(160.0);
+                let least = 320.0_f32.min(room);
+                panel.default_size(least).min_size(least).max_size(460.0_f32.min(room))
             } else if side == Place::Left {
                 let start = if compact { 240.0 } else { 340.0 };
                 panel.default_size(start).min_size(240.0).max_size(560.0)
@@ -2548,6 +2555,8 @@ impl Studio {
             crate::dock::paint_grabber(ui, x, ys, handle);
         }
         crate::profile::mark("canvas");
+        self.tablet_stitch_toolbar(&ctx);
+        self.tablet_modifier_bar(&ctx);
         self.floating_panels(&ctx);
         self.torn_toolbars(&ctx);
         self.panel_drag(&ctx);
@@ -3407,7 +3416,8 @@ impl Studio {
             })
         });
         crate::profile::mark("c:pick");
-        let (shift, alt) = ctx.input(|i| (i.modifiers.shift, i.modifiers.alt));
+        let mods = self.edit_modifiers(&ctx);
+        let (shift, alt) = (mods.shift, mods.alt);
 
         // Space: hold and drag to pan (any tool); tap to play the stitch-out.
         // (Nor while text is being typed on the canvas: there Space is a
@@ -3531,7 +3541,7 @@ impl Studio {
                     self.begin_drag(handle, p);
                 } else if let Some(i) = self.pick(p, tol).or_else(|| self.text_at(p, tol)) {
                     if !self.sel_indices().contains(&i) {
-                        let direct = ctx.input(|inp| inp.modifiers.command);
+                        let direct = mods.command;
                         self.click_select(i, shift, direct);
                     }
                     self.begin_drag(None, p);
@@ -3601,7 +3611,7 @@ impl Studio {
                     None => self.exit_isolation(),
                 }
             } else if resp.clicked() {
-                let direct = ctx.input(|inp| inp.modifiers.command);
+                let direct = mods.command;
                 match self.hovered {
                     Some(i) => self.click_select(i, shift, direct),
                     None => self.set_selection(&[]),
@@ -3649,7 +3659,7 @@ impl Studio {
                 let d = b - a;
                 if d.length() > 8.0 {
                     let deg = normalize_angle(d.y.atan2(d.x).to_degrees() as f64);
-                    let snap = ctx.input(|i| i.modifiers.shift);
+                    let snap = mods.shift;
                     let deg = if snap {
                         (deg / 15.0).round() * 15.0
                     } else {
@@ -3903,7 +3913,7 @@ impl Studio {
             self.draw_select_corners(&painter, rect);
         }
         if matches!(self.tool, Tool::AddAnchor | Tool::DeleteAnchor) {
-            let add = (self.tool == Tool::AddAnchor) != ctx.input(|i| i.modifiers.alt);
+            let add = (self.tool == Tool::AddAnchor) != mods.alt;
             self.hud(
                 &painter,
                 rect,

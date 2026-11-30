@@ -222,6 +222,12 @@ mod tests {
         for t in crate::agent::AgentKind::install_texts() {
             add(None, t, None, agent);
         }
+        for shortcut in crate::touch::Shortcut::ALL {
+            add(None, shortcut.label(), None, "src/studio/touch.rs");
+        }
+        for label in ["Two-finger tap", "Three-finger tap"] {
+            add(None, label, None, "src/studio/settings.rs");
+        }
         let tools = crate::commands::TOOLS.iter().map(|t| t.1);
         let groups = [
             &crate::flyout::DIRECT_GROUP[..],

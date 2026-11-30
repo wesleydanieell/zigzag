@@ -1420,12 +1420,22 @@ impl Studio {
     /// In-window menus (Linux, Windows). macOS uses the real menu bar.
     pub fn menu_bar(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
-        if cfg!(target_os = "android") {
-            ui.menu_button(tr("Menu"), |ui| {
-                ui.spacing_mut().interact_size.y = 36.0;
-                for (title, entries) in menus() {
-                    ui.menu_button(tr(title), |ui| self.menu_entries(ui, &ctx, &entries));
-                }
+        if crate::platform::TABLET_WORKSPACE {
+            let button = crate::theme::icon_button(ui, crate::icons::Icon::Menu, tr("Menu"), false, 34.0);
+            egui::Popup::menu(&button).show(|ui| {
+                ui.spacing_mut().interact_size.y = 32.0;
+                egui::ScrollArea::vertical()
+                    .id_salt("tablet-menu-categories")
+                    .max_height((ctx.content_rect().height() - 100.0).max(100.0))
+                    .show(ui, |ui| {
+                        for (title, entries) in menus() {
+                            ui.menu_button(tr(title), |ui| {
+                                egui::ScrollArea::vertical()
+                                    .max_height((ctx.content_rect().height() - 100.0).max(100.0))
+                                    .show(ui, |ui| self.menu_entries(ui, &ctx, &entries));
+                            });
+                        }
+                    });
             });
             return;
         }
@@ -1486,7 +1496,13 @@ impl Studio {
                 }
                 Sub(title, v) => {
                     ui.menu_button(row(false, tr(*title)), |ui| {
-                        self.menu_entries_with(ui, ctx, v, ms)
+                        if crate::platform::TABLET_WORKSPACE {
+                            egui::ScrollArea::vertical()
+                                .max_height((ctx.content_rect().height() - 100.0).max(100.0))
+                                .show(ui, |ui| self.menu_entries_with(ui, ctx, v, ms));
+                        } else {
+                            self.menu_entries_with(ui, ctx, v, ms);
+                        }
                     });
                 }
                 RecentMenu => {

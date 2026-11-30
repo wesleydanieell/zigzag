@@ -99,15 +99,19 @@ msgstr "作業指示書をプリント…"
 msgid "Send to Machine…"
 msgstr "ミシンに送信…"
 
+#: src/studio/commands.rs src/studio/update.rs
+msgid "Quit ZigZag"
+msgstr "ZigZag を終了"
+
 #: src/studio/commands.rs
 msgid "Edit"
 msgstr "編集"
 
-#: src/studio/commands.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/touch.rs
 msgid "Undo"
 msgstr "取り消す"
 
-#: src/studio/commands.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/touch.rs
 msgid "Redo"
 msgstr "やり直す"
 
@@ -119,7 +123,7 @@ msgstr "コピー"
 msgid "Paste"
 msgstr "ペースト"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/taskbar.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/layout.rs src/studio/taskbar.rs src/studio/touch.rs
 msgid "Duplicate"
 msgstr "複製"
 
@@ -135,7 +139,7 @@ msgstr "ステッチ設定をコピー"
 msgid "Paste Stitch Settings"
 msgstr "ステッチ設定をペースト"
 
-#: src/studio/app.rs src/studio/commands.rs
+#: src/studio/app.rs src/studio/commands.rs src/studio/touch.rs
 msgid "Select All"
 msgstr "すべてを選択"
 
@@ -146,6 +150,10 @@ msgstr "選択を解除"
 #: src/studio/commands.rs
 msgid "Select Same Stitch Type"
 msgstr "同じステッチの種類を選択"
+
+#: src/studio/commands.rs
+msgid "Settings…"
+msgstr "設定…"
 
 #: src/studio/commands.rs
 msgid "Object"
@@ -355,11 +363,11 @@ msgstr "背面オブジェクトで型抜き"
 msgid "Repeat Pathfinder"
 msgstr "パスファインダーを繰り返し"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/touch.rs
 msgid "Group"
 msgstr "グループ"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/touch.rs
 msgid "Ungroup"
 msgstr "グループ解除"
 
@@ -479,7 +487,7 @@ msgstr "拡大"
 msgid "Zoom Out"
 msgstr "縮小"
 
-#: src/studio/app.rs src/studio/chrome.rs src/studio/commands.rs
+#: src/studio/app.rs src/studio/chrome.rs src/studio/commands.rs src/studio/touch.rs
 msgid "Zoom to Fit"
 msgstr "全体を表示"
 
@@ -495,7 +503,7 @@ msgstr "グリッド"
 msgid "Smart Guides"
 msgstr "スマートガイド"
 
-#: src/studio/commands.rs src/studio/settings.rs
+#: src/studio/chrome.rs src/studio/commands.rs src/studio/settings.rs
 msgid "Units"
 msgstr "単位"
 
@@ -620,6 +628,10 @@ msgid "Help"
 msgstr "ヘルプ"
 
 #: src/studio/commands.rs
+msgid "Check for Updates…"
+msgstr "アップデートを確認…"
+
+#: src/studio/commands.rs
 msgid "What's New in ZigZag"
 msgstr "ZigZag の新機能"
 
@@ -650,18 +662,6 @@ msgstr "クラッシュログを表示"
 #: src/studio/commands.rs
 msgid "About ZigZag"
 msgstr "ZigZag について"
-
-#: src/studio/commands.rs
-msgid "Check for Updates…"
-msgstr "アップデートを確認…"
-
-#: src/studio/commands.rs
-msgid "Settings…"
-msgstr "設定…"
-
-#: src/studio/commands.rs src/studio/update.rs
-msgid "Quit ZigZag"
-msgstr "ZigZag を終了"
 
 #: src/machine/profile.rs
 msgid "Bluetooth (Brother Skitch)"
@@ -1343,6 +1343,34 @@ msgstr "次に、ターミナルで `claude` を一度実行してサインイ�
 msgid "Then run `agy` once in a terminal to sign in with your Google account."
 msgstr "次に、ターミナルで `agy` を一度実行して Google アカウントでサインインしてください。"
 
+#: src/studio/settings.rs src/studio/touch.rs
+msgid "None"
+msgstr "なし"
+
+#: src/studio/touch.rs
+msgid "Deselect"
+msgstr "選択解除"
+
+#: src/studio/touch.rs
+msgid "Play / Pause"
+msgstr "再生 / 一時停止"
+
+#: src/studio/touch.rs
+msgid "Selection Tool"
+msgstr "選択ツール"
+
+#: src/studio/touch.rs
+msgid "Direct Selection Tool"
+msgstr "ダイレクト選択ツール"
+
+#: src/studio/settings.rs
+msgid "Two-finger tap"
+msgstr "2本指タップ"
+
+#: src/studio/settings.rs
+msgid "Three-finger tap"
+msgstr "3本指タップ"
+
 #: src/studio/commands.rs
 msgctxt "tool"
 msgid "Select"
@@ -1660,10 +1688,6 @@ msgstr "システム"
 msgid "Chip"
 msgstr "チップ"
 
-#: src/studio/settings.rs src/studio/sew.rs src/studio/support.rs
-msgid "Model"
-msgstr "モデル"
-
 #: src/studio/support.rs
 msgid "Memory"
 msgstr "メモリ"
@@ -1679,6 +1703,10 @@ msgstr "画面の拡大率"
 #: src/studio/support.rs
 msgid "Stitches drawn by"
 msgstr "ステッチの描画"
+
+#: src/studio/settings.rs src/studio/support.rs
+msgid "Language"
+msgstr "言語"
 
 #: src/studio/about.rs
 msgid "Version {version} · SVG to machine embroidery"
@@ -2649,6 +2677,22 @@ msgid "View Options"
 msgstr "表示オプション"
 
 #: src/studio/chrome.rs
+msgid "Stitch toolbar"
+msgstr "ステッチバー"
+
+#: src/studio/chrome.rs
+msgid "Dock toolbar"
+msgstr "ツールバーを固定"
+
+#: src/studio/chrome.rs src/studio/dock.rs
+msgid "Float"
+msgstr "フロート"
+
+#: src/studio/chrome.rs src/studio/settings.rs
+msgid "Modifier controller"
+msgstr "修飾キー"
+
+#: src/studio/chrome.rs
 msgid "Needle points"
 msgstr "針落ち点"
 
@@ -2721,6 +2765,38 @@ msgstr "レイヤーを選択して糸の色を設定"
 msgid "{agent} (Cmd+K) · working"
 msgstr "{agent}（Cmd+K）· 作業中"
 
+#: src/studio/chrome.rs
+msgid "Stitch types"
+msgstr "ステッチの種類"
+
+#: src/studio/chrome.rs
+msgid "Select an object to change its stitch type."
+msgstr "オブジェクトを選択してステッチの種類を変更します。"
+
+#: src/studio/chrome.rs src/studio/dock.rs src/studio/swatches.rs
+msgid "Spacing"
+msgstr "間隔"
+
+#: src/studio/chrome.rs src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs
+msgid "Angle"
+msgstr "角度"
+
+#: src/studio/chrome.rs src/studio/dock.rs src/studio/shapes.rs
+msgid "Length"
+msgstr "長さ"
+
+#: src/studio/chrome.rs src/studio/dock.rs
+msgid "Density"
+msgstr "密度"
+
+#: src/studio/chrome.rs src/studio/dock.rs
+msgid "Pull comp."
+msgstr "縮み補正"
+
+#: src/studio/chrome.rs
+msgid "Stitch settings"
+msgstr "ステッチ設定"
+
 #: src/studio/chrome.rs src/studio/sew.rs src/studio/stitch_bar.rs
 msgid "Pause"
 msgstr "一時停止"
@@ -2728,6 +2804,44 @@ msgstr "一時停止"
 #: src/studio/chrome.rs
 msgid "Play"
 msgstr "再生"
+
+#: src/studio/chrome.rs src/studio/review.rs src/studio/trace_ui.rs src/studio/wlan.rs
+msgid "{n} color"
+msgid_plural "{n} colors"
+msgstr[0] "{n} 色"
+
+#: src/studio/chrome.rs src/studio/dock.rs
+msgid "{n} trim"
+msgid_plural "{n} trims"
+msgstr[0] "糸切り {n} 回"
+
+#: src/studio/chrome.rs src/studio/simplify.rs
+msgid "Details"
+msgstr "ディテール"
+
+#: src/studio/chrome.rs src/studio/settings.rs src/studio/simplify.rs
+msgid "Stitches"
+msgstr "ステッチ"
+
+#: src/studio/chrome.rs
+msgid "~{minutes} min"
+msgstr "約 {minutes} 分"
+
+#: src/studio/chrome.rs
+msgid "Estimate at {spm} stitches/min. Planned in {ms} ms."
+msgstr "毎分 {spm} 針で見積もり。{ms} ms で計画。"
+
+#: src/studio/chrome.rs
+msgid "Updating stitches…"
+msgstr "ステッチを更新中…"
+
+#: src/studio/chrome.rs
+msgid "Playback speed"
+msgstr "再生速度"
+
+#: src/studio/chrome.rs
+msgid "Thread"
+msgstr "糸"
 
 #: src/studio/chrome.rs
 msgid "Play the stitch-out (Space)"
@@ -2740,36 +2854,6 @@ msgstr "このストップの始めに戻る (,)"
 #: src/studio/chrome.rs
 msgid "On to where this stop ends, where the machine stops (.)"
 msgstr "このストップの終わり、ミシンが止まる所へ進む (.)"
-
-#: src/studio/chrome.rs
-msgid "Playback speed"
-msgstr "再生速度"
-
-#: src/studio/chrome.rs
-msgid "Thread"
-msgstr "糸"
-
-#: src/studio/chrome.rs src/studio/review.rs src/studio/trace_ui.rs src/studio/wlan.rs
-msgid "{n} color"
-msgid_plural "{n} colors"
-msgstr[0] "{n} 色"
-
-#: src/studio/chrome.rs src/studio/dock.rs
-msgid "{n} trim"
-msgid_plural "{n} trims"
-msgstr[0] "糸切り {n} 回"
-
-#: src/studio/chrome.rs
-msgid "~{minutes} min"
-msgstr "約 {minutes} 分"
-
-#: src/studio/chrome.rs
-msgid "Updating stitches…"
-msgstr "ステッチを更新中…"
-
-#: src/studio/chrome.rs
-msgid "Estimate at {spm} stitches/min. Planned in {ms} ms."
-msgstr "毎分 {spm} 針で見積もり。{ms} ms で計画。"
 
 #: src/studio/chrome.rs
 msgid "Units for sizes, positions, the grid and measuring"
@@ -2835,6 +2919,10 @@ msgstr "密度の高すぎる箇所はありません：最大 1 mm² あたり 
 #: src/studio/commands.rs
 msgid "Yellow to red: {heavy} to {too_heavy} stitches per mm² and up (peak {peak}). Two fills on top of each other, or dense satin over fill, get there."
 msgstr "黄色から赤：1 mm² あたり {heavy} 〜 {too_heavy} 針以上（最大 {peak}）。タタミが 2 枚重なったり、タタミの上に密なサテンを重ねたりするとこうなります。"
+
+#: src/studio/commands.rs
+msgid "Menu"
+msgstr "メニュー"
 
 #: src/studio/crash.rs
 msgid "Crash logs are kept in {folder}."
@@ -3016,10 +3104,6 @@ msgid "Dock Right"
 msgstr "右にドック"
 
 #: src/studio/dock.rs
-msgid "Float"
-msgstr "フロート"
-
-#: src/studio/dock.rs
 msgid "Separate {panel}"
 msgstr "{panel} を分離"
 
@@ -3054,6 +3138,10 @@ msgstr "パネルを展開"
 #: src/studio/dock.rs
 msgid "Agent panel divider"
 msgstr "エージェントパネルの区切り"
+
+#: src/studio/dock.rs
+msgid "Resize panel"
+msgstr "パネルのサイズを変更"
 
 #: src/studio/dock.rs
 msgid "Not sewn"
@@ -3319,10 +3407,6 @@ msgstr "もう一度クリックすると縫わなくなります。"
 msgid "Off: not stitched. Pick a stitch type to stitch it."
 msgstr "オフ：縫いません。縫うにはステッチの種類を選んでください。"
 
-#: src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs
-msgid "Angle"
-msgstr "角度"
-
 #: src/studio/dock.rs
 msgid "Draw"
 msgstr "描く"
@@ -3330,10 +3414,6 @@ msgstr "描く"
 #: src/studio/dock.rs
 msgid "Drag across the shape to set the angle (G)"
 msgstr "シェイプ上をドラッグして角度を設定（G）"
-
-#: src/studio/dock.rs src/studio/swatches.rs
-msgid "Spacing"
-msgstr "間隔"
 
 #: src/studio/dock.rs
 msgid "Row spacing: smaller is denser"
@@ -3355,17 +3435,9 @@ msgstr "反転"
 msgid "Fade from the other side"
 msgstr "反対側からフェード"
 
-#: src/studio/dock.rs src/studio/shapes.rs
-msgid "Length"
-msgstr "長さ"
-
 #: src/studio/dock.rs
 msgid "Longest stitch in a row"
 msgstr "1 列の中で最も長い針目"
-
-#: src/studio/dock.rs
-msgid "Pull comp."
-msgstr "縮み補正"
 
 #: src/studio/dock.rs
 msgid "Extends rows at the edges to counter fabric pulling in"
@@ -3457,10 +3529,6 @@ msgstr "最後の糸を削除"
 #: src/studio/dock.rs
 msgid "one"
 msgstr "1 本"
-
-#: src/studio/dock.rs
-msgid "Density"
-msgstr "密度"
 
 #: src/studio/dock.rs
 msgid "Distance between zigzags (auto-adjusted for width unless set)"
@@ -3810,6 +3878,10 @@ msgid "No cuts"
 msgstr "糸切りなし"
 
 #: src/studio/dock.rs
+msgid "Drag thumbnail to reorder"
+msgstr "サムネイルをドラッグして並べ替え"
+
+#: src/studio/dock.rs
 msgid "Pattern"
 msgstr "パターン"
 
@@ -3878,6 +3950,10 @@ msgstr[0] "スポイト：{n} 個のオブジェクトに糸を適用しまし�
 msgid "Eyedropper: {n} object given the thread and stitch settings."
 msgid_plural "Eyedropper: {n} objects given the thread and stitch settings."
 msgstr[0] "スポイト：{n} 個のオブジェクトに糸とステッチ設定を適用しました。"
+
+#: src/studio/file_dialog.rs
+msgid "Android file picker is not available in this experimental build."
+msgstr "この試験版ではAndroidのファイル選択は利用できません。"
 
 #: src/studio/file_dialog.rs
 msgid "Exported {file}"
@@ -5754,10 +5830,6 @@ msgid "Triangle"
 msgstr "三角"
 
 #: src/studio/settings.rs
-msgid "None"
-msgstr "なし"
-
-#: src/studio/settings.rs
 msgid "Settings"
 msgstr "設定"
 
@@ -5861,10 +5933,6 @@ msgstr "新しい枠の高さ"
 msgid "Add Hoop"
 msgstr "枠を追加"
 
-#: src/studio/settings.rs src/studio/simplify.rs
-msgid "Stitches"
-msgstr "ステッチ"
-
 #: src/studio/settings.rs
 msgid "Min stitch"
 msgstr "最小針目"
@@ -5900,10 +5968,6 @@ msgstr "止め縫いの針数"
 #: src/studio/settings.rs src/studio/wlan.rs
 msgid "Connections"
 msgstr "接続"
-
-#: src/studio/settings.rs
-msgid "Language"
-msgstr "言語"
 
 #: src/studio/settings.rs
 msgid "Match System ({language})"
@@ -5972,6 +6036,58 @@ msgstr "コンパクト"
 #: src/studio/settings.rs
 msgid "Compact has slimmer bars, and panels that fit a narrow dock, leaving more of the window to your design."
 msgstr "コンパクトではバーが細くなり、パネルが狭いドックに収まるので、ウインドウの多くをデザインに使えます。"
+
+#: src/studio/settings.rs
+msgid "Touch & Pen"
+msgstr "タッチとペン"
+
+#: src/studio/settings.rs
+msgid "Show floating Shift / Alt / Ctrl"
+msgstr "フローティングShift / Alt / Ctrlを表示"
+
+#: src/studio/settings.rs
+msgid "Pen mode"
+msgstr "ペンモード"
+
+#: src/studio/settings.rs
+msgid "Only pen edits canvas"
+msgstr "ペンのみでキャンバスを編集"
+
+#: src/studio/settings.rs
+msgid "Palm rejection"
+msgstr "パームリジェクション"
+
+#: src/studio/settings.rs
+msgid "Ignore fingers while pen is down"
+msgstr "ペンが接触中は指を無視"
+
+#: src/studio/settings.rs
+msgid "One finger"
+msgstr "1本指"
+
+#: src/studio/settings.rs
+msgid "Pan in pen mode"
+msgstr "ペンモードで移動"
+
+#: src/studio/settings.rs
+msgid "Two fingers"
+msgstr "2本指"
+
+#: src/studio/settings.rs
+msgid "Pan"
+msgstr "移動"
+
+#: src/studio/settings.rs
+msgid "Pinch to zoom"
+msgstr "ピンチでズーム"
+
+#: src/studio/settings.rs
+msgid "Gestures"
+msgstr "ジェスチャー"
+
+#: src/studio/settings.rs
+msgid "Restore Defaults"
+msgstr "初期設定に戻す"
 
 #: src/studio/settings.rs
 msgid "Performance"
@@ -6056,6 +6172,10 @@ msgstr "エージェントパネルが話す相手のエージェント。変更
 #: src/studio/settings.rs src/studio/slash.rs
 msgid "Default"
 msgstr "デフォルト"
+
+#: src/studio/settings.rs src/studio/sew.rs
+msgid "Model"
+msgstr "モデル"
 
 #: src/studio/settings.rs
 msgid "Effort"
@@ -6950,10 +7070,6 @@ msgid "all {total}"
 msgstr "全 {total}"
 
 #: src/studio/simplify.rs
-msgid "Details"
-msgstr "ディテール"
-
-#: src/studio/simplify.rs
 msgid "Take out layers smaller than this across: details too small to sew well, each of which costs a stop. Lettering is left alone."
 msgstr "差し渡しがこれより小さいレイヤーを除きます：きれいに縫うには小さすぎ、それぞれ停止が 1 回増えるディテールです。文字はそのままです。"
 
@@ -7632,6 +7748,22 @@ msgstr "黄色い線の形を整えてから、オブジェクト › パスに�
 #: src/studio/tools.rs
 msgid "Couldn't make its line: {error}"
 msgstr "線を作成できませんでした：{error}"
+
+#: src/studio/touch.rs
+msgid "Add to selection / constrain"
+msgstr "選択に追加 / 制約"
+
+#: src/studio/touch.rs
+msgid "Duplicate while dragging"
+msgstr "ドラッグで複製"
+
+#: src/studio/touch.rs
+msgid "Direct selection"
+msgstr "ダイレクト選択"
+
+#: src/studio/touch.rs
+msgid "Clear modifiers"
+msgstr "修飾キーを解除"
 
 #: src/studio/trace_ui.rs
 msgid "Tracing {file}…"
