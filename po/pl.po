@@ -31,6 +31,10 @@ msgstr "Wyczyść menu"
 msgid "Place…"
 msgstr "Umieść…"
 
+#: src/studio/commands.rs
+msgid "Import Reference Image…"
+msgstr "Importuj obraz referencyjny…"
+
 #: src/studio/commands.rs src/studio/library.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs
 msgid "Close"
 msgstr "Zamknij"
@@ -99,6 +103,10 @@ msgstr "Drukuj kartę…"
 msgid "Send to Machine…"
 msgstr "Wyślij do maszyny…"
 
+#: src/studio/commands.rs src/studio/update.rs
+msgid "Quit ZigZag"
+msgstr "Zakończ ZigZag"
+
 #: src/studio/commands.rs
 msgid "Edit"
 msgstr "Edycja"
@@ -146,6 +154,10 @@ msgstr "Odznacz wszystko"
 #: src/studio/commands.rs
 msgid "Select Same Stitch Type"
 msgstr "Zaznacz ten sam rodzaj ściegu"
+
+#: src/studio/commands.rs
+msgid "Settings…"
+msgstr "Ustawienia…"
 
 #: src/studio/commands.rs
 msgid "Object"
@@ -251,7 +263,7 @@ msgstr "Zablokuj"
 msgid "Unlock All"
 msgstr "Odblokuj wszystko"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/references.rs
 msgid "Hide"
 msgstr "Ukryj"
 
@@ -620,6 +632,10 @@ msgid "Help"
 msgstr "Pomoc"
 
 #: src/studio/commands.rs
+msgid "Check for Updates…"
+msgstr "Sprawdź uaktualnienia…"
+
+#: src/studio/commands.rs
 msgid "What's New in ZigZag"
 msgstr "Co nowego w ZigZag"
 
@@ -650,18 +666,6 @@ msgstr "Pokaż raporty awarii"
 #: src/studio/commands.rs
 msgid "About ZigZag"
 msgstr "ZigZag – informacje"
-
-#: src/studio/commands.rs
-msgid "Check for Updates…"
-msgstr "Sprawdź uaktualnienia…"
-
-#: src/studio/commands.rs
-msgid "Settings…"
-msgstr "Ustawienia…"
-
-#: src/studio/commands.rs src/studio/update.rs
-msgid "Quit ZigZag"
-msgstr "Zakończ ZigZag"
 
 #: src/machine/profile.rs
 msgid "Bluetooth (Brother Skitch)"
@@ -1660,10 +1664,6 @@ msgstr "System"
 msgid "Chip"
 msgstr "Układ"
 
-#: src/studio/settings.rs src/studio/sew.rs src/studio/support.rs
-msgid "Model"
-msgstr "Model"
-
 #: src/studio/support.rs
 msgid "Memory"
 msgstr "Pamięć"
@@ -1679,6 +1679,10 @@ msgstr "Skala ekranu"
 #: src/studio/support.rs
 msgid "Stitches drawn by"
 msgstr "Ściegi rysuje"
+
+#: src/studio/settings.rs src/studio/support.rs
+msgid "Language"
+msgstr "Język"
 
 #: src/studio/about.rs
 msgid "Version {version} · SVG to machine embroidery"
@@ -1708,7 +1712,7 @@ msgstr "Zalogowano jako"
 msgid "Screen name"
 msgstr "Pseudonim"
 
-#: src/studio/account.rs src/studio/agent.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/rotate.rs src/studio/shapes.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/trace_ui.rs src/studio/update.rs
+#: src/studio/account.rs src/studio/agent.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/references.rs src/studio/rotate.rs src/studio/shapes.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/trace_ui.rs src/studio/update.rs
 msgid "Cancel"
 msgstr "Anuluj"
 
@@ -2843,6 +2847,10 @@ msgstr "Obrazy do obrysowania"
 #: src/studio/commands.rs
 msgid "{file} isn't there any more."
 msgstr "{file} już nie istnieje."
+
+#: src/studio/commands.rs src/studio/references.rs
+msgid "Reference images"
+msgstr "Obrazy referencyjne"
 
 #: src/studio/commands.rs
 msgid "Artwork and machine files"
@@ -4355,7 +4363,7 @@ msgstr "Obróć"
 msgid "Rotation angle"
 msgstr "Kąt obrotu"
 
-#: src/studio/layout.rs
+#: src/studio/layout.rs src/studio/references.rs
 msgid "Apply"
 msgstr "Zastosuj"
 
@@ -5610,6 +5618,54 @@ msgstr[2] "Połączono ścieżki ({n} punktów)."
 msgid "Couldn't join the paths: {error}"
 msgstr "Nie można połączyć ścieżek: {error}"
 
+#: src/studio/references.rs
+msgid "Reference image imported."
+msgstr "Zaimportowano obraz referencyjny."
+
+#: src/studio/references.rs
+msgid "Locked · outside sewing order"
+msgstr "Zablokowany · poza kolejnością szycia"
+
+#: src/studio/references.rs
+msgid "Reference image"
+msgstr "Obraz referencyjny"
+
+#: src/studio/references.rs
+msgid "Edit reference…"
+msgstr "Edytuj odniesienie…"
+
+#: src/studio/references.rs
+msgid "Edit reference image"
+msgstr "Edytuj obraz referencyjny"
+
+#: src/studio/references.rs
+msgid "X (mm)"
+msgstr "X (mm)"
+
+#: src/studio/references.rs
+msgid "Y (mm)"
+msgstr "Y (mm)"
+
+#: src/studio/references.rs
+msgid "Width (mm)"
+msgstr "Szerokość (mm)"
+
+#: src/studio/references.rs
+msgid "Height (mm)"
+msgstr "Wysokość (mm)"
+
+#: src/studio/references.rs
+msgid "Aspect ratio locked"
+msgstr "Zablokowane proporcje"
+
+#: src/studio/references.rs
+msgid "Opacity"
+msgstr "Krycie"
+
+#: src/studio/references.rs
+msgid "Remove reference"
+msgstr "Usuń odniesienie"
+
 #: src/studio/review.rs
 msgid "Annotate"
 msgstr "Adnotacje"
@@ -6048,10 +6104,6 @@ msgid "Connections"
 msgstr "Połączenia"
 
 #: src/studio/settings.rs
-msgid "Language"
-msgstr "Język"
-
-#: src/studio/settings.rs
 msgid "Match System ({language})"
 msgstr "Jak w systemie ({language})"
 
@@ -6202,6 +6254,10 @@ msgstr "Agent, z którym rozmawia panel Agent. Zmiana rozpoczyna nowy czat."
 #: src/studio/settings.rs src/studio/slash.rs
 msgid "Default"
 msgstr "Domyślny"
+
+#: src/studio/settings.rs src/studio/sew.rs
+msgid "Model"
+msgstr "Model"
 
 #: src/studio/settings.rs
 msgid "Effort"

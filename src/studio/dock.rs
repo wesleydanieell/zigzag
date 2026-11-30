@@ -3622,6 +3622,7 @@ impl Studio {
             }
             self.dock_ui.seq_runs = runs;
         }
+        if !sequence { self.reference_layers(ui); }
         self.objects_list(ui);
         self.dock_ui.in_sequence = false;
     }

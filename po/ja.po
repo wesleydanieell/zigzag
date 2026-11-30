@@ -31,6 +31,10 @@ msgstr "メニューを消去"
 msgid "Place…"
 msgstr "配置…"
 
+#: src/studio/commands.rs
+msgid "Import Reference Image…"
+msgstr "参照画像を読み込む…"
+
 #: src/studio/commands.rs src/studio/library.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs
 msgid "Close"
 msgstr "閉じる"
@@ -99,6 +103,10 @@ msgstr "作業指示書をプリント…"
 msgid "Send to Machine…"
 msgstr "ミシンに送信…"
 
+#: src/studio/commands.rs src/studio/update.rs
+msgid "Quit ZigZag"
+msgstr "ZigZag を終了"
+
 #: src/studio/commands.rs
 msgid "Edit"
 msgstr "編集"
@@ -146,6 +154,10 @@ msgstr "選択を解除"
 #: src/studio/commands.rs
 msgid "Select Same Stitch Type"
 msgstr "同じステッチの種類を選択"
+
+#: src/studio/commands.rs
+msgid "Settings…"
+msgstr "設定…"
 
 #: src/studio/commands.rs
 msgid "Object"
@@ -251,7 +263,7 @@ msgstr "ロック"
 msgid "Unlock All"
 msgstr "すべてをロック解除"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/references.rs
 msgid "Hide"
 msgstr "隠す"
 
@@ -620,6 +632,10 @@ msgid "Help"
 msgstr "ヘルプ"
 
 #: src/studio/commands.rs
+msgid "Check for Updates…"
+msgstr "アップデートを確認…"
+
+#: src/studio/commands.rs
 msgid "What's New in ZigZag"
 msgstr "ZigZag の新機能"
 
@@ -650,18 +666,6 @@ msgstr "クラッシュログを表示"
 #: src/studio/commands.rs
 msgid "About ZigZag"
 msgstr "ZigZag について"
-
-#: src/studio/commands.rs
-msgid "Check for Updates…"
-msgstr "アップデートを確認…"
-
-#: src/studio/commands.rs
-msgid "Settings…"
-msgstr "設定…"
-
-#: src/studio/commands.rs src/studio/update.rs
-msgid "Quit ZigZag"
-msgstr "ZigZag を終了"
 
 #: src/machine/profile.rs
 msgid "Bluetooth (Brother Skitch)"
@@ -1660,10 +1664,6 @@ msgstr "システム"
 msgid "Chip"
 msgstr "チップ"
 
-#: src/studio/settings.rs src/studio/sew.rs src/studio/support.rs
-msgid "Model"
-msgstr "モデル"
-
 #: src/studio/support.rs
 msgid "Memory"
 msgstr "メモリ"
@@ -1679,6 +1679,10 @@ msgstr "画面の拡大率"
 #: src/studio/support.rs
 msgid "Stitches drawn by"
 msgstr "ステッチの描画"
+
+#: src/studio/settings.rs src/studio/support.rs
+msgid "Language"
+msgstr "言語"
 
 #: src/studio/about.rs
 msgid "Version {version} · SVG to machine embroidery"
@@ -1708,7 +1712,7 @@ msgstr "サインイン中"
 msgid "Screen name"
 msgstr "表示名"
 
-#: src/studio/account.rs src/studio/agent.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/rotate.rs src/studio/shapes.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/trace_ui.rs src/studio/update.rs
+#: src/studio/account.rs src/studio/agent.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/references.rs src/studio/rotate.rs src/studio/shapes.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/trace_ui.rs src/studio/update.rs
 msgid "Cancel"
 msgstr "キャンセル"
 
@@ -2815,6 +2819,10 @@ msgstr "トレースする画像"
 #: src/studio/commands.rs
 msgid "{file} isn't there any more."
 msgstr "{file} はもう存在しません。"
+
+#: src/studio/commands.rs src/studio/references.rs
+msgid "Reference images"
+msgstr "参照画像"
 
 #: src/studio/commands.rs
 msgid "Artwork and machine files"
@@ -4265,7 +4273,7 @@ msgstr "回転"
 msgid "Rotation angle"
 msgstr "回転角度"
 
-#: src/studio/layout.rs
+#: src/studio/layout.rs src/studio/references.rs
 msgid "Apply"
 msgstr "適用"
 
@@ -5478,6 +5486,54 @@ msgstr[0] "パスを連結しました（{n} ポイント）。"
 msgid "Couldn't join the paths: {error}"
 msgstr "パスを連結できませんでした：{error}"
 
+#: src/studio/references.rs
+msgid "Reference image imported."
+msgstr "参照画像を読み込みました。"
+
+#: src/studio/references.rs
+msgid "Locked · outside sewing order"
+msgstr "ロック中 · 縫い順の対象外"
+
+#: src/studio/references.rs
+msgid "Reference image"
+msgstr "参照画像"
+
+#: src/studio/references.rs
+msgid "Edit reference…"
+msgstr "参照画像を編集…"
+
+#: src/studio/references.rs
+msgid "Edit reference image"
+msgstr "参照画像を編集"
+
+#: src/studio/references.rs
+msgid "X (mm)"
+msgstr "X (mm)"
+
+#: src/studio/references.rs
+msgid "Y (mm)"
+msgstr "Y (mm)"
+
+#: src/studio/references.rs
+msgid "Width (mm)"
+msgstr "幅 (mm)"
+
+#: src/studio/references.rs
+msgid "Height (mm)"
+msgstr "高さ (mm)"
+
+#: src/studio/references.rs
+msgid "Aspect ratio locked"
+msgstr "縦横比を固定"
+
+#: src/studio/references.rs
+msgid "Opacity"
+msgstr "不透明度"
+
+#: src/studio/references.rs
+msgid "Remove reference"
+msgstr "参照画像を削除"
+
 #: src/studio/review.rs
 msgid "Annotate"
 msgstr "注釈"
@@ -5902,10 +5958,6 @@ msgid "Connections"
 msgstr "接続"
 
 #: src/studio/settings.rs
-msgid "Language"
-msgstr "言語"
-
-#: src/studio/settings.rs
 msgid "Match System ({language})"
 msgstr "システムに合わせる（{language}）"
 
@@ -6056,6 +6108,10 @@ msgstr "エージェントパネルが話す相手のエージェント。変更
 #: src/studio/settings.rs src/studio/slash.rs
 msgid "Default"
 msgstr "デフォルト"
+
+#: src/studio/settings.rs src/studio/sew.rs
+msgid "Model"
+msgstr "モデル"
 
 #: src/studio/settings.rs
 msgid "Effort"

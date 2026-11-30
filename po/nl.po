@@ -31,6 +31,10 @@ msgstr "Wis menu"
 msgid "Place…"
 msgstr "Plaats…"
 
+#: src/studio/commands.rs
+msgid "Import Reference Image…"
+msgstr "Referentieafbeelding importeren…"
+
 #: src/studio/commands.rs src/studio/library.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs
 msgid "Close"
 msgstr "Sluit"
@@ -99,6 +103,10 @@ msgstr "Druk werkblad af…"
 msgid "Send to Machine…"
 msgstr "Stuur naar machine…"
 
+#: src/studio/commands.rs src/studio/update.rs
+msgid "Quit ZigZag"
+msgstr "Stop ZigZag"
+
 #: src/studio/commands.rs
 msgid "Edit"
 msgstr "Wijzig"
@@ -146,6 +154,10 @@ msgstr "Deselecteer alles"
 #: src/studio/commands.rs
 msgid "Select Same Stitch Type"
 msgstr "Selecteer zelfde steeksoort"
+
+#: src/studio/commands.rs
+msgid "Settings…"
+msgstr "Instellingen…"
 
 #: src/studio/commands.rs
 msgid "Object"
@@ -251,7 +263,7 @@ msgstr "Vergrendel"
 msgid "Unlock All"
 msgstr "Ontgrendel alles"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/references.rs
 msgid "Hide"
 msgstr "Verberg"
 
@@ -620,6 +632,10 @@ msgid "Help"
 msgstr "Help"
 
 #: src/studio/commands.rs
+msgid "Check for Updates…"
+msgstr "Zoek naar updates…"
+
+#: src/studio/commands.rs
 msgid "What's New in ZigZag"
 msgstr "Nieuw in ZigZag"
 
@@ -650,18 +666,6 @@ msgstr "Toon crashlogs"
 #: src/studio/commands.rs
 msgid "About ZigZag"
 msgstr "Over ZigZag"
-
-#: src/studio/commands.rs
-msgid "Check for Updates…"
-msgstr "Zoek naar updates…"
-
-#: src/studio/commands.rs
-msgid "Settings…"
-msgstr "Instellingen…"
-
-#: src/studio/commands.rs src/studio/update.rs
-msgid "Quit ZigZag"
-msgstr "Stop ZigZag"
 
 #: src/machine/profile.rs
 msgid "Bluetooth (Brother Skitch)"
@@ -1660,10 +1664,6 @@ msgstr "Systeem"
 msgid "Chip"
 msgstr "Chip"
 
-#: src/studio/settings.rs src/studio/sew.rs src/studio/support.rs
-msgid "Model"
-msgstr "Model"
-
 #: src/studio/support.rs
 msgid "Memory"
 msgstr "Geheugen"
@@ -1679,6 +1679,10 @@ msgstr "Schermschaal"
 #: src/studio/support.rs
 msgid "Stitches drawn by"
 msgstr "Steken getekend door"
+
+#: src/studio/settings.rs src/studio/support.rs
+msgid "Language"
+msgstr "Taal"
 
 #: src/studio/about.rs
 msgid "Version {version} · SVG to machine embroidery"
@@ -1708,7 +1712,7 @@ msgstr "Ingelogd als"
 msgid "Screen name"
 msgstr "Schermnaam"
 
-#: src/studio/account.rs src/studio/agent.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/rotate.rs src/studio/shapes.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/trace_ui.rs src/studio/update.rs
+#: src/studio/account.rs src/studio/agent.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/references.rs src/studio/rotate.rs src/studio/shapes.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/trace_ui.rs src/studio/update.rs
 msgid "Cancel"
 msgstr "Annuleer"
 
@@ -2829,6 +2833,10 @@ msgstr "Afbeeldingen om over te trekken"
 #: src/studio/commands.rs
 msgid "{file} isn't there any more."
 msgstr "{file} is er niet meer."
+
+#: src/studio/commands.rs src/studio/references.rs
+msgid "Reference images"
+msgstr "Referentieafbeeldingen"
 
 #: src/studio/commands.rs
 msgid "Artwork and machine files"
@@ -4310,7 +4318,7 @@ msgstr "Roteer"
 msgid "Rotation angle"
 msgstr "Rotatiehoek"
 
-#: src/studio/layout.rs
+#: src/studio/layout.rs src/studio/references.rs
 msgid "Apply"
 msgstr "Pas toe"
 
@@ -5544,6 +5552,54 @@ msgstr[1] "Paden verbonden ({n} punten)."
 msgid "Couldn't join the paths: {error}"
 msgstr "Kan de paden niet verbinden: {error}"
 
+#: src/studio/references.rs
+msgid "Reference image imported."
+msgstr "Referentieafbeelding geïmporteerd."
+
+#: src/studio/references.rs
+msgid "Locked · outside sewing order"
+msgstr "Vergrendeld · buiten de naaivolgorde"
+
+#: src/studio/references.rs
+msgid "Reference image"
+msgstr "Referentieafbeelding"
+
+#: src/studio/references.rs
+msgid "Edit reference…"
+msgstr "Referentie bewerken…"
+
+#: src/studio/references.rs
+msgid "Edit reference image"
+msgstr "Referentieafbeelding bewerken"
+
+#: src/studio/references.rs
+msgid "X (mm)"
+msgstr "X (mm)"
+
+#: src/studio/references.rs
+msgid "Y (mm)"
+msgstr "Y (mm)"
+
+#: src/studio/references.rs
+msgid "Width (mm)"
+msgstr "Breedte (mm)"
+
+#: src/studio/references.rs
+msgid "Height (mm)"
+msgstr "Hoogte (mm)"
+
+#: src/studio/references.rs
+msgid "Aspect ratio locked"
+msgstr "Beeldverhouding vergrendeld"
+
+#: src/studio/references.rs
+msgid "Opacity"
+msgstr "Dekking"
+
+#: src/studio/references.rs
+msgid "Remove reference"
+msgstr "Referentie verwijderen"
+
 #: src/studio/review.rs
 msgid "Annotate"
 msgstr "Annoteer"
@@ -5975,10 +6031,6 @@ msgid "Connections"
 msgstr "Verbindingen"
 
 #: src/studio/settings.rs
-msgid "Language"
-msgstr "Taal"
-
-#: src/studio/settings.rs
 msgid "Match System ({language})"
 msgstr "Zoals systeem ({language})"
 
@@ -6129,6 +6181,10 @@ msgstr "De agent waarmee het agentpaneel praat. Wijzigen begint een nieuwe chat.
 #: src/studio/settings.rs src/studio/slash.rs
 msgid "Default"
 msgstr "Standaard"
+
+#: src/studio/settings.rs src/studio/sew.rs
+msgid "Model"
+msgstr "Model"
 
 #: src/studio/settings.rs
 msgid "Effort"

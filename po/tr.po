@@ -31,6 +31,10 @@ msgstr "Menüyü Temizle"
 msgid "Place…"
 msgstr "Yerleştir…"
 
+#: src/studio/commands.rs
+msgid "Import Reference Image…"
+msgstr "Referans görseli içe aktar…"
+
 #: src/studio/commands.rs src/studio/library.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs
 msgid "Close"
 msgstr "Kapat"
@@ -99,6 +103,10 @@ msgstr "Föyü Yazdır…"
 msgid "Send to Machine…"
 msgstr "Makineye Gönder…"
 
+#: src/studio/commands.rs src/studio/update.rs
+msgid "Quit ZigZag"
+msgstr "ZigZag’dan Çık"
+
 #: src/studio/commands.rs
 msgid "Edit"
 msgstr "Düzen"
@@ -146,6 +154,10 @@ msgstr "Seçimi Kaldır"
 #: src/studio/commands.rs
 msgid "Select Same Stitch Type"
 msgstr "Aynı Dikiş Türünü Seç"
+
+#: src/studio/commands.rs
+msgid "Settings…"
+msgstr "Ayarlar…"
 
 #: src/studio/commands.rs
 msgid "Object"
@@ -251,7 +263,7 @@ msgstr "Kilitle"
 msgid "Unlock All"
 msgstr "Tümünün Kilidini Aç"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/references.rs
 msgid "Hide"
 msgstr "Gizle"
 
@@ -620,6 +632,10 @@ msgid "Help"
 msgstr "Yardım"
 
 #: src/studio/commands.rs
+msgid "Check for Updates…"
+msgstr "Güncellemeleri Denetle…"
+
+#: src/studio/commands.rs
 msgid "What's New in ZigZag"
 msgstr "ZigZag’deki Yenilikler"
 
@@ -650,18 +666,6 @@ msgstr "Çökme Kayıtlarını Göster"
 #: src/studio/commands.rs
 msgid "About ZigZag"
 msgstr "ZigZag Hakkında"
-
-#: src/studio/commands.rs
-msgid "Check for Updates…"
-msgstr "Güncellemeleri Denetle…"
-
-#: src/studio/commands.rs
-msgid "Settings…"
-msgstr "Ayarlar…"
-
-#: src/studio/commands.rs src/studio/update.rs
-msgid "Quit ZigZag"
-msgstr "ZigZag’dan Çık"
 
 #: src/machine/profile.rs
 msgid "Bluetooth (Brother Skitch)"
@@ -1660,10 +1664,6 @@ msgstr "Sistem"
 msgid "Chip"
 msgstr "Yonga"
 
-#: src/studio/settings.rs src/studio/sew.rs src/studio/support.rs
-msgid "Model"
-msgstr "Model"
-
 #: src/studio/support.rs
 msgid "Memory"
 msgstr "Bellek"
@@ -1679,6 +1679,10 @@ msgstr "Ekran ölçeği"
 #: src/studio/support.rs
 msgid "Stitches drawn by"
 msgstr "Dikişleri çizen"
+
+#: src/studio/settings.rs src/studio/support.rs
+msgid "Language"
+msgstr "Dil"
 
 #: src/studio/about.rs
 msgid "Version {version} · SVG to machine embroidery"
@@ -1708,7 +1712,7 @@ msgstr "Oturum açan:"
 msgid "Screen name"
 msgstr "Ekran adı"
 
-#: src/studio/account.rs src/studio/agent.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/rotate.rs src/studio/shapes.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/trace_ui.rs src/studio/update.rs
+#: src/studio/account.rs src/studio/agent.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/references.rs src/studio/rotate.rs src/studio/shapes.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/trace_ui.rs src/studio/update.rs
 msgid "Cancel"
 msgstr "Vazgeç"
 
@@ -2829,6 +2833,10 @@ msgstr "İzi çıkarılacak görseller"
 #: src/studio/commands.rs
 msgid "{file} isn't there any more."
 msgstr "{file} artık orada değil."
+
+#: src/studio/commands.rs src/studio/references.rs
+msgid "Reference images"
+msgstr "Referans görselleri"
 
 #: src/studio/commands.rs
 msgid "Artwork and machine files"
@@ -4310,7 +4318,7 @@ msgstr "Döndür"
 msgid "Rotation angle"
 msgstr "Döndürme açısı"
 
-#: src/studio/layout.rs
+#: src/studio/layout.rs src/studio/references.rs
 msgid "Apply"
 msgstr "Uygula"
 
@@ -5544,6 +5552,54 @@ msgstr[1] "Yollar birleştirildi ({n} nokta)."
 msgid "Couldn't join the paths: {error}"
 msgstr "Yollar birleştirilemedi: {error}"
 
+#: src/studio/references.rs
+msgid "Reference image imported."
+msgstr "Referans görseli içe aktarıldı."
+
+#: src/studio/references.rs
+msgid "Locked · outside sewing order"
+msgstr "Kilitli · dikiş sırası dışında"
+
+#: src/studio/references.rs
+msgid "Reference image"
+msgstr "Referans görseli"
+
+#: src/studio/references.rs
+msgid "Edit reference…"
+msgstr "Referansı düzenle…"
+
+#: src/studio/references.rs
+msgid "Edit reference image"
+msgstr "Referans görselini düzenle"
+
+#: src/studio/references.rs
+msgid "X (mm)"
+msgstr "X (mm)"
+
+#: src/studio/references.rs
+msgid "Y (mm)"
+msgstr "Y (mm)"
+
+#: src/studio/references.rs
+msgid "Width (mm)"
+msgstr "Genişlik (mm)"
+
+#: src/studio/references.rs
+msgid "Height (mm)"
+msgstr "Yükseklik (mm)"
+
+#: src/studio/references.rs
+msgid "Aspect ratio locked"
+msgstr "En boy oranı kilitli"
+
+#: src/studio/references.rs
+msgid "Opacity"
+msgstr "Opaklık"
+
+#: src/studio/references.rs
+msgid "Remove reference"
+msgstr "Referansı kaldır"
+
 #: src/studio/review.rs
 msgid "Annotate"
 msgstr "Not Ekle"
@@ -5975,10 +6031,6 @@ msgid "Connections"
 msgstr "Bağlantılar"
 
 #: src/studio/settings.rs
-msgid "Language"
-msgstr "Dil"
-
-#: src/studio/settings.rs
 msgid "Match System ({language})"
 msgstr "Sistemle Eşle ({language})"
 
@@ -6129,6 +6181,10 @@ msgstr "Ajan panelinin konuştuğu ajan. Değiştirmek yeni bir sohbet başlatı
 #: src/studio/settings.rs src/studio/slash.rs
 msgid "Default"
 msgstr "Varsayılan"
+
+#: src/studio/settings.rs src/studio/sew.rs
+msgid "Model"
+msgstr "Model"
 
 #: src/studio/settings.rs
 msgid "Effort"

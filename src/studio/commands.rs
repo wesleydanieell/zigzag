@@ -30,6 +30,7 @@ pub enum Action {
     NextTab,
     PreviousTab,
     Place,
+    ImportReference,
     Save,
     SaveAs,
     Export(&'static str),
@@ -280,6 +281,7 @@ pub fn menus() -> Vec<(&'static str, Vec<Entry>)> {
                 Item(Action::Open, "Open…", cmd(Key::O)),
                 RecentMenu,
                 Item(Action::Place, "Place…", cmd_shift(Key::P)),
+                Item(Action::ImportReference, "Import Reference Image…", None),
                 Sep,
                 Item(Action::CloseTab, "Close", cmd(Key::W)),
                 Item(Action::Save, "Save", cmd(Key::S)),
@@ -1065,6 +1067,10 @@ impl Studio {
                 }
             }
             Action::ClearRecent => self.recent.clear(),
+            Action::ImportReference => {
+                let req = crate::file_dialog::Request::open().filter(tr("Reference images"), &["png", "jpg", "jpeg", "webp", "gif", "bmp", "tif", "tiff"]);
+                self.file_dialog(req, crate::file_dialog::Then::ImportReference);
+            }
             Action::Place => {
                 let mut exts = vec!["svg"];
                 exts.extend(zigzag::trace::IMAGE_FORMATS);

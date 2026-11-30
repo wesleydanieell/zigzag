@@ -134,6 +134,7 @@ pub const UNDO_STEPS: usize = 200;
 
 pub struct Studio {
     pub doc: Document,
+    pub(crate) references: crate::references::ReferenceUi,
     /// The document as of the last completed edit (what undo returns to).
     pub(crate) stable: Document,
     pub design: Design,
@@ -993,6 +994,7 @@ impl Studio {
             playing: false,
             speed: 400.0,
             player_acc: 0.0,
+            references: Default::default(),
             undo: Vec::new(),
             redo: Vec::new(),
             redo_cleared: 0,
@@ -2552,6 +2554,7 @@ impl Studio {
         self.swatch_window(&ctx);
         self.share_window(&ctx);
         self.library_window(&ctx);
+        self.reference_window(&ctx);
         self.shape_window(&ctx);
         self.rotate_window(&ctx);
         self.trace_window(&ctx);
@@ -3685,6 +3688,7 @@ impl Studio {
             over,
             color32(self.doc.settings.cloth),
         );
+        self.paint_references(&painter, rect);
         if self.view_tools.grid {
             crate::view_tools::draw_grid(&painter, rect, &self.view);
         }
