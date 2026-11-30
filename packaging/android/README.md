@@ -137,3 +137,17 @@ remains pending.
   clean layer/sequence rendering. Physical stylus and resize/reorder
   ergonomics, narrow windows and all modifier/tool combinations need
   manual validation. Native file access is still pending.
+
+## Attached popups and docking gestures
+
+The default tablet interaction moves a popup by its header without removing
+its rail icon. Pull a rail icon into the canvas to detach its panel/tool
+group; closing a detached tool group restores its slot. Settings > General
+> Touch & Pen > Floating panels > Detach on header drag restores the
+alternative header-detaches behavior. Panel popup positions are saved in
+panels-tablet.json; tool menu positions are remembered for the session.
+The stitch toolbar can also be docked by dragging it back to the title bar.
+Verified by ADB screenshots: moving Layers and the Shapes popup retains the
+rail icon and leaves the canvas unchanged. 63 dock tests and 8 touch tests
+passed; direct tool-icon detachment and physical stylus ergonomics still
+need manual validation after the final adjustment.
