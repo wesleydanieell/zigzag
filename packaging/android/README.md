@@ -214,3 +214,31 @@ byte (3265 planned stitches, four colors, three trims). This is one
 design, not a blanket format or machine validation. Physical sewing,
 provider failure/restart, Place/raster import, and other formats need
 further tests. The original untitled document was left untouched.
+
+## Quick thread palette and paired EXP export
+
+The optional floating palette is available from View Options and the
+bottom status strip. It uses the design's distinct threads or the existing
+chart/user palette, with horizontal scrolling. A swatch applies to the
+current subjects as a single undoable edit; with no selection it sets the
+next drawing's color instead. The drawing thread and normalized palette
+placement are stored in the workspace layout. The palette is compact
+when the design contains few colors. Nine thread tests and the layout
+round-trip passed; palette rendering and recoloring were seen on the
+Redmi Pad 2. Final grip movement and physical stylus interactions need
+additional device testing.
+
+EXP now uses ACTION_OPEN_DOCUMENT_TREE. Both files are encoded in a
+private cache directory first, then created in the selected provider
+folder with a common unused basename. It does not truncate an existing
+pair, and attempts to remove only newly created documents on failure.
+Providers do not guarantee an atomic two-document transaction. This
+supersedes the previous EXP export restriction; the Android build passed,
+but paired export still needs a completed device/provider round-trip.
+
+The agent help click regression selected the wrong identically named
+menu; the test now locates the actual link by accessibility role and
+passes in isolation. The two existing text-fit failures are not fixed
+by widening all form labels: that introduces clipping in lettering.
+View-only rotation remains pending; its implementation must audit all
+canvas transforms, hit tests, bounds and overlays.
