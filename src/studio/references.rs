@@ -4,8 +4,8 @@ use crate::icons::Icon;
 use crate::theme;
 use eframe::egui::{self, Color32, Rect};
 use std::sync::Arc;
+use zigzag::document::references::ReferenceImage;
 use zigzag::i18n::tr;
-use zigzag::{document::references::ReferenceImage, geom::P};
 
 #[derive(Default)]
 pub(crate) struct ReferenceUi {
@@ -255,6 +255,7 @@ mod tests {
     use crate::app::History;
     use egui_kittest::{Harness, kittest::Queryable};
     use std::io::Cursor;
+    use zigzag::geom::P;
 
     fn png() -> Vec<u8> {
         let mut out = Cursor::new(Vec::new());
