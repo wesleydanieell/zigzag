@@ -1,0 +1,352 @@
+//! Embedded, non-sewing reference artwork. Coordinates are raw design units.
+use super::*;
+use base64::{Engine, engine::general_purpose::STANDARD};
+use std::{
+    io::{Cursor, Read},
+    sync::Arc,
+};
+
+pub const MAX_FILE_BYTES: usize = 8 * 1024 * 1024;
+pub const MAX_TOTAL_BYTES: usize = 24 * 1024 * 1024;
+pub const MAX_IMAGES: usize = 4;
+pub const MAX_PIXELS: u64 = 4 * 1024 * 1024;
+pub(super) const ATTR: &str = "data-zigzag-references";
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct ReferenceImage {
+    pub bytes: Arc<Vec<u8>>,
+    pub pixels: Arc<Vec<u8>>,
+    pub pixel_size: [usize; 2],
+    pub x: f64,
+    pub y: f64,
+    pub width: f64,
+    pub opacity: f64,
+    pub name: String,
+    pub visible: bool,
+}
+impl ReferenceImage {
+    pub fn decode(bytes: Vec<u8>) -> Result<Self> {
+        anyhow::ensure!(
+            !bytes.is_empty() && bytes.len() <= MAX_FILE_BYTES,
+            "reference image exceeds file size limit"
+        );
+        let mut reader = image::ImageReader::new(Cursor::new(&bytes)).with_guessed_format()?;
+        let mut limits = image::Limits::default();
+        limits.max_alloc = Some(MAX_PIXELS * 8);
+        limits.max_image_width = Some(4096);
+        limits.max_image_height = Some(4096);
+        reader.limits(limits);
+        let (w, h) = image::ImageReader::new(Cursor::new(&bytes))
+            .with_guessed_format()?
+            .into_dimensions()?;
+        anyhow::ensure!(
+            w > 0 && h > 0 && w <= 4096 && h <= 4096 && u64::from(w) * u64::from(h) <= MAX_PIXELS,
+            "reference image exceeds pixel limit"
+        );
+        let rgba = reader.decode()?.to_rgba8();
+        Ok(Self {
+            bytes: Arc::new(bytes),
+            pixels: Arc::new(rgba.into_raw()),
+            pixel_size: [w as usize, h as usize],
+            x: 0.,
+            y: 0.,
+            width: 500.,
+            opacity: 0.5,
+            name: String::new(),
+            visible: true,
+        })
+    }
+    pub fn height(&self) -> f64 {
+        self.width * self.pixel_size[1] as f64 / self.pixel_size[0] as f64
+    }
+    fn validate(&self) -> Result<()> {
+        anyhow::ensure!(
+            self.x.is_finite()
+                && self.y.is_finite()
+                && self.width.is_finite()
+                && self.width > 0.
+                && self.width <= 100000.
+                && self.x.abs() <= 100000.
+                && self.y.abs() <= 100000.
+                && self.opacity.is_finite()
+                && (0.0..=1.0).contains(&self.opacity),
+            "invalid reference image placement"
+        );
+        Ok(())
+    }
+}
+pub(super) fn read(xml: &str) -> Result<Vec<ReferenceImage>> {
+    if !xml.contains(ATTR) {
+        return Ok(Vec::new());
+    }
+    let doc = roxmltree::Document::parse(xml)?;
+    let mut out = Vec::new();
+    let nodes: Vec<_> = doc
+        .root_element()
+        .children()
+        .filter(|n| n.has_tag_name("metadata") && n.attribute(ATTR).is_some())
+        .collect();
+    anyhow::ensure!(nodes.len() <= 1, "duplicate reference metadata");
+    if let Some(n) = nodes.first() {
+        anyhow::ensure!(
+            n.attribute(ATTR) == Some("1"),
+            "unsupported reference metadata version"
+        );
+        let text = n.text().unwrap_or_default();
+        anyhow::ensure!(
+            text.len() <= MAX_TOTAL_BYTES * 2,
+            "reference metadata exceeds size limit"
+        );
+        let values: serde_json::Value = serde_json::from_str(text)?;
+        let rows = values
+            .as_array()
+            .ok_or_else(|| anyhow!("invalid reference metadata"))?;
+        anyhow::ensure!(rows.len() <= MAX_IMAGES, "too many reference images");
+        let mut total = 0;
+        for v in rows {
+            let bytes = STANDARD.decode(
+                v["data"]
+                    .as_str()
+                    .ok_or_else(|| anyhow!("missing reference data"))?,
+            )?;
+            total += bytes.len();
+            anyhow::ensure!(
+                total <= MAX_TOTAL_BYTES,
+                "reference images exceed total size limit"
+            );
+            let mut r = ReferenceImage::decode(bytes)?;
+            let number = |k: &str| {
+                v[k].as_f64()
+                    .ok_or_else(|| anyhow!("invalid reference placement"))
+            };
+            r.x = number("x")?;
+            r.y = number("y")?;
+            r.width = number("width")?;
+            r.opacity = number("opacity")?;
+            r.name = v["name"]
+                .as_str()
+                .unwrap_or_default()
+                .chars()
+                .take(160)
+                .collect();
+            r.visible = v["visible"].as_bool().unwrap_or(true);
+            r.validate()?;
+            out.push(r);
+        }
+    }
+    Ok(out)
+}
+/// Keep the encoded images out of the live SVG string and undo copies.
+pub(super) fn strip(xml: &str) -> Result<String> {
+    let doc = roxmltree::Document::parse(xml)?;
+    let range = doc
+        .root_element()
+        .children()
+        .find(|n| n.has_tag_name("metadata") && n.attribute(ATTR).is_some())
+        .map(|n| n.range());
+    let mut out = xml.to_owned();
+    if let Some(range) = range {
+        out.replace_range(range, "");
+    }
+    Ok(out)
+}
+
+pub(super) fn write(mut xml: String, refs: &[ReferenceImage]) -> Result<String> {
+    if refs.is_empty() {
+        return Ok(xml);
+    }
+    let rows: Vec<_> = refs
+        .iter()
+        .map(|r| {
+            serde_json::json!({
+                "data": STANDARD.encode(r.bytes.as_slice()), "x":r.x, "y":r.y,
+                "width":r.width, "opacity":r.opacity, "name":r.name, "visible":r.visible
+            })
+        })
+        .collect();
+    let metadata = format!(
+        "<metadata xmlns=\"http://www.w3.org/2000/svg\" {ATTR}=\"1\">{}</metadata>",
+        super::xml_escape(&serde_json::to_string(&rows)?)
+    );
+    let doc = roxmltree::Document::parse(&xml)?;
+    let root = doc.root_element();
+    if xml[..root.range().end].ends_with("/>") {
+        let end = root.range().end;
+        let qname = xml[root.range().start + 1..end]
+            .split(|c: char| c.is_whitespace() || c == '/' || c == '>')
+            .next()
+            .unwrap_or("svg");
+        let closing = format!(">{metadata}</{qname}>");
+        xml.replace_range(end - 2..end, &closing);
+    } else {
+        let at = xml[..root.range().end]
+            .rfind("</")
+            .ok_or_else(|| anyhow!("missing SVG closing tag"))?;
+        xml.insert_str(at, &metadata);
+    }
+    Ok(xml)
+}
+
+impl Document {
+    pub fn import_reference(&mut self, path: &Path) -> Result<()> {
+        let mut bytes = Vec::new();
+        std::fs::File::open(path)?
+            .take((MAX_FILE_BYTES + 1) as u64)
+            .read_to_end(&mut bytes)?;
+        let name = path
+            .file_name()
+            .map(|n| n.to_string_lossy().chars().take(160).collect())
+            .unwrap_or_default();
+        self.add_named_reference(bytes, name)
+    }
+    pub fn add_reference(&mut self, bytes: Vec<u8>) -> Result<()> {
+        self.add_named_reference(bytes, String::new())
+    }
+    fn add_named_reference(&mut self, bytes: Vec<u8>, name: String) -> Result<()> {
+        anyhow::ensure!(
+            self.references.len() < MAX_IMAGES
+                && self.references.iter().map(|r| r.bytes.len()).sum::<usize>() + bytes.len()
+                    <= MAX_TOTAL_BYTES,
+            "reference image limit exceeded"
+        );
+        let mut r = ReferenceImage::decode(bytes)?;
+        r.name = name;
+        let (w, h) = self.settings.hoop;
+        r.width = (w * 10.).min(h * 10. * r.pixel_size[0] as f64 / r.pixel_size[1] as f64) * 0.8;
+        r.x = self.offset.x - r.width / 2.;
+        r.y = self.offset.y - r.height() / 2.;
+        let mut refs = self.references.clone();
+        refs.push(r);
+        self.set_references(refs)
+    }
+    pub fn set_references(&mut self, refs: Vec<ReferenceImage>) -> Result<()> {
+        anyhow::ensure!(
+            refs.len() <= MAX_IMAGES
+                && refs.iter().map(|r| r.bytes.len()).sum::<usize>() <= MAX_TOTAL_BYTES,
+            "reference image limit exceeded"
+        );
+        for r in &refs {
+            r.validate()?;
+        }
+        if refs != self.references {
+            self.references = refs;
+            self.rev = next_rev();
+        }
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    pub fn png() -> Vec<u8> {
+        let mut out = Cursor::new(Vec::new());
+        image::RgbaImage::from_pixel(4, 2, image::Rgba([255, 20, 30, 255]))
+            .write_to(&mut out, image::ImageFormat::Png)
+            .unwrap();
+        out.into_inner()
+    }
+    #[test]
+    fn import_save_reopen_keeps_raw_coordinates_and_plan() {
+        let mut d = Document::from_svg(r#"<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm"><path d="M100 100L120 110" fill="none" stroke="red"/></svg>"#, "test", None).unwrap();
+        let before = d.clone();
+        let plan = format!("{:?}", d.plan());
+        d.add_reference(png()).unwrap();
+        assert_eq!(format!("{:?}", d.shapes), format!("{:?}", before.shapes));
+        assert_eq!(format!("{:?}", d.plan()), plan);
+        assert_eq!(d.xml, before.xml);
+        assert!(Arc::ptr_eq(
+            &d.references[0].pixels,
+            &d.clone().references[0].pixels
+        ));
+        for ext in ["pes", "dst"] {
+            assert_eq!(
+                crate::formats::write_format(&before.plan(), ext).unwrap(),
+                crate::formats::write_format(&d.plan(), ext).unwrap(),
+            );
+        }
+        let mut refs = d.references.clone();
+        refs[0].x += 25.;
+        refs[0].width = 300.;
+        refs[0].opacity = 0.7;
+        refs[0].visible = false;
+        refs[0].name = "A & B.png".into();
+        d.set_references(refs).unwrap();
+        let path =
+            std::env::temp_dir().join(format!("zigzag-reference-{}.svg", std::process::id()));
+        d.save(Some(&path)).unwrap();
+        let mut reopened = Document::open(&path).unwrap();
+        reopened.name = before.name.clone();
+        std::fs::remove_file(path).unwrap();
+        assert_eq!(reopened.references[0].bytes, d.references[0].bytes);
+        assert_eq!(
+            reopened.references[0].x - reopened.offset.x,
+            d.references[0].x - d.offset.x
+        );
+        assert_eq!(reopened.references[0].width, 300.);
+        assert_eq!(reopened.references[0].opacity, 0.7);
+        assert!(!reopened.references[0].visible);
+        assert_eq!(reopened.references[0].name, "A & B.png");
+        assert!(!d.xml.contains(ATTR));
+        assert!(!reopened.xml.contains(ATTR));
+        assert_eq!(format!("{:?}", reopened.plan()), plan);
+        for ext in ["pes", "dst"] {
+            assert_eq!(
+                crate::formats::write_format(&before.plan(), ext).unwrap(),
+                crate::formats::write_format(&reopened.plan(), ext).unwrap(),
+            );
+        }
+        assert!(!d.to_svg().unwrap().contains("<image"));
+    }
+    #[test]
+    fn reference_only_reopens_at_same_position() {
+        let mut d = Document::empty();
+        d.add_reference(png()).unwrap();
+        let reopened = Document::from_svg(&d.to_svg().unwrap(), "test", None).unwrap();
+        assert_eq!(
+            d.references[0].x - d.offset.x,
+            reopened.references[0].x - reopened.offset.x
+        );
+        assert!(reopened.shapes.is_empty());
+    }
+    #[test]
+    fn resizing_hoop_keeps_reference_position_and_proportions() {
+        let mut d = Document::empty();
+        d.add_reference(png()).unwrap();
+        let x = d.references[0].x - d.offset.x;
+        let y = d.references[0].y - d.offset.y;
+        let width = d.references[0].width;
+        d.settings.hoop = (180., 130.);
+        let reopened = Document::from_svg(&d.to_svg().unwrap(), "test", None).unwrap();
+        d.sync().unwrap();
+        for doc in [&d, &reopened] {
+            assert_eq!(doc.references[0].x - doc.offset.x, x);
+            assert_eq!(doc.references[0].y - doc.offset.y, y);
+            assert_eq!(doc.references[0].width, width);
+        }
+    }
+
+    #[test]
+    fn invalid_images_and_limits_are_atomic() {
+        let mut d = Document::empty();
+        let xml = d.xml.clone();
+        assert!(d.add_reference(vec![0; 100]).is_err());
+        assert!(d.add_reference(vec![0; MAX_FILE_BYTES + 1]).is_err());
+        assert_eq!(d.xml, xml);
+        for _ in 0..MAX_IMAGES {
+            d.add_reference(png()).unwrap();
+        }
+        let xml = d.xml.clone();
+        assert!(d.add_reference(png()).is_err());
+        assert_eq!(d.xml, xml);
+        let mut refs = d.references.clone();
+        refs[0].width = f64::NAN;
+        assert!(d.set_references(refs).is_err());
+        assert_eq!(d.xml, xml);
+        let mut bytes = Cursor::new(Vec::new());
+        image::RgbaImage::new(4096, 1025)
+            .write_to(&mut bytes, image::ImageFormat::Png)
+            .unwrap();
+        assert!(ReferenceImage::decode(bytes.into_inner()).is_err());
+    }
+}

@@ -23,6 +23,7 @@ mod lettering;
 mod pathfinder;
 mod paths;
 mod simplify;
+pub mod references;
 pub use build::Face;
 pub use cleanup::{CleanUp, CleanUpReport};
 pub use edit::Fragment;
@@ -295,6 +296,7 @@ pub struct Document {
     pub offset: P,
     pub shapes: Vec<Shape>,
     pub settings: Settings,
+    pub references: Vec<references::ReferenceImage>,
     /// Parts removed from elements that still have another part.
     removed_parts: HashSet<(String, Part)>,
     next_uid: usize,
@@ -404,6 +406,12 @@ impl Document {
 
     /// Load SVG text, centering its artwork on the hoop.
     pub fn from_svg(xml: &str, name: &str, path: Option<PathBuf>) -> Result<Document> {
+        let references = references::read(xml)?;
+        let stripped;
+        let xml = if xml.contains(references::ATTR) {
+            stripped = references::strip(xml)?;
+            &stripped
+        } else { xml };
         let (xml, _) = prepare_ids(xml, &mut 0)?;
         let settings = root_settings(&xml);
         // (What's added from here on is numbered after what's in the file.)
@@ -415,6 +423,7 @@ impl Document {
             offset: P::default(),
             shapes: Vec::new(),
             settings,
+            references,
             removed_parts: HashSet::new(),
             next_uid: 0,
             next_group,
@@ -436,6 +445,10 @@ impl Document {
             let c = b.center();
             d.offset = P::new(c.x.round(), c.y.round());
             translate(&mut d.shapes, -d.offset);
+        }
+        if b.is_empty() && !d.references.is_empty() {
+            let ts = d.root_transform()?;
+            d.offset = P::new((ts[4] * PX_TO_UNITS).round(), (ts[5] * PX_TO_UNITS).round());
         }
         d.adopt_foreign_lettering()?;
         Ok(d)
@@ -569,11 +582,15 @@ impl Document {
         let before = self.root_transform()?;
         self.xml = xml;
         let after = self.root_transform()?;
-        self.offset = self.offset
-            + P::new(
-                ((after[4] - before[4]) * PX_TO_UNITS).round(),
-                ((after[5] - before[5]) * PX_TO_UNITS).round(),
-            );
+        let shift = P::new(
+            ((after[4] - before[4]) * PX_TO_UNITS).round(),
+            ((after[5] - before[5]) * PX_TO_UNITS).round(),
+        );
+        self.offset = self.offset + shift;
+        for reference in &mut self.references {
+            reference.x += shift.x;
+            reference.y += shift.y;
+        }
         self.removed_parts = self
             .removed_parts
             .iter()
@@ -629,7 +646,12 @@ impl Document {
 
     /// The SVG with every object's settings written into its id.
     pub fn to_svg(&self) -> Result<String> {
-        Ok(self.render_xml()?.0)
+        if self.references.is_empty() {
+            return Ok(self.render_xml()?.0);
+        }
+        let mut doc = self.clone();
+        doc.sync()?;
+        references::write(doc.xml, &doc.references)
     }
 
     pub fn save(&mut self, path: Option<&Path>) -> Result<PathBuf> {
@@ -638,7 +660,11 @@ impl Document {
             None => bail!("no file name yet; use Save As"),
         };
         self.sync()?;
-        std::fs::write(&path, &self.xml).with_context(|| format!("writing {}", path.display()))?;
+        if self.references.is_empty() {
+            std::fs::write(&path, &self.xml)
+        } else {
+            std::fs::write(&path, references::write(self.xml.clone(), &self.references)?)
+        }.with_context(|| format!("writing {}", path.display()))?;
         if self.path.as_deref() != Some(path.as_path()) {
             self.name = path
                 .file_stem()
