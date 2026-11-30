@@ -607,7 +607,7 @@ msgstr "Problèmes"
 msgid "Stitch"
 msgstr "Point"
 
-#: src/studio/app.rs src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock.rs
 msgid "Transform"
 msgstr "Transformation"
 
@@ -5553,6 +5553,18 @@ msgid "Couldn't join the paths: {error}"
 msgstr "Impossible de joindre les tracés : {error}"
 
 #: src/studio/references.rs
+msgid "Keep changes to the reference image?"
+msgstr "Conserver les modifications de l’image de référence ?"
+
+#: src/studio/references.rs src/studio/share.rs
+msgid "Keep"
+msgstr "Garder"
+
+#: src/studio/references.rs
+msgid "Discard Changes"
+msgstr "Ignorer les modifications"
+
+#: src/studio/references.rs
 msgid "Reference Selection"
 msgstr "Sélection de référence"
 
@@ -6923,10 +6935,6 @@ msgstr "La page du dessin"
 #: src/studio/share.rs
 msgid "Delete it from zigzag.diy?"
 msgstr "Le supprimer de zigzag.diy ?"
-
-#: src/studio/share.rs
-msgid "Keep"
-msgstr "Garder"
 
 #: src/studio/share.rs
 msgid "Sharing…"

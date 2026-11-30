@@ -2568,6 +2568,7 @@ impl Studio {
         self.shape_window(&ctx);
         self.rotate_window(&ctx);
         self.trace_window(&ctx);
+        self.reference_leave_prompt(&ctx);
         self.close_prompt(&ctx);
         self.quit_prompt(&ctx);
         self.settings_window(&ctx);
@@ -2638,6 +2639,7 @@ impl Studio {
     }
 
     fn shortcuts(&mut self, ctx: &egui::Context) {
+        if self.reference_leaving() { return; }
         if (self.picker.is_some()
             || self.layout.offset_dialog.is_some()
             || self.previewing()
@@ -2664,6 +2666,7 @@ impl Studio {
                 let redo = ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND | egui::Modifiers::SHIFT, Key::Z) || i.consume_key(egui::Modifiers::COMMAND, Key::Y));
                 let undo = !redo && ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, Key::Z));
                 if redo || undo { self.reference_history(redo); }
+                else { self.action_shortcuts(ctx); }
             }
             return;
         }

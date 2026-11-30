@@ -607,7 +607,7 @@ msgstr "Problemy"
 msgid "Stitch"
 msgstr "Ścieg"
 
-#: src/studio/app.rs src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock.rs
 msgid "Transform"
 msgstr "Przekształć"
 
@@ -5619,6 +5619,18 @@ msgid "Couldn't join the paths: {error}"
 msgstr "Nie można połączyć ścieżek: {error}"
 
 #: src/studio/references.rs
+msgid "Keep changes to the reference image?"
+msgstr "Zachować zmiany obrazu odniesienia?"
+
+#: src/studio/references.rs src/studio/share.rs
+msgid "Keep"
+msgstr "Zachowaj"
+
+#: src/studio/references.rs
+msgid "Discard Changes"
+msgstr "Odrzuć zmiany"
+
+#: src/studio/references.rs
 msgid "Reference Selection"
 msgstr "Wybór obrazu odniesienia"
 
@@ -7002,10 +7014,6 @@ msgstr "Strona projektu"
 #: src/studio/share.rs
 msgid "Delete it from zigzag.diy?"
 msgstr "Usunąć go z zigzag.diy?"
-
-#: src/studio/share.rs
-msgid "Keep"
-msgstr "Zachowaj"
 
 #: src/studio/share.rs
 msgid "Sharing…"

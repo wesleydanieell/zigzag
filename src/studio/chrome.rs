@@ -237,14 +237,11 @@ impl Studio {
             for (t, label, key) in TOOLS {
                 if t == Tool::Select {
                     let active = self.transforming_reference();
-                    ui.add_enabled_ui(!self.reference_has_draft(), |ui| {
-                        if icon_button(ui, Icon::Select, trc("tool", label), self.tool == t && !active, 30.).on_hover_text(format!("{} ({})",trc("tool",label),key.name())).clicked() {
-                            self.cancel_reference_edit();
-                            self.set_tool(t);
-                        }
-                    });
+                    if icon_button(ui, Icon::Select, trc("tool", label), self.tool == t && !active, 30.0)
+                        .on_hover_text(format!("{} ({})",trc("tool",label),key.name())).clicked() {
+                        self.set_tool(t);
+                    }
                     self.reference_cursor_button(ui);
-                    if active { ui.disable(); }
                     continue;
                 }
                 // Groups: the Pen's (Pen, Add / Delete Anchor Point, Anchor
@@ -271,7 +268,7 @@ impl Studio {
                             ui,
                             Icon::RotateTool,
                             trc("tool", "Rotate"),
-                            self.tool == Tool::Rotate,
+                            self.tool == Tool::Rotate && !self.editing_reference(),
                             30.0,
                         )
                         .on_hover_text(format!("{} (Shift+R)", trc("tool", "Rotate")));
@@ -280,7 +277,7 @@ impl Studio {
                         }
                         // A double-click on the tool: its dialog, as in
                         // VectorCraft and Illustrator.
-                        if r.double_clicked() {
+                        if r.double_clicked() && !self.editing_reference() {
                             self.open_rotate_dialog(None);
                         }
                         self.group_button(ui, crate::flyout::Group::Build);
@@ -306,7 +303,7 @@ impl Studio {
                 } else {
                     format!("{label} ({})", key.name())
                 };
-                let r = icon_button(ui, icon, label, self.tool == t, 30.0).on_hover_text(tip);
+                let r = icon_button(ui, icon, label, self.tool == t && !self.editing_reference(), 30.0).on_hover_text(tip);
                 if r.clicked() {
                     self.set_tool(t);
                 }
@@ -324,7 +321,7 @@ impl Studio {
             ui.add_space(10.0);
             use crate::threads::SelThread;
             let thread = self.selection_thread();
-            let sense = if thread == SelThread::None {
+            let sense = if self.editing_reference() || thread == SelThread::None {
                 Sense::hover()
             } else {
                 Sense::click()

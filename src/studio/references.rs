@@ -1,5 +1,5 @@
 //! References have their own editor and never participate in canvas hit testing.
-use crate::app::Studio;
+use crate::app::{Studio, Tool};
 use crate::icons::Icon;
 use crate::theme;
 use eframe::egui::{self, Color32, Rect};
@@ -17,6 +17,7 @@ pub(crate) struct ReferenceUi {
     redo: Vec<ReferenceImage>,
     pending: Option<ReferenceImage>,
     drag: Option<ReferenceDrag>,
+    leave_for: Option<Tool>,
 }
 struct Edit {
     revision: u64,
@@ -152,6 +153,7 @@ impl Studio {
         self.references.undo.clear();
         self.references.redo.clear();
         self.references.pending = None;
+        self.references.leave_for = None;
     }
 
     fn push_reference_undo(&mut self, base: ReferenceImage) {
@@ -193,8 +195,84 @@ impl Studio {
         }
     }
 
-    pub(crate) fn reference_has_draft(&self) -> bool {
-        self.references.edit.is_some()
+    /// All ordinary tool switches use this gate, including the flyouts and keys.
+    pub(crate) fn leave_reference_for(&mut self, tool: Tool) -> bool {
+        if !self.editing_reference() {
+            return true;
+        }
+        if self.references.leave_for.is_some() {
+            return false;
+        }
+        if self.references.edit.as_ref().is_some_and(|e| {
+            e.revision == self.doc.rev()
+                && self
+                    .doc
+                    .references
+                    .get(e.index)
+                    .is_some_and(|r| r != &e.image)
+        }) {
+            self.references.leave_for = Some(tool);
+            self.references.drag = None;
+            false
+        } else {
+            self.cancel_reference_edit();
+            true
+        }
+    }
+
+    pub(crate) fn reference_leave_prompt(&mut self, ctx: &egui::Context) {
+        let Some(tool) = self.references.leave_for else {
+            return;
+        };
+        let mut choice = None;
+        let modal = crate::dialog::show(
+            ctx,
+            egui::Id::unique("reference-leave"),
+            crate::dialog::Place::Center,
+            |ui| {
+                crate::dialog::heading(ui, tr("Keep changes to the reference image?"));
+                crate::dialog::buttons(ui, |ui| {
+                    if crate::dialog::primary(ui, tr("Keep"), true).clicked() {
+                        choice = Some(Some(true));
+                    }
+                    if crate::dialog::secondary(ui, tr("Cancel")).clicked() {
+                        choice = Some(None);
+                    }
+                    crate::dialog::apart(ui, |ui| {
+                        if crate::dialog::secondary(ui, tr("Discard Changes")).clicked() {
+                            choice = Some(Some(false));
+                        }
+                    });
+                });
+            },
+        );
+        if modal.should_close() {
+            choice = choice.or(Some(None));
+        }
+        if let Some(choice) = choice {
+            self.references.leave_for = None;
+            if let Some(keep) = choice {
+                if keep && let Some(e) = self.references.edit.as_ref() {
+                    if e.revision != self.doc.rev() || e.index >= self.doc.references.len() {
+                        self.cancel_reference_edit();
+                        self.set_tool(tool);
+                        return;
+                    }
+                    let mut refs = self.doc.references.clone();
+                    refs[e.index] = e.image.clone();
+                    if let Err(err) = self.structural(|d| d.set_references(refs)) {
+                        self.status = err.to_string();
+                        return;
+                    }
+                }
+                self.cancel_reference_edit();
+                self.set_tool(tool);
+            }
+        }
+    }
+
+    pub(crate) fn reference_leaving(&self) -> bool {
+        self.references.leave_for.is_some()
     }
 
     pub(crate) fn transforming_reference(&self) -> bool {
@@ -224,8 +302,11 @@ impl Studio {
                 self.call_off_gesture();
                 self.references.cursor = true;
                 self.dock.reveal(crate::dock::PanelId::Transform);
-            } else if self.references.edit.is_none() {
-                self.cancel_reference_edit();
+                if self.doc.references.len() == 1 {
+                    self.begin_reference_edit(0);
+                }
+            } else {
+                self.set_tool(Tool::Select);
             }
         }
     }
@@ -253,6 +334,9 @@ impl Studio {
     }
 
     pub(crate) fn reference_canvas_input(&mut self, resp: &egui::Response, rect: Rect) {
+        if self.reference_leaving() {
+            return;
+        }
         if self.references.edit.is_none() {
             if resp.clicked_by(egui::PointerButton::Primary)
                 && let Some(pos) = resp.interact_pointer_pos()
@@ -812,7 +896,7 @@ mod tests {
         assert_eq!(h.state().dock.order, order);
         assert_eq!(h.state().dock.place, places);
         assert_eq!((h.state().dock.left, h.state().dock.right), sides);
-        assert!(h.state().references.edit.is_none());
+        assert!(h.state().references.edit.is_some());
         let at = h
             .state()
             .view
@@ -924,6 +1008,61 @@ mod tests {
         h.run_steps(3);
         assert!(!h.state().editing_reference());
         assert_eq!(h.state().dock.place, places);
+    }
+
+    #[test]
+    fn switching_tools_asks_only_for_changed_references() {
+        let mut s = Studio::with_file(None, None);
+        s.structural(|d| d.add_reference(png())).unwrap();
+        let before = s.doc.to_svg().unwrap();
+        let mut h = Harness::builder()
+            .with_size(egui::vec2(1400., 900.))
+            .build_ui_state(|ui, s: &mut Studio| s.frame(ui), s);
+        h.run_steps(4);
+        h.get_by_label("Reference Selection").click();
+        h.run_steps(3);
+        assert!(h.state().references.edit.is_some());
+        h.get_by_label("Select").click();
+        h.run_steps(3);
+        assert!(!h.state().editing_reference());
+        assert!(!h.state().reference_leaving());
+        h.get_by_label("Reference Selection").click();
+        h.run_steps(3);
+        h.state_mut().references.edit.as_mut().unwrap().image.x += 42.;
+        h.get_by_label("Pen").click();
+        h.run_steps(3);
+        assert!(h.state().reference_leaving());
+        assert_eq!(h.state().doc.to_svg().unwrap(), before);
+        // Escape in the confirmation continues editing, not discarding the draft.
+        h.key_press(egui::Key::Escape);
+        h.run_steps(3);
+        assert!(!h.state().reference_leaving());
+        assert!(h.state().editing_reference());
+        assert_eq!(
+            h.state().references.edit.as_ref().unwrap().image.x,
+            h.state().doc.references[0].x + 42.
+        );
+        h.get_by_label("Pen").click();
+        h.run_steps(3);
+        h.get_by_label("Discard Changes").click();
+        h.run_steps(3);
+        assert!(!h.state().editing_reference());
+        assert_eq!(h.state().tool, Tool::Pen);
+        assert_eq!(h.state().doc.to_svg().unwrap(), before);
+        h.get_by_label("Reference Selection").click();
+        h.run_steps(3);
+        h.state_mut().references.edit.as_mut().unwrap().image.x += 42.;
+        h.key_press(egui::Key::V);
+        h.run_steps(3);
+        assert!(h.state().reference_leaving());
+        h.get_by_label("Keep").click();
+        h.run_steps(3);
+        assert!(!h.state().editing_reference());
+        assert_eq!(h.state().tool, Tool::Select);
+        assert_ne!(h.state().doc.to_svg().unwrap(), before);
+        assert_eq!(h.state().undo.len(), 2);
+        assert!(h.state_mut().apply_history(History::Undo));
+        assert_eq!(h.state().doc.to_svg().unwrap(), before);
     }
 
     #[test]

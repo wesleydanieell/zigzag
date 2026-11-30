@@ -604,7 +604,7 @@ msgstr ""
 msgid "Stitch"
 msgstr ""
 
-#: src/studio/app.rs src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock.rs
 msgid "Transform"
 msgstr ""
 
@@ -5550,6 +5550,18 @@ msgid "Couldn't join the paths: {error}"
 msgstr ""
 
 #: src/studio/references.rs
+msgid "Keep changes to the reference image?"
+msgstr ""
+
+#: src/studio/references.rs src/studio/share.rs
+msgid "Keep"
+msgstr ""
+
+#: src/studio/references.rs
+msgid "Discard Changes"
+msgstr ""
+
+#: src/studio/references.rs
 msgid "Reference Selection"
 msgstr ""
 
@@ -6919,10 +6931,6 @@ msgstr ""
 
 #: src/studio/share.rs
 msgid "Delete it from zigzag.diy?"
-msgstr ""
-
-#: src/studio/share.rs
-msgid "Keep"
 msgstr ""
 
 #: src/studio/share.rs

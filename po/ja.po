@@ -607,7 +607,7 @@ msgstr "問題"
 msgid "Stitch"
 msgstr "ステッチ"
 
-#: src/studio/app.rs src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock.rs
 msgid "Transform"
 msgstr "変形"
 
@@ -5487,6 +5487,18 @@ msgid "Couldn't join the paths: {error}"
 msgstr "パスを連結できませんでした：{error}"
 
 #: src/studio/references.rs
+msgid "Keep changes to the reference image?"
+msgstr "参照画像への変更を保持しますか？"
+
+#: src/studio/references.rs src/studio/share.rs
+msgid "Keep"
+msgstr "残す"
+
+#: src/studio/references.rs
+msgid "Discard Changes"
+msgstr "変更を破棄"
+
+#: src/studio/references.rs
 msgid "Reference Selection"
 msgstr "参照画像選択"
 
@@ -6844,10 +6856,6 @@ msgstr "デザインのページ"
 #: src/studio/share.rs
 msgid "Delete it from zigzag.diy?"
 msgstr "zigzag.diy から削除しますか？"
-
-#: src/studio/share.rs
-msgid "Keep"
-msgstr "残す"
 
 #: src/studio/share.rs
 msgid "Sharing…"

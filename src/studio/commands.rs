@@ -803,7 +803,7 @@ impl Studio {
             return match a {
                 Action::Undo => self.reference_can_history(false),
                 Action::Redo => self.reference_can_history(true),
-                Action::Panel(_) => true,
+                Action::Panel(_) | Action::Tool(_) => true,
                 _ => false,
             };
         }
@@ -888,7 +888,7 @@ impl Studio {
             return match a {
                 Action::Undo => self.reference_can_history(false),
                 Action::Redo => self.reference_can_history(true),
-                Action::Panel(_) => true,
+                Action::Panel(_) | Action::Tool(_) => true,
                 _ => false,
             };
         }
@@ -1036,6 +1036,7 @@ impl Studio {
                 Action::Undo => self.reference_history(false),
                 Action::Redo => self.reference_history(true),
                 Action::Panel(p) => self.dock.toggle(p),
+                Action::Tool(t) => self.set_tool(t),
                 _ => {}
             }
             return;
@@ -1296,6 +1297,7 @@ impl Studio {
     }
 
     pub fn set_tool(&mut self, t: Tool) {
+        if !self.leave_reference_for(t) { return; }
         if t != self.tool {
             self.auto_hide_agent();
         }

@@ -607,7 +607,7 @@ msgstr "Sorunlar"
 msgid "Stitch"
 msgstr "Dikiş"
 
-#: src/studio/app.rs src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock.rs
 msgid "Transform"
 msgstr "Dönüştür"
 
@@ -5553,6 +5553,18 @@ msgid "Couldn't join the paths: {error}"
 msgstr "Yollar birleştirilemedi: {error}"
 
 #: src/studio/references.rs
+msgid "Keep changes to the reference image?"
+msgstr "Referans görselindeki değişiklikler korunsun mu?"
+
+#: src/studio/references.rs src/studio/share.rs
+msgid "Keep"
+msgstr "Tut"
+
+#: src/studio/references.rs
+msgid "Discard Changes"
+msgstr "Değişiklikleri at"
+
+#: src/studio/references.rs
 msgid "Reference Selection"
 msgstr "Referans seçimi"
 
@@ -6923,10 +6935,6 @@ msgstr "Tasarımın sayfası"
 #: src/studio/share.rs
 msgid "Delete it from zigzag.diy?"
 msgstr "zigzag.diy’den silinsin mi?"
-
-#: src/studio/share.rs
-msgid "Keep"
-msgstr "Tut"
 
 #: src/studio/share.rs
 msgid "Sharing…"

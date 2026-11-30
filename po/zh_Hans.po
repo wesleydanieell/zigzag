@@ -607,7 +607,7 @@ msgstr "问题"
 msgid "Stitch"
 msgstr "针迹"
 
-#: src/studio/app.rs src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock.rs
 msgid "Transform"
 msgstr "变换"
 
@@ -5487,6 +5487,18 @@ msgid "Couldn't join the paths: {error}"
 msgstr "无法连接路径：{error}"
 
 #: src/studio/references.rs
+msgid "Keep changes to the reference image?"
+msgstr "保留对参考图像的更改？"
+
+#: src/studio/references.rs src/studio/share.rs
+msgid "Keep"
+msgstr "保留"
+
+#: src/studio/references.rs
+msgid "Discard Changes"
+msgstr "放弃更改"
+
+#: src/studio/references.rs
 msgid "Reference Selection"
 msgstr "参考图选择"
 
@@ -6844,10 +6856,6 @@ msgstr "图案页面"
 #: src/studio/share.rs
 msgid "Delete it from zigzag.diy?"
 msgstr "要从 zigzag.diy 删除它吗？"
-
-#: src/studio/share.rs
-msgid "Keep"
-msgstr "保留"
 
 #: src/studio/share.rs
 msgid "Sharing…"

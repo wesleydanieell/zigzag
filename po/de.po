@@ -607,7 +607,7 @@ msgstr "Probleme"
 msgid "Stitch"
 msgstr "Stich"
 
-#: src/studio/app.rs src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock.rs
 msgid "Transform"
 msgstr "Transformieren"
 
@@ -5553,6 +5553,18 @@ msgid "Couldn't join the paths: {error}"
 msgstr "Die Pfade konnten nicht verbunden werden: {error}"
 
 #: src/studio/references.rs
+msgid "Keep changes to the reference image?"
+msgstr "Änderungen am Referenzbild behalten?"
+
+#: src/studio/references.rs src/studio/share.rs
+msgid "Keep"
+msgstr "Behalten"
+
+#: src/studio/references.rs
+msgid "Discard Changes"
+msgstr "Änderungen verwerfen"
+
+#: src/studio/references.rs
 msgid "Reference Selection"
 msgstr "Referenzauswahl"
 
@@ -6923,10 +6935,6 @@ msgstr "Die Seite des Designs"
 #: src/studio/share.rs
 msgid "Delete it from zigzag.diy?"
 msgstr "Von zigzag.diy löschen?"
-
-#: src/studio/share.rs
-msgid "Keep"
-msgstr "Behalten"
 
 #: src/studio/share.rs
 msgid "Sharing…"
