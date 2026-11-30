@@ -292,3 +292,32 @@ The current full Android build was installed and launched on Redmi Pad 2.
 Desktop regression tests use the original root dependency lock; physical
 stylus tests, other desktop operating systems, view rotation and further
 separation of dock/touch policy remain open.
+
+### Further platform isolation
+
+The Android contact recognizer now lives in src/studio/touch/tablet.rs;
+non-Android builds use the pre-existing touch navigation implementation.
+The first accepted pan applies the entire movement since both fingers
+landed, rather than dropping the small movements while a potential tap
+is being recognized. Adding/removing a contact rebases the centroid.
+Focus loss discards pending gestures rather than replaying stale input.
+The 12 touch tests pass, including the new pan regression.
+
+### View rotation implementation boundary
+
+Do not apply a document/object rotation to implement a camera gesture.
+A future camera angle must be transient view state, independent of the
+document, plan, undo history and exported machine bytes. The current
+view maps design coordinates to screen points with uniform scale and
+translation. An angle requires the same forward/inverse transform in:
+
+- CPU cached stitch meshes (cache origin/style and moved-block affine);
+- GPU stitch uniforms in both renderers (compose camera and object affine);
+- hoop/background images, rulers and grid, and isolation/sewing masks;
+- selection handle geometry, hit testing and marquee, shape/pen/node tools;
+- pan/zoom/fit around an anchored finger centroid, with a reset to zero.
+
+The current viewport is still axis aligned. Do not enable a rotation
+gesture before those consumers are coherent and tested; a rotated
+rendering alone would make selection/resize inaccurate. Keep the gesture
+and controls Android-specific, and the zero-angle desktop path unchanged.
