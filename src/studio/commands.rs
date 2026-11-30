@@ -799,6 +799,14 @@ impl Studio {
     }
 
     pub fn action_enabled_with(&self, a: Action, ms: &MenuState) -> bool {
+        if self.editing_reference() {
+            return match a {
+                Action::Undo => self.reference_can_history(false),
+                Action::Redo => self.reference_can_history(true),
+                Action::Panel(_) => true,
+                _ => false,
+            };
+        }
         let has_sel = ms.has_sel;
         let has_design = ms.has_design;
         match a {
@@ -876,6 +884,14 @@ impl Studio {
     }
 
     pub fn action_enabled(&self, a: Action) -> bool {
+        if self.editing_reference() {
+            return match a {
+                Action::Undo => self.reference_can_history(false),
+                Action::Redo => self.reference_can_history(true),
+                Action::Panel(_) => true,
+                _ => false,
+            };
+        }
         let has_sel = self.has_selection();
         let has_design = !self.design.blocks.is_empty();
         match a {
@@ -1015,7 +1031,16 @@ impl Studio {
     pub fn run_action(&mut self, a: Action) {
         // An Open / Save panel is up (a sheet, on macOS, which leaves the
         // menu bar live): the window waits for it.
-        if self.editing_reference() || self.file_dialog_open() || !self.action_enabled(a) {
+        if self.editing_reference() {
+            match a {
+                Action::Undo => self.reference_history(false),
+                Action::Redo => self.reference_history(true),
+                Action::Panel(p) => self.dock.toggle(p),
+                _ => {}
+            }
+            return;
+        }
+        if self.file_dialog_open() || !self.action_enabled(a) {
             return;
         }
         let c = self.selection_bounds().center();

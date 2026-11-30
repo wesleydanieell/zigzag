@@ -13,6 +13,9 @@ pub(crate) struct ReferenceUi {
     textures: Vec<(Arc<Vec<u8>>, egui::TextureHandle)>,
     proportional: bool,
     cursor: bool,
+    undo: Vec<ReferenceImage>,
+    redo: Vec<ReferenceImage>,
+    pending: Option<ReferenceImage>,
     drag: Option<ReferenceDrag>,
 }
 struct Edit {
@@ -146,6 +149,52 @@ impl Studio {
         self.references.cursor = false;
         self.references.proportional = false;
         self.references.drag = None;
+        self.references.undo.clear();
+        self.references.redo.clear();
+        self.references.pending = None;
+    }
+
+    fn push_reference_undo(&mut self, base: ReferenceImage) {
+        if self.references.undo.len() >= crate::app::UNDO_STEPS {
+            self.references.undo.remove(0);
+        }
+        self.references.undo.push(base);
+        self.references.redo.clear();
+    }
+
+    pub(crate) fn reference_can_history(&self, redo: bool) -> bool {
+        if redo {
+            !self.references.redo.is_empty()
+        } else {
+            !self.references.undo.is_empty() || self.references.pending.is_some()
+        }
+    }
+
+    pub(crate) fn reference_history(&mut self, redo: bool) {
+        let Some(e) = self.references.edit.as_mut() else {
+            return;
+        };
+        if let Some(drag) = self.references.drag.take() {
+            e.image = drag.base;
+        }
+        if let Some(base) = self.references.pending.take() {
+            if base != e.image {
+                self.references.undo.push(base);
+                self.references.redo.clear();
+            }
+        }
+        let (from, to) = if redo {
+            (&mut self.references.redo, &mut self.references.undo)
+        } else {
+            (&mut self.references.undo, &mut self.references.redo)
+        };
+        if let Some(image) = from.pop() {
+            to.push(std::mem::replace(&mut e.image, image));
+        }
+    }
+
+    pub(crate) fn reference_has_draft(&self) -> bool {
+        self.references.edit.is_some()
     }
 
     pub(crate) fn transforming_reference(&self) -> bool {
@@ -174,6 +223,7 @@ impl Studio {
             if !active {
                 self.call_off_gesture();
                 self.references.cursor = true;
+                self.dock.reveal(crate::dock::PanelId::Transform);
             } else if self.references.edit.is_none() {
                 self.cancel_reference_edit();
             }
@@ -189,6 +239,10 @@ impl Studio {
         };
         self.call_off_gesture();
         self.references.cursor = true;
+        self.dock.reveal(crate::dock::PanelId::Transform);
+        self.references.undo.clear();
+        self.references.redo.clear();
+        self.references.pending = None;
         self.references.proportional = false;
         self.references.drag = None;
         self.references.edit = Some(Edit {
@@ -249,8 +303,15 @@ impl Studio {
                 snap,
             );
         }
-        if !resp.ctx.input(|i| i.pointer.primary_down()) {
-            self.references.drag = None;
+        if !resp.ctx.input(|i| i.pointer.primary_down())
+            && let Some(drag) = self.references.drag.take()
+            && drag.base != e.image
+        {
+            if self.references.undo.len() >= crate::app::UNDO_STEPS {
+                self.references.undo.remove(0);
+            }
+            self.references.undo.push(drag.base);
+            self.references.redo.clear();
         }
         let handle = self.references.drag.as_ref().map(|d| d.handle).or_else(|| {
             resp.hover_pos()
@@ -443,6 +504,7 @@ impl Studio {
             self.cancel_reference_edit();
             return;
         }
+        let before = e.image.clone();
         let name = if e.image.name.is_empty() {
             tr("Reference image").to_owned()
         } else {
@@ -542,6 +604,16 @@ impl Studio {
         ui.checkbox(&mut hidden, tr("Hide"));
         e.image.visible = !hidden;
         ui.separator();
+        if before != e.image && self.references.drag.is_none() {
+            self.references.pending.get_or_insert(before);
+            self.references.redo.clear();
+        }
+        if !ui.input(|i| i.pointer.any_down())
+            && let Some(base) = self.references.pending.take()
+            && base != e.image
+        {
+            self.push_reference_undo(base);
+        }
         let (mut apply, mut cancel, mut remove) = (false, false, false);
         crate::dialog::buttons(ui, |ui| {
             apply = crate::dialog::primary(ui, tr("Apply"), true).clicked();
@@ -726,6 +798,9 @@ mod tests {
         s.structural(|d| d.add_reference(png())).unwrap();
         let before = s.doc.to_svg().unwrap();
         let saved = s.doc.references[0].clone();
+        let order = s.dock.order.clone();
+        let places = s.dock.place;
+        let sides = (s.dock.left, s.dock.right);
         let mut h = Harness::builder()
             .with_size(egui::vec2(1200., 850.))
             .build_ui_state(|ui, s: &mut Studio| s.frame(ui), s);
@@ -734,6 +809,9 @@ mod tests {
         h.get_by_label("Reference Selection").click();
         h.run_steps(4);
         assert!(h.state().transforming_reference());
+        assert_eq!(h.state().dock.order, order);
+        assert_eq!(h.state().dock.place, places);
+        assert_eq!((h.state().dock.left, h.state().dock.right), sides);
         assert!(h.state().references.edit.is_none());
         let at = h
             .state()
@@ -760,6 +838,17 @@ mod tests {
         assert!((draft.y - saved.y - 250. / h.state().view.scale as f64).abs() < 1e-5);
         assert_eq!(h.state().doc.to_svg().unwrap(), before);
         assert!(h.state().doc.shapes.is_empty());
+        let moved = h.state().references.edit.as_ref().unwrap().image.clone();
+        h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::Z);
+        h.run_steps(3);
+        assert_eq!(h.state().references.edit.as_ref().unwrap().image, saved);
+        h.key_press_modifiers(
+            egui::Modifiers::COMMAND | egui::Modifiers::SHIFT,
+            egui::Key::Z,
+        );
+        h.run_steps(3);
+        assert_eq!(h.state().references.edit.as_ref().unwrap().image, moved);
+        assert_eq!(h.state().doc.to_svg().unwrap(), before);
         h.state_mut().run_action(crate::commands::Action::New);
         assert_eq!(h.state().tab_count(), 1);
         h.get_by_label("Apply").click();
@@ -768,6 +857,12 @@ mod tests {
         assert!(h.state().doc.references[0].x > saved.x);
         assert_eq!(h.state().undo.len(), 2);
         let committed = h.state().doc.to_svg().unwrap();
+        assert!(h.state_mut().apply_history(History::Undo));
+        h.run_steps(3);
+        assert_eq!(h.state().doc.to_svg().unwrap(), before);
+        assert!(h.state_mut().apply_history(History::Redo));
+        h.run_steps(3);
+        assert_eq!(h.state().doc.to_svg().unwrap(), committed);
         let r = h.state().doc.references[0].clone();
         let rev = h.state().doc.rev();
         h.state_mut().references.edit = Some(Edit {
@@ -800,6 +895,35 @@ mod tests {
         assert!(!h.state().editing_reference());
         assert_eq!(h.state().doc.to_svg().unwrap(), committed);
         assert_eq!(h.state().undo.len(), 2);
+    }
+
+    #[test]
+    fn reference_mode_preserves_floating_transform_and_other_panels() {
+        use crate::dock::{PanelId, Place};
+        let mut s = Studio::with_file(None, None);
+        s.structural(|d| d.add_reference(png())).unwrap();
+        s.dock.move_panel(PanelId::Transform, Place::Float, None);
+        let order = s.dock.order.clone();
+        let places = s.dock.place;
+        let mut h = Harness::builder()
+            .with_size(egui::vec2(1400., 900.))
+            .build_ui_state(|ui, s: &mut Studio| s.frame(ui), s);
+        h.run_steps(4);
+        h.get_by_label("Reference Selection").click();
+        h.run_steps(4);
+        assert_eq!(h.state().dock.order, order);
+        assert_eq!(h.state().dock.place, places);
+        assert_eq!(h.state().dock.place_of(PanelId::Transform), Place::Float);
+        assert!(h.state().transforming_reference());
+        h.state_mut().begin_reference_edit(0);
+        h.run_steps(4);
+        h.get_by_label("Lock proportions").click();
+        h.run_steps(3);
+        assert!(h.state().references.proportional);
+        h.get_by_label("Cancel").click();
+        h.run_steps(3);
+        assert!(!h.state().editing_reference());
+        assert_eq!(h.state().dock.place, places);
     }
 
     #[test]

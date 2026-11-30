@@ -237,8 +237,9 @@ impl Studio {
             for (t, label, key) in TOOLS {
                 if t == Tool::Select {
                     let active = self.transforming_reference();
-                    ui.add_enabled_ui(!active, |ui| {
+                    ui.add_enabled_ui(!self.reference_has_draft(), |ui| {
                         if icon_button(ui, Icon::Select, trc("tool", label), self.tool == t && !active, 30.).on_hover_text(format!("{} ({})",trc("tool",label),key.name())).clicked() {
+                            self.cancel_reference_edit();
                             self.set_tool(t);
                         }
                     });

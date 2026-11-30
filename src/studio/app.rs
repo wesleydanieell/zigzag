@@ -2417,12 +2417,7 @@ impl Studio {
                     .fill(pal.toolbar)
                     .inner_margin(egui::Margin::symmetric(crate::chrome::TITLEBAR_PAD, 0)),
             )
-            .show(ui, |ui| {
-                if self.transforming_reference() {
-                    ui.disable();
-                }
-                self.titlebar(ui);
-            });
+            .show(ui, |ui| self.titlebar(ui));
         egui::Panel::bottom("statusbar")
             .exact_size(bars.statusbar)
             .resizable(false)
@@ -2457,20 +2452,6 @@ impl Studio {
             }
         }
         for side in [Place::Left, Place::Right] {
-            if self.transforming_reference() && side == Place::Right {
-                egui::Panel::right("reference-transform-dock")
-                    .default_size(RIGHT_DOCK_START).min_size(270.).max_size(460.)
-                    .frame(egui::Frame::new().fill(pal.dock).inner_margin(8.))
-                    .show(ui, |ui| {
-                        egui::ScrollArea::vertical().show(ui, |ui| {
-                            self.reference_layers(ui);
-                            ui.heading(tr("Transform"));
-                            ui.separator();
-                            self.reference_transform(ui);
-                        });
-                    });
-                continue;
-            }
             if !self.dock_shown(side) {
                 continue;
             }
@@ -2526,9 +2507,6 @@ impl Studio {
                     let mut inner =
                         ui.new_child(egui::UiBuilder::new().max_rect(rect).layout(*ui.layout()));
                     inner.set_clip_rect(rect.intersect(ui.clip_rect()));
-                    if self.transforming_reference() {
-                        inner.disable();
-                    }
                     self.dock_column(&mut inner, side);
                     ui.advance_cursor_after_rect(rect);
                 });
@@ -2569,11 +2547,9 @@ impl Studio {
             crate::dock::paint_grabber(ui, x, ys, handle);
         }
         crate::profile::mark("canvas");
-        if !self.transforming_reference() {
-            self.floating_panels(&ctx);
-            self.torn_toolbars(&ctx);
-            self.panel_drag(&ctx);
-        }
+        self.floating_panels(&ctx);
+        self.torn_toolbars(&ctx);
+        self.panel_drag(&ctx);
         self.text_window(&ctx);
         self.typing_box(&ctx, self.canvas_rect);
         self.note_editor(&ctx);
@@ -2681,6 +2657,14 @@ impl Studio {
                 self.status = tr("Trace canceled.").into();
             }
             self.dock_ui.flyout = None;
+            return;
+        }
+        if self.editing_reference() {
+            if !ctx.egui_wants_keyboard_input() {
+                let redo = ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND | egui::Modifiers::SHIFT, Key::Z) || i.consume_key(egui::Modifiers::COMMAND, Key::Y));
+                let undo = !redo && ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, Key::Z));
+                if redo || undo { self.reference_history(redo); }
+            }
             return;
         }
         // A modal dialog with a live preview takes no other commands.
