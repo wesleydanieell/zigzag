@@ -14,6 +14,9 @@ use zigzag::{tr, trn};
 const ISSUES_W: f32 = 340.0;
 /// The least height of its list, under its header.
 const ISSUES_MIN_H: f32 = 96.0;
+const PLAYBACK_SPEEDS: [(f32, &str); 4] = [
+    (100.0, "0.25×"), (400.0, "1×"), (1600.0, "4×"), (6400.0, "16×"),
+];
 
 /// Room at the toolbar's ends, inside it.
 pub const TITLEBAR_PAD: i8 = 10;
@@ -759,12 +762,7 @@ impl Studio {
                     .selected_text(format!("{}×", (self.speed / 400.0).max(0.25)))
                     .width(42.0)
                     .show_ui(ui, |ui| {
-                        for (v, l) in [
-                            (100.0, "0.25×"),
-                            (400.0, "1×"),
-                            (1600.0, "4×"),
-                            (6400.0, "16×"),
-                        ] {
+                        for (v, l) in PLAYBACK_SPEEDS {
                             ui.selectable_value(&mut self.speed, v, l);
                         }
                     });
@@ -782,69 +780,57 @@ impl Studio {
                 let stats = format!("{} · {}", trn!("{n} color", "{n} colors", n = self.design.blocks.len()),
                     trn!("{n} trim", "{n} trims", n = self.design.trim_count()));
                 let label = if width >= 1050.0 { format!("{size} · {stats}") } else { size.clone() };
-                ui.menu_button(
-                    if wide { label } else { tr("Details").to_string() },
-                    |ui| {
-                        ui.set_min_width(200.0);
-                        ui.label(size);
-                        ui.label(format!(
-                            "{} / {} {}",
-                            fmt_int(pos),
-                            fmt_int(total),
-                            tr("Stitches")
-                        ));
-                        ui.label(trn!(
-                            "{n} color",
-                            "{n} colors",
-                            n = self.design.blocks.len()
-                        ));
-                        ui.label(trn!("{n} trim", "{n} trims", n = self.design.trim_count()));
-                        ui.label(tr!(
-                            "~{minutes} min",
-                            minutes = (total as f64 / SPM).ceil() as u64
-                        ));
-                        ui.label(tr!("Estimate at {spm} stitches/min. Planned in {ms} ms.",
-                            spm = SPM, ms = format!("{:.1}", self.plan_ms)));
-                        if self.planner.pending {
-                            ui.label(tr("Updating stitches…"));
-                        }
-                        if !self.status.is_empty() {
-                            ui.label(&self.status);
-                        }
-                        ui.separator();
-                        ui.horizontal(|ui| {
-                            ui.label(tr("Units"));
-                            self.units_picker(ui);
+                let details = ui.button(if wide { label } else { tr("Details").to_string() });
+                let room = (details.rect.top() - ui.ctx().content_rect().top() - 12.0).max(80.0);
+                egui::Popup::from_toggle_button_response(&details)
+                    .align(egui::RectAlign::TOP_END)
+                    .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
+                    .show(|ui| {
+                        egui::ScrollArea::vertical().max_height(room).show(ui, |ui| {
+                            ui.set_min_width(200.0);
+                            ui.label(size);
+                            ui.label(format!(
+                                "{} / {} {}",
+                                fmt_int(pos),
+                                fmt_int(total),
+                                tr("Stitches")
+                            ));
+                            ui.label(trn!(
+                                "{n} color",
+                                "{n} colors",
+                                n = self.design.blocks.len()
+                            ));
+                            ui.label(trn!("{n} trim", "{n} trims", n = self.design.trim_count()));
+                            ui.label(tr!(
+                                "~{minutes} min",
+                                minutes = (total as f64 / SPM).ceil() as u64
+                            ));
+                            ui.label(tr!("Estimate at {spm} stitches/min. Planned in {ms} ms.",
+                                spm = SPM, ms = format!("{:.1}", self.plan_ms)));
+                            if self.planner.pending {
+                                ui.label(tr("Updating stitches…"));
+                            }
+                            if !self.status.is_empty() {
+                                ui.label(&self.status);
+                            }
+                            ui.separator();
+                            // These are controls, not menu commands: do not
+                            // open a nested menu or dismiss the details popover.
+                            self.tablet_detail_controls(ui);
+                            crate::theme::segmented(
+                                ui,
+                                "tablet-detail-view",
+                                &mut self.view_tools.stitch_view,
+                                &[
+                                    (StitchView::Thread, tr("Thread")),
+                                    (StitchView::Lines, tr("Stitch Lines")),
+                                ],
+                            );
+                            if !wide {
+                                self.machine_chip(ui);
+                            }
                         });
-                        ui.horizontal(|ui| {
-                            ui.label(tr("Playback speed"));
-                            egui::ComboBox::from_id_salt("tablet-detail-speed")
-                                .selected_text(format!("{}×", (self.speed / 400.0).max(0.25)))
-                                .show_ui(ui, |ui| {
-                                    for (v, l) in [
-                                        (100.0, "0.25×"),
-                                        (400.0, "1×"),
-                                        (1600.0, "4×"),
-                                        (6400.0, "16×"),
-                                    ] {
-                                        ui.selectable_value(&mut self.speed, v, l);
-                                    }
-                                });
-                        });
-                        crate::theme::segmented(
-                            ui,
-                            "tablet-detail-view",
-                            &mut self.view_tools.stitch_view,
-                            &[
-                                (StitchView::Thread, tr("Thread")),
-                                (StitchView::Lines, tr("Stitch Lines")),
-                            ],
-                        );
-                        if !wide {
-                            self.machine_chip(ui);
-                        }
-                    },
-                );
+                    });
                 if wide {
                     let line = self.view_tools.stitch_view == StitchView::Lines;
                     if ui
@@ -867,6 +853,28 @@ impl Studio {
                 }
             });
         });
+    }
+
+    /// Inline choices keep both touch controls in the same popover.
+    fn tablet_detail_controls(&mut self, ui: &mut egui::Ui) {
+        use crate::units::Unit;
+        ui.label(tr("Units"));
+        let mut unit = self.dock.units;
+        ui.horizontal_wrapped(|ui| {
+            for v in Unit::ALL {
+                if ui.selectable_value(&mut unit, v, v.suffix())
+                    .on_hover_text(tr(v.label())).clicked() {
+                    self.set_units(v);
+                }
+            }
+        });
+        ui.label(tr("Playback speed"));
+        ui.horizontal_wrapped(|ui| {
+            for (value, label) in PLAYBACK_SPEEDS {
+                ui.selectable_value(&mut self.speed, value, label);
+            }
+        });
+        ui.separator();
     }
 
     pub fn status_bar(&mut self, ui: &mut egui::Ui) {
@@ -1244,6 +1252,37 @@ fn stitch_dock_target(safe: Rect, titlebar_height: f32) -> Rect {
 #[cfg(test)]
 mod tablet_toolbar_tests {
     use super::*;
+
+    #[test]
+    fn tablet_details_controls_keep_popover_open() {
+        use egui_kittest::{Harness, kittest::Queryable};
+        use crate::units::Unit;
+        let mut studio = Studio::with_file(None, None);
+        studio.set_units(Unit::Mm);
+        studio.speed = 400.0;
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(700.0, 600.0))
+            .build_ui_state(|ui, s: &mut Studio| {
+                egui::Panel::bottom("tablet-test-footer").exact_size(34.0)
+                    .show(ui, |ui| s.tablet_status_bar(ui));
+            }, studio);
+        h.run_steps(3);
+        h.get_by_label("Details").click();
+        h.run_steps(3);
+        h.get_by_label("cm").click();
+        h.run_steps(3);
+        assert_eq!(h.state().dock.units, Unit::Cm);
+        h.get_by_label("4×").click();
+        h.run_steps(3);
+        assert_eq!(h.state().speed, 1600.0);
+        h.get_by_label("in").click();
+        h.run_steps(3);
+        assert_eq!(h.state().dock.units, Unit::In);
+        h.get_by_label("16×");
+        h.get_by_label("Details").click();
+        h.run_steps(3);
+        assert!(h.query_by_label("16×").is_none());
+    }
 
     #[test]
     fn docking_target_respects_safe_area_and_toolbar_height() {
