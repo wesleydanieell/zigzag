@@ -5477,6 +5477,7 @@ dependencies = [
 name = "zigzag"
 version = "0.1.15"
 dependencies = [
+ "android-activity",
  "anyhow",
  "base64",
  "btleplug",
