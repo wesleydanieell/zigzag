@@ -486,6 +486,145 @@ impl Studio {
         out
     }
 
+    /// The quick palette edits only the current selection. With no selection
+    /// it chooses the thread for the next drawn object instead.
+    fn apply_quick_thread(&mut self, color: [u8; 3]) {
+        let selected = self.subjects();
+        if selected.is_empty() {
+            self.dock.drawing_thread = Some(color);
+        } else if selected.iter().any(|&i| self.doc.shapes[i].color != color) {
+            let _ = self.structural(|doc| {
+                for i in selected {
+                    doc.shapes[i].color = color;
+                }
+                Ok(())
+            });
+        }
+    }
+
+    pub(crate) fn tablet_thread_strip(&mut self, ctx: &egui::Context) {
+        if !crate::platform::TABLET_WORKSPACE
+            || !self.dock.thread_strip
+            || !self.canvas_rect.is_positive()
+            || self.playing
+        {
+            return;
+        }
+        let canvas = self.canvas_rect.shrink(8.0);
+        let design_colors = self.design_threads();
+        let chart = self.dock.thread_strip_chart || design_colors.is_empty();
+        let count = if chart { 12 } else { design_colors.len() };
+        let width = canvas.width().min((72.0 + 36.0 * count as f32).min(420.0)).max(1.0);
+        let room = Vec2::new(
+            (canvas.width() - width).max(0.0),
+            (canvas.height() - 48.0).max(0.0),
+        );
+        let at = self.dock.thread_strip_at.unwrap_or(egui::pos2(0.5, 1.0));
+        let pos = canvas.min + room * at.to_vec2();
+        let mut chosen = None;
+        let current = match self.selection_thread() {
+            SelThread::One(c) => Some(c),
+            SelThread::Mixed => None,
+            SelThread::None => Some(self.new_shape_color()),
+        };
+        let area = egui::Area::new(egui::Id::unique("tablet-thread-strip"))
+            .order(egui::Order::Foreground)
+            .current_pos(pos)
+            .movable(true)
+            .constrain_to(canvas)
+            .show(ctx, |ui| {
+                egui::Frame::popup(ui.style())
+                    .inner_margin(egui::Margin::same(5))
+                    .show(ui, |ui| {
+                        ui.set_width((width - 10.0).max(1.0));
+                        ui.horizontal_centered(|ui| {
+                            let (r, _) =
+                                ui.allocate_exact_size(Vec2::new(22.0, 30.0), Sense::hover());
+                            for x in [-3.0, 3.0] {
+                                for y in [-6.0, 0.0, 6.0] {
+                                    ui.painter().circle_filled(
+                                        r.center() + Vec2::new(x, y),
+                                        1.2,
+                                        pal_ui(ui).secondary,
+                                    );
+                                }
+                            }
+                            let more = crate::theme::icon_button(
+                                ui,
+                                crate::icons::Icon::Swatches,
+                                tr("Palette"),
+                                self.dock.thread_strip_chart,
+                                28.0,
+                            );
+                            egui::Popup::from_toggle_button_response(&more)
+                                .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
+                                .show(|ui| {
+                                    ui.set_min_width(220.0);
+                                    ui.selectable_value(
+                                        &mut self.dock.thread_strip_chart,
+                                        false,
+                                        tr("Design threads"),
+                                    );
+                                    ui.selectable_value(
+                                        &mut self.dock.thread_strip_chart,
+                                        true,
+                                        tr("Palette"),
+                                    );
+                                    ui.separator();
+                                    if let Some(c) =
+                                        self.palette_section(ui, current, "quick-threads")
+                                    {
+                                        chosen = Some(c);
+                                    }
+                                });
+                            let colors = if chart {
+                                self.palettes
+                                    .colors(self.palettes.source, self.view_tools.brand)
+                            } else {
+                                design_colors.into_iter()
+                                    .map(|(c, _, _)| {
+                                        (c, format!("#{:02X}{:02X}{:02X}", c[0], c[1], c[2]))
+                                    })
+                                    .collect()
+                            };
+                            egui::ScrollArea::horizontal()
+                                .id_salt("quick-thread-swatches")
+                                .auto_shrink([false, true])
+                                .show(ui, |ui| {
+                                    ui.horizontal_centered(|ui| {
+                                        for (i, (c, name)) in colors.into_iter().enumerate() {
+                                            ui.push_id(i, |ui| {
+                                                let r = swatch(ui, c, 30.0, current == Some(c));
+                                                r.widget_info(|| {
+                                                    egui::WidgetInfo::labeled(
+                                                        egui::Role::Button,
+                                                        true,
+                                                        &name,
+                                                    )
+                                                });
+                                                if r.on_hover_text(name).clicked() {
+                                                    chosen = Some(c);
+                                                }
+                                            });
+                                        }
+                                    });
+                                });
+                        });
+                    });
+            });
+        if area.response.dragged() {
+            let offset = area.response.rect.min - canvas.min;
+            self.dock.thread_strip_at = Some(egui::pos2(
+                if room.x > 0.0 { (offset.x / room.x).clamp(0.0,1.0) } else { 0.0 },
+                if room.y > 0.0 { (offset.y / room.y).clamp(0.0,1.0) } else { 0.0 },
+            ));
+            ctx.request_repaint();
+        }
+        if let Some(c) = chosen {
+            self.apply_quick_thread(c);
+        }
+    }
+
     /// Snap every thread in the design to the nearest color in `palette`.
     pub fn match_to_palette(&mut self, palette: &[[u8; 3]]) -> usize {
         let mut changed = 0;
@@ -697,6 +836,48 @@ mod tests {
             );
         h.run_steps(4);
         h
+    }
+
+    #[test]
+    fn quick_thread_changes_selection_or_next_shape_not_the_whole_design() {
+        let mut h = studio();
+        let c = [12, 34, 56];
+        let original = h
+            .state()
+            .doc
+            .shapes
+            .iter()
+            .map(|s| s.color)
+            .collect::<Vec<_>>();
+        h.state_mut().set_selection(&[]);
+        h.state_mut().apply_quick_thread(c);
+        assert_eq!(h.state().new_shape_color(), c);
+        assert_eq!(
+            h.state()
+                .doc
+                .shapes
+                .iter()
+                .map(|s| s.color)
+                .collect::<Vec<_>>(),
+            original
+        );
+        h.state_mut().set_selection(&[0, 1]);
+        h.state_mut().apply_quick_thread(c);
+        assert_eq!(h.state().doc.shapes[0].color, c);
+        assert_eq!(h.state().doc.shapes[1].color, c);
+        assert_eq!(h.state().doc.shapes[2].color, original[2]);
+        h.run_steps(3);
+        h.state_mut().run_action(crate::commands::Action::Undo);
+        h.run_steps(3);
+        assert_eq!(
+            h.state()
+                .doc
+                .shapes
+                .iter()
+                .map(|s| s.color)
+                .collect::<Vec<_>>(),
+            original
+        );
     }
 
     #[test]

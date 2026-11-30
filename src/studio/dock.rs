@@ -591,6 +591,10 @@ pub struct DockState {
     pub task_bar: bool,
     pub stitch_toolbar: bool,
     pub stitch_toolbar_floating: bool,
+    pub thread_strip: bool,
+    pub thread_strip_chart: bool,
+    pub thread_strip_at: Option<Pos2>,
+    pub drawing_thread: Option<[u8; 3]>,
     /// Explicit user sizes for floating panels and flyouts (by group lead).
     float_size: [Option<Vec2>; N],
     popup_at: [Option<Pos2>; N],
@@ -680,6 +684,10 @@ impl Default for DockState {
             task_bar: true,
             stitch_toolbar: crate::platform::TABLET_WORKSPACE,
             stitch_toolbar_floating: false,
+            thread_strip: false,
+            thread_strip_chart: false,
+            thread_strip_at: None,
+            drawing_thread: None,
             float_size: [None; N],
             popup_at: [None; N],
             agent_share: 0.55,
@@ -840,6 +848,13 @@ impl DockState {
         d.task_bar = v["task_bar"].as_bool().unwrap_or(true);
         d.stitch_toolbar = v["stitch_toolbar"].as_bool().unwrap_or(crate::platform::TABLET_WORKSPACE);
         d.stitch_toolbar_floating = v["stitch_toolbar_floating"].as_bool().unwrap_or(false);
+        d.thread_strip = v["thread_strip"].as_bool().unwrap_or(false);
+        d.thread_strip_chart = v["thread_strip_chart"].as_bool().unwrap_or(false);
+        d.thread_strip_at = v["thread_strip_at"].as_array().and_then(|a| {
+            Some(Pos2::new(a.first()?.as_f64()?.clamp(0.0, 1.0) as f32,
+                a.get(1)?.as_f64()?.clamp(0.0, 1.0) as f32))
+        });
+        d.drawing_thread = serde_json::from_value(v["drawing_thread"].clone()).ok();
         d.agent_share = v["agent_share"].as_f64().unwrap_or(0.55).clamp(0.15, 0.95) as f32;
         d.agent_float_h = v["agent_float_h"]
             .as_f64()
@@ -967,6 +982,10 @@ impl DockState {
             "task_bar": self.task_bar,
             "stitch_toolbar": self.stitch_toolbar,
             "stitch_toolbar_floating": self.stitch_toolbar_floating,
+            "thread_strip": self.thread_strip,
+            "thread_strip_chart": self.thread_strip_chart,
+            "thread_strip_at": self.thread_strip_at.map(|p| [p.x,p.y]),
+            "drawing_thread": self.drawing_thread,
             "agent_share": self.agent_share,
             "agent_float_h": self.agent_float_h,
             "panels": panels,
@@ -9542,6 +9561,10 @@ mod tests {
         d.float_size[PanelId::Threads.index()] = Some(Vec2::new(360.0, 250.0));
         d.stitch_toolbar = true;
         d.stitch_toolbar_floating = true;
+        d.thread_strip = true;
+        d.thread_strip_chart = true;
+        d.thread_strip_at = Some(Pos2::new(0.25,0.75));
+        d.drawing_thread = Some([12,34,56]);
         d.popup_at[PanelId::Threads.index()] = Some(Pos2::new(123.0, 234.0));
         d.save();
         let e = DockState::load_from(Some(file.clone()));
@@ -9550,6 +9573,9 @@ mod tests {
         assert_eq!(e.heights[PanelId::Objects.index()], Some(240.0));
         assert_eq!(e.float_size[PanelId::Threads.index()], Some(Vec2::new(360.0, 250.0)));
         assert!(e.stitch_toolbar && e.stitch_toolbar_floating);
+        assert!(e.thread_strip && e.thread_strip_chart);
+        assert_eq!(e.thread_strip_at,Some(Pos2::new(0.25,0.75)));
+        assert_eq!(e.drawing_thread,Some([12,34,56]));
         assert_eq!(e.popup_at[PanelId::Threads.index()], Some(Pos2::new(123.0, 234.0)));
         assert_eq!(e.heights[PanelId::Stitch.index()], None, "and the rest fit");
         assert_eq!(e.place_of(PanelId::Threads), Place::Float);

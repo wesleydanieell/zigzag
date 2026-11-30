@@ -164,6 +164,7 @@ impl Studio {
                         ui.set_min_width(200.0);
                         if crate::platform::TABLET_WORKSPACE {
                             ui.checkbox(&mut self.dock.stitch_toolbar, tr("Stitch toolbar"));
+                            ui.checkbox(&mut self.dock.thread_strip, tr("Floating thread palette"));
                             ui.add_enabled_ui(self.dock.stitch_toolbar, |ui| {
                                 ui.horizontal(|ui| {
                                     ui.selectable_value(&mut self.dock.stitch_toolbar_floating, false, tr("Dock toolbar"));
@@ -770,6 +771,9 @@ impl Studio {
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 self.issues_button(ui);
+                if icon_button(ui, Icon::Swatches, tr("Floating thread palette"), self.dock.thread_strip, 26.0).clicked() {
+                    self.dock.thread_strip = !self.dock.thread_strip;
+                }
                 if wide {
                     self.machine_chip(ui);
                 }

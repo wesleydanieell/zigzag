@@ -2584,6 +2584,7 @@ impl Studio {
         }
         crate::profile::mark("canvas");
         self.tablet_stitch_toolbar(&ctx);
+        self.tablet_thread_strip(&ctx);
         self.tablet_modifier_bar(&ctx);
         self.floating_panels(&ctx);
         self.torn_toolbars(&ctx);
