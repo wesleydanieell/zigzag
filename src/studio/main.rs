@@ -6,6 +6,8 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
 mod about;
+#[cfg(target_os = "android")]
+mod android_window;
 mod account;
 mod agent;
 mod agent_setup;
@@ -409,7 +411,10 @@ fn android_main(activity: android_activity::AndroidApp) {
     if let Err(err) = eframe::run_native(
         "ZigZag",
         options,
-        Box::new(|cc| Ok(Box::new(app::Studio::new(cc, Vec::new(), None, None, None)))),
+        Box::new(|cc| {
+            android_window::attach(&cc.egui_ctx);
+            Ok(Box::new(app::Studio::new(cc, Vec::new(), None, None, None)))
+        }),
     ) {
         eprintln!("ZigZag Android: {err}");
     }

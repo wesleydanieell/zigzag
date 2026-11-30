@@ -20,6 +20,9 @@ mkdir -p "$tmp/lib/arm64-v8a"
 cp "$lib" "$tmp/lib/arm64-v8a/libzigzag_android.so"
 "$(dirname "$CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER")/llvm-strip" --strip-unneeded "$tmp/lib/arm64-v8a/libzigzag_android.so"
 "$tools/aapt2" link -I "$platform" --manifest packaging/android/AndroidManifest.xml -o "$tmp/unsigned.apk"
+mkdir -p "$tmp/classes" "$tmp/dex"
+javac --release 8 -classpath "$platform" -d "$tmp/classes" packaging/android/java/org/zigzag/experimental/StudioActivity.java
+"$tools/d8" --min-api 26 --lib "$platform" --output "$tmp/dex" "$tmp/classes/org/zigzag/experimental/StudioActivity.class"
 python3 - "$tmp" <<'ZIP'
 import sys, zipfile
 from pathlib import Path
@@ -27,6 +30,7 @@ root = Path(sys.argv[1])
 name = "lib/arm64-v8a/libzigzag_android.so"
 with zipfile.ZipFile(root / "unsigned.apk", "a", compression=zipfile.ZIP_STORED) as apk:
     apk.write(root / name, name)
+    apk.write(root / "dex/classes.dex", "classes.dex")
 ZIP
 "$tools/zipalign" -P 16 -f 4 "$tmp/unsigned.apk" "$tmp/aligned.apk"
 key="${ANDROID_DEBUG_KEYSTORE:-$HOME/.android/debug.keystore}"
