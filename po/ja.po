@@ -5535,6 +5535,10 @@ msgid "Opacity"
 msgstr "不透明度"
 
 #: src/studio/references.rs
+msgid "Transform on Canvas"
+msgstr "キャンバスで変形"
+
+#: src/studio/references.rs
 msgid "Remove reference"
 msgstr "参照画像を削除"
 

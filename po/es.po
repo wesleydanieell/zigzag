@@ -5601,6 +5601,10 @@ msgid "Opacity"
 msgstr "Opacidad"
 
 #: src/studio/references.rs
+msgid "Transform on Canvas"
+msgstr "Transformar en el lienzo"
+
+#: src/studio/references.rs
 msgid "Remove reference"
 msgstr "Eliminar referencia"
 

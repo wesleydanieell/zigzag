@@ -5535,6 +5535,10 @@ msgid "Opacity"
 msgstr "不透明度"
 
 #: src/studio/references.rs
+msgid "Transform on Canvas"
+msgstr "在画布上变换"
+
+#: src/studio/references.rs
 msgid "Remove reference"
 msgstr "移除参考图像"
 

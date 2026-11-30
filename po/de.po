@@ -5601,6 +5601,10 @@ msgid "Opacity"
 msgstr "Deckkraft"
 
 #: src/studio/references.rs
+msgid "Transform on Canvas"
+msgstr "Auf der Arbeitsfläche transformieren"
+
+#: src/studio/references.rs
 msgid "Remove reference"
 msgstr "Referenz entfernen"
 

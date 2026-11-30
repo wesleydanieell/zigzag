@@ -5535,6 +5535,10 @@ msgid "Opacity"
 msgstr "불투명도"
 
 #: src/studio/references.rs
+msgid "Transform on Canvas"
+msgstr "캔버스에서 변형"
+
+#: src/studio/references.rs
 msgid "Remove reference"
 msgstr "참조 제거"
 

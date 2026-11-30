@@ -4,19 +4,104 @@ use crate::icons::Icon;
 use crate::theme;
 use eframe::egui::{self, Color32, Rect};
 use std::sync::Arc;
-use zigzag::document::references::ReferenceImage;
 use zigzag::i18n::tr;
+use zigzag::{document::references::ReferenceImage, geom::P};
 
 #[derive(Default)]
 pub(crate) struct ReferenceUi {
     edit: Option<Edit>,
     textures: Vec<(Arc<Vec<u8>>, egui::TextureHandle)>,
+    visual: bool,
+    drag: Option<ReferenceDrag>,
 }
 struct Edit {
     revision: u64,
     index: usize,
     image: ReferenceImage,
 }
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Handle {
+    Move,
+    Scale(usize),
+    Rotate,
+}
+
+struct ReferenceDrag {
+    handle: Handle,
+    start: P,
+    base: ReferenceImage,
+}
+
+impl ReferenceDrag {
+    fn update(&self, at: P, snap: bool) -> ReferenceImage {
+        let mut image = self.base.clone();
+        match self.handle {
+            Handle::Move => {
+                let delta = at - self.start;
+                image.x += delta.x;
+                image.y += delta.y;
+            }
+            Handle::Scale(i) => {
+                let corners = self.base.corners();
+                let fixed = corners[(i + 2) % 4];
+                let diagonal = corners[i] - fixed;
+                let factor = (1. + (at - self.start).dot(diagonal) / diagonal.dot(diagonal))
+                    .clamp(0.1 / self.base.width, 100000. / self.base.width);
+                image.width *= factor;
+                image.center_at(fixed + diagonal * (factor / 2.));
+            }
+            Handle::Rotate => {
+                let center = self.base.center();
+                let a = self.start - center;
+                let b = at - center;
+                if b.len() > 1e-6 {
+                    let angle = self.base.angle + (b.y.atan2(b.x) - a.y.atan2(a.x)).to_degrees();
+                    image.angle = if snap {
+                        (angle / 15.).round() * 15.
+                    } else {
+                        angle
+                    };
+                    image.angle = (image.angle + 180.).rem_euclid(360.) - 180.;
+                }
+            }
+        }
+        image
+    }
+}
+
+fn screen_handles(
+    r: &ReferenceImage,
+    view: crate::canvas::View,
+    rect: Rect,
+    offset: P,
+) -> ([egui::Pos2; 4], egui::Pos2) {
+    let corners = r.corners().map(|p| view.to_screen(rect, p - offset));
+    let top = corners[0].lerp(corners[1], 0.5);
+    let center = view.to_screen(rect, r.center() - offset);
+    let rotate = top + (top - center).normalized() * 24.;
+    (corners, rotate)
+}
+
+fn handle_at(
+    r: &ReferenceImage,
+    view: crate::canvas::View,
+    rect: Rect,
+    offset: P,
+    pos: egui::Pos2,
+) -> Option<Handle> {
+    let (corners, rotate) = screen_handles(r, view, rect, offset);
+    if pos.distance(rotate) <= 10. {
+        return Some(Handle::Rotate);
+    }
+    if let Some(i) = corners.iter().position(|c| c.distance(pos) <= 9.) {
+        return Some(Handle::Scale(i));
+    }
+    let at = view.to_design(rect, pos) + offset;
+    let (sin, cos) = r.angle.to_radians().sin_cos();
+    let p = (at - r.center()).rotate(cos, -sin);
+    (p.x.abs() <= r.width / 2. && p.y.abs() <= r.height() / 2.).then_some(Handle::Move)
+}
+
 impl ReferenceUi {
     fn texture(&mut self, ctx: &egui::Context, r: &ReferenceImage) -> egui::TextureHandle {
         if let Some((_, t)) = self.textures.iter().find(|(b, _)| Arc::ptr_eq(b, &r.bytes)) {
@@ -38,6 +123,79 @@ impl Studio {
     }
     pub(crate) fn cancel_reference_edit(&mut self) {
         self.references.edit = None;
+        self.references.visual = false;
+        self.references.drag = None;
+    }
+
+    pub(crate) fn transforming_reference(&self) -> bool {
+        self.editing_reference() && self.references.visual
+    }
+
+    pub(crate) fn reference_canvas_input(&mut self, resp: &egui::Response, rect: Rect) {
+        let Some(e) = self.references.edit.as_mut() else {
+            return;
+        };
+        if e.revision != self.doc.rev() || !self.references.visual {
+            return;
+        }
+        if !resp.ctx.input(|i| i.focused) {
+            if let Some(drag) = self.references.drag.take() {
+                e.image = drag.base;
+            }
+            return;
+        }
+        let primary = egui::PointerButton::Primary;
+        // Capture the actual press, rather than the first frame past the drag threshold.
+        if resp.is_pointer_button_down_on()
+            && self.references.drag.is_none()
+            && let Some(start) = resp.ctx.input(|i| i.pointer.press_origin())
+            && let Some(handle) = handle_at(&e.image, self.view, rect, self.doc.offset, start)
+        {
+            self.references.drag = Some(ReferenceDrag {
+                handle,
+                start: self.view.to_design(rect, start) + self.doc.offset,
+                base: e.image.clone(),
+            });
+        }
+        if let Some(drag) = &self.references.drag
+            && (resp.dragged_by(primary) || resp.drag_stopped_by(primary))
+            && let Some(pos) = resp.interact_pointer_pos()
+        {
+            let snap = resp.ctx.input(|i| i.modifiers.shift);
+            e.image = drag.update(self.view.to_design(rect, pos) + self.doc.offset, snap);
+        }
+        if !resp.ctx.input(|i| i.pointer.primary_down()) {
+            self.references.drag = None;
+        }
+        let handle = self.references.drag.as_ref().map(|d| d.handle).or_else(|| {
+            resp.hover_pos()
+                .and_then(|p| handle_at(&e.image, self.view, rect, self.doc.offset, p))
+        });
+        if let Some(handle) = handle {
+            resp.ctx.set_cursor_icon(match handle {
+                Handle::Move => egui::CursorIcon::Move,
+                Handle::Rotate => egui::CursorIcon::Alias,
+                Handle::Scale(0 | 2) => egui::CursorIcon::ResizeNwSe,
+                Handle::Scale(_) => egui::CursorIcon::ResizeNeSw,
+            });
+        }
+    }
+
+    pub(crate) fn paint_reference_handles(&self, painter: &egui::Painter, rect: Rect) {
+        let Some(e) = &self.references.edit else {
+            return;
+        };
+        let (corners, rotate) = screen_handles(&e.image, self.view, rect, self.doc.offset);
+        let accent = theme::pal(painter.ctx()).accent;
+        let stroke = egui::Stroke::new(1.5, accent);
+        painter.add(egui::Shape::closed_line(corners.to_vec(), stroke));
+        painter.line_segment([corners[0].lerp(corners[1], 0.5), rotate], stroke);
+        for point in corners {
+            let r = Rect::from_center_size(point, egui::Vec2::splat(9.));
+            painter.rect_filled(r, 1., Color32::WHITE);
+            painter.rect_stroke(r, 1., stroke, egui::StrokeKind::Middle);
+        }
+        painter.circle(rotate, 5., Color32::WHITE, stroke);
     }
 
     pub(crate) fn import_reference(&mut self, path: &std::path::Path) {
@@ -50,6 +208,7 @@ impl Studio {
         if self.doc.references.is_empty() {
             return;
         }
+        let editing = self.editing_reference();
         let mut toggle = None;
         ui.collapsing(tr("Reference images"), |ui| {
             for i in (0..self.doc.references.len()).rev() {
@@ -71,6 +230,7 @@ impl Studio {
                             22.,
                         )
                         .clicked()
+                            && !editing
                         {
                             toggle = Some(i);
                         }
@@ -100,7 +260,10 @@ impl Studio {
                             .on_hover_text(name);
                         if theme::icon_button(ui, Icon::Pencil, tr("Edit reference…"), false, 22.)
                             .clicked()
+                            && !editing
                         {
+                            self.references.visual = false;
+                            self.references.drag = None;
                             self.references.edit = Some(Edit {
                                 revision: self.doc.rev(),
                                 index: i,
@@ -132,7 +295,10 @@ impl Studio {
                 .as_ref()
                 .filter(|e| e.revision == self.doc.rev() && e.index == i)
                 .map_or(saved, |e| &e.image);
-            if !r.visible {
+            if !r.visible
+                && !(self.transforming_reference()
+                    && self.references.edit.as_ref().is_some_and(|e| e.index == i))
+            {
                 continue;
             }
             let r = r.clone();
@@ -160,77 +326,107 @@ impl Studio {
             return;
         };
         if e.revision != self.doc.rev() {
+            self.cancel_reference_edit();
             return;
         }
-        let (mut apply, mut remove, mut cancel) = (false, false, false);
-        let modal = crate::dialog::show(
-            ctx,
-            egui::Id::unique("reference-image-editor"),
-            crate::dialog::Place::TopLeft,
-            |ui| {
-                crate::dialog::heading(ui, tr("Edit reference image"));
-                // Only this draft changes until Apply. Closing the window cancels it.
-                let mut x = (e.image.x - self.doc.offset.x) / 10.;
-                let mut y = (e.image.y - self.doc.offset.y) / 10.;
-                let mut width = e.image.width / 10.;
-                egui::Grid::new("reference-placement").show(ui, |ui| {
-                    for (label, value) in [
-                        (tr("X (mm)"), &mut x),
-                        (tr("Y (mm)"), &mut y),
-                        (tr("Width (mm)"), &mut width),
-                    ] {
-                        ui.label(label);
-                        ui.add(egui::DragValue::new(value).speed(0.1));
-                        ui.end_row();
-                    }
-                });
-                e.image.x = x * 10. + self.doc.offset.x;
-                e.image.y = y * 10. + self.doc.offset.y;
-                e.image.width = width.clamp(0.01, 10000.) * 10.;
-                let mut height = e.image.height() / 10.;
-                ui.horizontal(|ui| {
-                    ui.label(tr("Height (mm)"));
-                    if ui
-                        .add(egui::DragValue::new(&mut height).speed(0.1))
-                        .changed()
-                    {
-                        e.image.width = (height * 10. * e.image.pixel_size[0] as f64
-                            / e.image.pixel_size[1] as f64)
-                            .clamp(0.1, 100000.);
-                    }
-                });
-                ui.label(tr("Aspect ratio locked"));
-                ui.horizontal(|ui| {
-                    ui.label(tr("Angle"));
-                    ui.add(
-                        egui::DragValue::new(&mut e.image.angle)
-                            .range(-360.0..=360.0)
-                            .speed(1.)
-                            .suffix("°"),
-                    );
-                });
-                ui.horizontal(|ui| {
-                    if ui.button(tr("Center in Hoop")).clicked() {
-                        e.image.center_at(self.doc.offset);
-                    }
-                    if ui.button(tr("Fit to Hoop")).clicked() {
-                        e.image.fit_to_hoop(self.doc.offset, self.doc.settings.hoop);
-                    }
-                });
-                ui.add(egui::Slider::new(&mut e.image.opacity, 0.0..=1.0).text(tr("Opacity")));
-                let mut hidden = !e.image.visible;
-                ui.checkbox(&mut hidden, tr("Hide"));
-                e.image.visible = !hidden;
-                crate::dialog::buttons(ui, |ui| {
-                    apply = crate::dialog::primary(ui, tr("Apply"), true).clicked();
-                    cancel = crate::dialog::secondary(ui, tr("Cancel")).clicked();
-                    crate::dialog::apart(ui, |ui| {
-                        remove = crate::dialog::secondary(ui, tr("Remove reference")).clicked();
+        let (mut apply, mut remove, mut cancel, mut visual) = (false, false, false, false);
+        let mut back = false;
+        let mut open = true;
+        if self.references.visual {
+            egui::Window::new(tr("Edit reference image"))
+                .id(egui::Id::unique("reference-visual-controls"))
+                .default_pos(egui::pos2(
+                    self.canvas_rect.left() + 12.,
+                    self.canvas_rect.top() + 12.,
+                ))
+                .collapsible(false)
+                .resizable(false)
+                .open(&mut open)
+                .show(ctx, |ui| {
+                    ui.horizontal(|ui| {
+                        back = crate::dialog::secondary(ui, tr("Edit reference…")).clicked();
+                        cancel = crate::dialog::secondary(ui, tr("Cancel")).clicked();
+                        apply = crate::dialog::primary(ui, tr("Apply"), true).clicked();
                     });
                 });
-            },
-        );
+            cancel |= !open;
+        } else {
+            let modal = crate::dialog::show(
+                ctx,
+                egui::Id::unique("reference-image-editor"),
+                crate::dialog::Place::TopLeft,
+                |ui| {
+                    crate::dialog::heading(ui, tr("Edit reference image"));
+                    // Only this draft changes until Apply. Closing the window cancels it.
+                    let mut x = (e.image.x - self.doc.offset.x) / 10.;
+                    let mut y = (e.image.y - self.doc.offset.y) / 10.;
+                    let mut width = e.image.width / 10.;
+                    egui::Grid::new("reference-placement").show(ui, |ui| {
+                        for (label, value) in [
+                            (tr("X (mm)"), &mut x),
+                            (tr("Y (mm)"), &mut y),
+                            (tr("Width (mm)"), &mut width),
+                        ] {
+                            let label = ui.label(label).id;
+                            ui.add(egui::DragValue::new(value).speed(0.1))
+                                .labelled_by(label);
+                            ui.end_row();
+                        }
+                    });
+                    e.image.x = x * 10. + self.doc.offset.x;
+                    e.image.y = y * 10. + self.doc.offset.y;
+                    e.image.width = width.clamp(0.01, 10000.) * 10.;
+                    let mut height = e.image.height() / 10.;
+                    ui.horizontal(|ui| {
+                        let label = ui.label(tr("Height (mm)")).id;
+                        if ui
+                            .add(egui::DragValue::new(&mut height).speed(0.1))
+                            .labelled_by(label)
+                            .changed()
+                        {
+                            e.image.width = (height * 10. * e.image.pixel_size[0] as f64
+                                / e.image.pixel_size[1] as f64)
+                                .clamp(0.1, 100000.);
+                        }
+                    });
+                    ui.label(tr("Aspect ratio locked"));
+                    ui.horizontal(|ui| {
+                        let label = ui.label(tr("Angle")).id;
+                        ui.add(
+                            egui::DragValue::new(&mut e.image.angle)
+                                .range(-360.0..=360.0)
+                                .speed(1.)
+                                .suffix("°"),
+                        )
+                        .labelled_by(label);
+                    });
+                    ui.horizontal(|ui| {
+                        if ui.button(tr("Center in Hoop")).clicked() {
+                            e.image.center_at(self.doc.offset);
+                        }
+                        if ui.button(tr("Fit to Hoop")).clicked() {
+                            e.image.fit_to_hoop(self.doc.offset, self.doc.settings.hoop);
+                        }
+                    });
+                    ui.add(egui::Slider::new(&mut e.image.opacity, 0.0..=1.0).text(tr("Opacity")));
+                    let mut hidden = !e.image.visible;
+                    ui.checkbox(&mut hidden, tr("Hide"));
+                    e.image.visible = !hidden;
+                    visual = ui.button(tr("Transform on Canvas")).clicked();
+                    crate::dialog::buttons(ui, |ui| {
+                        apply = crate::dialog::primary(ui, tr("Apply"), true).clicked();
+                        cancel = crate::dialog::secondary(ui, tr("Cancel")).clicked();
+                        crate::dialog::apart(ui, |ui| {
+                            remove = crate::dialog::secondary(ui, tr("Remove reference")).clicked();
+                        });
+                    });
+                },
+            );
+            cancel |= modal.should_close();
+        }
         if apply || remove {
+            self.references.visual = false;
+            self.references.drag = None;
             if !remove && e.image == self.doc.references[e.index] {
                 return;
             }
@@ -243,8 +439,17 @@ impl Studio {
             if let Err(err) = self.structural(|d| d.set_references(refs)) {
                 self.status = err.to_string();
             }
-        } else if !modal.should_close() && !cancel {
+        } else if !cancel || visual {
+            if visual {
+                self.references.visual = true;
+            }
+            if back {
+                self.references.visual = false;
+                self.references.drag = None;
+            }
             self.references.edit = Some(e);
+        } else {
+            self.cancel_reference_edit();
         }
     }
 }
@@ -255,7 +460,6 @@ mod tests {
     use crate::app::History;
     use egui_kittest::{Harness, kittest::Queryable};
     use std::io::Cursor;
-    use zigzag::geom::P;
 
     fn png() -> Vec<u8> {
         let mut out = Cursor::new(Vec::new());
@@ -336,6 +540,115 @@ mod tests {
         assert_eq!(h.state().doc.references.len(), 1);
         assert_eq!(h.state().references.textures.len(), 1);
     }
+    #[test]
+    fn transform_geometry_preserves_anchor_and_center() {
+        let mut base = ReferenceImage::decode(png()).unwrap();
+        base.angle = 37.;
+        let corners = base.corners();
+        for i in 0..4 {
+            let anchor = corners[(i + 2) % 4];
+            let start = corners[i];
+            let drag = ReferenceDrag {
+                handle: Handle::Scale(i),
+                start,
+                base: base.clone(),
+            };
+            let scaled = drag.update(anchor + (start - anchor) * 1.5, false);
+            assert!((scaled.width / base.width - 1.5).abs() < 1e-9);
+            assert!(scaled.corners()[(i + 2) % 4].dist(anchor) < 1e-8);
+            assert!((scaled.width / scaled.height() - 2.).abs() < 1e-9);
+        }
+        let center = base.center();
+        let drag = ReferenceDrag {
+            handle: Handle::Rotate,
+            start: center + P::new(100., 0.),
+            base: base.clone(),
+        };
+        let turned = drag.update(center + P::new(0., 100.), false);
+        assert!((turned.angle - 127.).abs() < 1e-9);
+        assert!(turned.center().dist(center) < 1e-9);
+        assert_eq!(drag.update(center + P::new(0., 100.), true).angle, 120.);
+    }
+
+    #[test]
+    fn canvas_drag_changes_only_the_explicit_draft() {
+        let mut s = Studio::with_file(None, None);
+        s.structural(|d| d.add_reference(png())).unwrap();
+        let before = s.doc.to_svg().unwrap();
+        let saved = s.doc.references[0].clone();
+        s.references.edit = Some(Edit {
+            revision: s.doc.rev(),
+            index: 0,
+            image: saved.clone(),
+        });
+        let mut h = Harness::builder()
+            .with_size(egui::vec2(1200., 850.))
+            .build_ui_state(|ui, s: &mut Studio| s.frame(ui), s);
+        h.run_steps(4);
+        h.get_by_label("Transform on Canvas").click();
+        h.run_steps(4);
+        assert!(h.state().transforming_reference());
+        let at = h
+            .state()
+            .view
+            .to_screen(h.state().canvas_rect, saved.center() - h.state().doc.offset);
+        let dest = at + egui::vec2(40., 25.);
+        h.hover_at(at);
+        h.run_steps(2);
+        h.drag_at(at);
+        h.run_steps(2);
+        h.hover_at(dest);
+        h.run_steps(2);
+        h.drop_at(dest);
+        h.run_steps(2);
+        let draft = &h.state().references.edit.as_ref().unwrap().image;
+        assert!((draft.x - saved.x - 400. / h.state().view.scale as f64).abs() < 1e-5);
+        assert!((draft.y - saved.y - 250. / h.state().view.scale as f64).abs() < 1e-5);
+        assert_eq!(h.state().doc.to_svg().unwrap(), before);
+        assert!(h.state().doc.shapes.is_empty());
+        h.state_mut().run_action(crate::commands::Action::New);
+        assert_eq!(h.state().tab_count(), 1);
+        h.get_by_label("Apply").click();
+        h.run_steps(3);
+        assert!(!h.state().editing_reference());
+        assert!(h.state().doc.references[0].x > saved.x);
+        assert_eq!(h.state().undo.len(), 2);
+        let committed = h.state().doc.to_svg().unwrap();
+        let r = h.state().doc.references[0].clone();
+        let rev = h.state().doc.rev();
+        h.state_mut().references.edit = Some(Edit {
+            revision: rev,
+            index: 0,
+            image: r.clone(),
+        });
+        h.run_steps(3);
+        h.get_by_label("Transform on Canvas").click();
+        h.run_steps(4);
+        let (corners, _) = screen_handles(
+            &r,
+            h.state().view,
+            h.state().canvas_rect,
+            h.state().doc.offset,
+        );
+        let from = corners[2];
+        let to = from + (from - corners[0]) * 0.15;
+        h.hover_at(from);
+        h.run_steps(2);
+        h.drag_at(from);
+        h.run_steps(2);
+        h.hover_at(to);
+        h.run_steps(2);
+        h.drop_at(to);
+        h.run_steps(2);
+        assert!(h.state().references.edit.as_ref().unwrap().image.width > r.width);
+        assert_eq!(h.state().doc.to_svg().unwrap(), committed);
+        h.get_by_label("Cancel").click();
+        h.run_steps(3);
+        assert!(!h.state().editing_reference());
+        assert_eq!(h.state().doc.to_svg().unwrap(), committed);
+        assert_eq!(h.state().undo.len(), 2);
+    }
+
     #[test]
     fn visibility_is_independent_and_undoable() {
         let mut h = harness();

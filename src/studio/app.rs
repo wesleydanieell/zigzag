@@ -2366,9 +2366,10 @@ impl Studio {
                 || zigzag::formats::READABLE_FORMATS.contains(&e.as_str())
                 || zigzag::trace::is_image(&e)
         };
-        if let Some(p) = dropped
-            .into_iter()
-            .find(|p| p.extension().is_some_and(openable))
+        if !self.editing_reference()
+            && let Some(p) = dropped
+                .into_iter()
+                .find(|p| p.extension().is_some_and(openable))
         {
             self.load(&p);
         }
@@ -2416,7 +2417,12 @@ impl Studio {
                     .fill(pal.toolbar)
                     .inner_margin(egui::Margin::symmetric(crate::chrome::TITLEBAR_PAD, 0)),
             )
-            .show(ui, |ui| self.titlebar(ui));
+            .show(ui, |ui| {
+                if self.transforming_reference() {
+                    ui.disable();
+                }
+                self.titlebar(ui);
+            });
         egui::Panel::bottom("statusbar")
             .exact_size(bars.statusbar)
             .resizable(false)
@@ -2425,12 +2431,22 @@ impl Studio {
                     .fill(pal.toolbar)
                     .inner_margin(egui::Margin::symmetric(10, 0)),
             )
-            .show(ui, |ui| self.status_bar(ui));
+            .show(ui, |ui| {
+                if self.transforming_reference() {
+                    ui.disable();
+                }
+                self.status_bar(ui);
+            });
         egui::Panel::left("tools")
             .exact_size(bars.tools)
             .resizable(false)
             .frame(egui::Frame::new().fill(pal.dock))
-            .show(ui, |ui| self.tool_strip(ui));
+            .show(ui, |ui| {
+                if self.transforming_reference() {
+                    ui.disable();
+                }
+                self.tool_strip(ui);
+            });
         // The docks: full panels, or collapsed to a strip of icons.
         self.tidy_agent_dock();
         use crate::dock::Place;
@@ -2501,6 +2517,9 @@ impl Studio {
                     let mut inner =
                         ui.new_child(egui::UiBuilder::new().max_rect(rect).layout(*ui.layout()));
                     inner.set_clip_rect(rect.intersect(ui.clip_rect()));
+                    if self.transforming_reference() {
+                        inner.disable();
+                    }
                     self.dock_column(&mut inner, side);
                     ui.advance_cursor_after_rect(rect);
                 });
@@ -2524,7 +2543,12 @@ impl Studio {
             .resizable(false)
             .show_separator_line(false)
             .frame(egui::Frame::new().fill(pal.dock))
-            .show(ui, |ui| self.doc_tabs(ui));
+            .show(ui, |ui| {
+                if self.transforming_reference() {
+                    ui.disable();
+                }
+                self.doc_tabs(ui);
+            });
         egui::CentralPanel::no_frame().show(ui, |ui| {
             if self.review.showing.is_some() {
                 self.review_canvas(ui);
@@ -2536,9 +2560,11 @@ impl Studio {
             crate::dock::paint_grabber(ui, x, ys, handle);
         }
         crate::profile::mark("canvas");
-        self.floating_panels(&ctx);
-        self.torn_toolbars(&ctx);
-        self.panel_drag(&ctx);
+        if !self.transforming_reference() {
+            self.floating_panels(&ctx);
+            self.torn_toolbars(&ctx);
+            self.panel_drag(&ctx);
+        }
         self.text_window(&ctx);
         self.typing_box(&ctx, self.canvas_rect);
         self.note_editor(&ctx);
@@ -3376,6 +3402,37 @@ impl Studio {
                 self.view.center = self.view.center
                     - P::new(scroll.x as f64, scroll.y as f64) * (10.0 / self.view.scale as f64);
             }
+        }
+        if self.transforming_reference() {
+            self.reference_canvas_input(&resp, rect);
+            self.hovered = None;
+            canvas::draw_hoop(
+                &painter,
+                rect,
+                &self.view,
+                hw,
+                hh,
+                &self.hoop_label_shown(),
+                self.design_over_hoop(),
+                color32(self.doc.settings.cloth),
+            );
+            self.paint_references(&painter, rect);
+            if self.view_tools.grid {
+                crate::view_tools::draw_grid(&painter, rect, &self.view);
+            }
+            let opts = DrawOptions {
+                show_jumps: self.prefs.show_jumps,
+                limit: usize::MAX,
+                thread_mm: 0.4,
+                view: self.view_tools.stitch_view,
+                background: self.doc.settings.cloth,
+                hidden: None,
+                moving: None,
+                copy: false,
+            };
+            self.paint_stitches(&painter, rect, &self.design, &opts, 0, self.replans);
+            self.paint_reference_handles(&painter, rect);
+            return;
         }
         let tol = 6.0 * 10.0 / self.view.scale as f64;
         self.hovered = resp.hover_pos().and_then(|h| {

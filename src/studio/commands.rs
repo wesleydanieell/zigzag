@@ -1015,7 +1015,7 @@ impl Studio {
     pub fn run_action(&mut self, a: Action) {
         // An Open / Save panel is up (a sheet, on macOS, which leaves the
         // menu bar live): the window waits for it.
-        if self.file_dialog_open() || !self.action_enabled(a) {
+        if self.editing_reference() || self.file_dialog_open() || !self.action_enabled(a) {
             return;
         }
         let c = self.selection_bounds().center();
