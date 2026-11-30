@@ -598,14 +598,32 @@ impl Studio {
         if let Some(pos) = ctx.data_mut(|d| d.remove_temp::<Pos2>(egui::Id::unique("stitch-detach-at"))) {
             area = area.current_pos(pos);
         }
-        area.show(ctx, |ui| {
-                egui::Frame::popup(ui.style())
-                    .inner_margin(egui::Margin::symmetric(5, 2))
-                    .show(ui, |ui| {
-                        ui.set_max_width((canvas.width() - 12.0).max(80.0));
-                        self.tablet_stitch_controls(ui);
-                    });
-            });
+        let moved = area.show(ctx, |ui| {
+            egui::Frame::popup(ui.style())
+                .inner_margin(egui::Margin::symmetric(5, 2))
+                .show(ui, |ui| {
+                    ui.set_max_width((canvas.width() - 12.0).max(80.0));
+                    self.tablet_stitch_controls(ui);
+                });
+        }).response;
+        // The area stays inside the canvas, but the pointer can reach the
+        // title bar. Use the pointer, not the constrained window position,
+        // to detect the dock target.
+        let target = stitch_dock_target(ctx.content_rect(), bars(ctx).titlebar);
+        let over = ctx.input(|i| i.pointer.interact_pos())
+            .is_some_and(|pos| target.contains(pos));
+        if moved.dragged() && over {
+            let accent = crate::theme::pal(ctx).accent;
+            let painter = ctx.layer_painter(egui::LayerId::new(
+                egui::Order::Tooltip, egui::Id::unique("stitch-dock-target")));
+            painter.rect_filled(target.shrink(2.0), 4.0, accent.gamma_multiply(0.20));
+            painter.rect_stroke(target.shrink(2.0), 4.0,
+                Stroke::new(2.0, accent), egui::StrokeKind::Inside);
+        }
+        if moved.drag_stopped_by(egui::PointerButton::Primary) && over {
+            self.dock.stitch_toolbar_floating = false;
+            ctx.request_repaint();
+        }
     }
 
     pub(crate) fn tablet_stitch_controls(&mut self, ui: &mut egui::Ui) {
@@ -1209,5 +1227,27 @@ fn quick_mm(ui: &mut egui::Ui, label: &str, value: &mut Option<f64>, default: f6
         .speed(speed).fixed_decimals(decimals).suffix(" mm"));
     if field.changed() && v != shown {
         *value = Some(v);
+    }
+}
+
+/// A small tolerance beneath the title bar makes the drop reachable with
+/// a finger without overlapping the system status bar.
+fn stitch_dock_target(safe: Rect, titlebar_height: f32) -> Rect {
+    Rect::from_min_max(safe.min, Pos2::new(safe.right(),
+        (safe.top() + titlebar_height + 8.0).min(safe.bottom())))
+}
+
+#[cfg(test)]
+mod tablet_toolbar_tests {
+    use super::*;
+
+    #[test]
+    fn docking_target_respects_safe_area_and_toolbar_height() {
+        let safe = Rect::from_min_max(Pos2::new(0.0, 30.0), Pos2::new(1000.0, 700.0));
+        let target = stitch_dock_target(safe, 40.0);
+        assert!(target.contains(Pos2::new(200.0, 50.0)));
+        assert!(target.contains(Pos2::new(200.0, 75.0)));
+        assert!(!target.contains(Pos2::new(200.0, 20.0)));
+        assert!(!target.contains(Pos2::new(200.0, 100.0)));
     }
 }
