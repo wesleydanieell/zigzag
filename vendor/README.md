@@ -35,3 +35,22 @@ copy of the two folders outside this workspace (`cargo test --release` in
 Ported pieces (not vendored) are credited where they live: CIEDE2000 in
 `src/formats/mod.rs`, curve fitting and corner cutting in `src/bezier.rs`,
 snap targets in `src/studio/snap.rs`.
+
+## winit (Android precision input)
+
+From [winit 0.30.13](https://github.com/rust-windowing/winit), crate
+source at commit e9809ef54b18499bb4f2cac945719ecc2a61061b, Apache-2.0
+(license in vendor/winit/LICENSE).
+
+The released Android backend flattens stylus, eraser, mouse and finger
+contacts to the same Touch representation. The small local change is
+confined to src/platform_impl/android/mod.rs and src/platform/android.rs:
+- preserve the precision-pointer identity in bit 63 of the touch ID;
+- honor Android FLAG_CANCELED and ToolType::Palm;
+- optionally cancel and suppress finger contacts while a precision
+  pointer is present. A suppressed contact must lift before re-entering.
+
+Cargo's patch applies to the shared winit version; no non-Android backend
+has been edited. Rebase these two changes when upgrading winit, or remove
+the patch once upstream provides equivalent source/cancellation support.
+The full crate source is retained for reproducible offline builds.

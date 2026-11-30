@@ -7,11 +7,13 @@ use std::sync::Mutex;
 struct WindowState {
     insets: [i32; 4],
     ctx: Option<egui::Context>,
+    primary_touch: Option<u64>,
 }
 
 static WINDOW: Mutex<WindowState> = Mutex::new(WindowState {
     insets: [0; 4],
     ctx: None,
+    primary_touch: None,
 });
 
 pub fn attach(ctx: &egui::Context) {
@@ -41,7 +43,44 @@ pub extern "system" fn Java_org_zigzag_experimental_StudioActivity_updateInsets(
 }
 
 pub fn apply(ctx: &egui::Context, input: &mut egui::RawInput) {
-    let [left, top, right, bottom] = WINDOW.lock().unwrap().insets;
+    let mut state = WINDOW.lock().unwrap();
+    let [left, top, right, bottom] = state.insets;
+    // egui-winit emits PointerGone on a canceled touch, but PointerGone
+    // deliberately leaves the button down. Release the emulated primary
+    // away from any widget so the cancellation cannot become a click.
+    let mut events = Vec::with_capacity(input.events.len());
+    for e in std::mem::take(&mut input.events) {
+        if let egui::Event::Touch { id, phase, .. } = &e {
+            match phase {
+                egui::TouchPhase::Start if state.primary_touch.is_none() => {
+                    state.primary_touch = Some(id.0)
+                }
+                egui::TouchPhase::End if state.primary_touch == Some(id.0) => {
+                    state.primary_touch = None
+                }
+                egui::TouchPhase::Cancel if state.primary_touch == Some(id.0) => {
+                    state.primary_touch = None;
+                    events.push(e);
+                    let outside = egui::pos2(-10000.0, -10000.0);
+                    events.push(egui::Event::PointerMoved(outside));
+                    events.push(egui::Event::PointerButton {
+                        pos: outside,
+                        button: egui::PointerButton::Primary,
+                        pressed: false,
+                        modifiers: ctx.input(|i| i.modifiers),
+                    });
+                    continue;
+                }
+                _ => {}
+            }
+        }
+        if matches!(e, egui::Event::WindowFocused(false)) {
+            state.primary_touch = None;
+        }
+        events.push(e);
+    }
+    input.events = events;
+    drop(state);
     let ppp = input.viewport().native_pixels_per_point.unwrap_or(1.0) * ctx.zoom_factor();
     if ppp.is_finite() && ppp > 0.0 {
         input.safe_area_insets = Some(SafeAreaInsets(MarginF32 {

@@ -20,6 +20,7 @@ Licenses used:
 ## Apache License 2.0
 
 Used by:
+- winit 0.30.13 (https://github.com/rust-windowing/winit; locally patched Android backend)
 - moxcms 0.8.1 (https://github.com/awxkee/moxcms.git)
 - pxfm 0.1.30 (https://github.com/awxkee/pxfm)
 
