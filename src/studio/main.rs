@@ -132,9 +132,10 @@ fn attach_console() {
     }
 }
 
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "android")))]
 fn attach_console() {}
 
+#[cfg(not(target_os = "android"))]
 const USAGE: &str = "usage: zigzag-studio [design.svg | zigzag://open?url=… ...] [--select N] [--new-window] [--mcp-port PORT | --no-mcp | --mcp-stdio]\n\n  --mcp-stdio   no window: serve the MCP tools over stdin/stdout (headless, for agents)
   --new-window  a window of its own, even with ZigZag running already (also ZIGZAG_NEW_WINDOW=1)
 
@@ -425,7 +426,3 @@ fn android_main(activity: android_activity::AndroidApp) {
         eprintln!("ZigZag Android: {err}");
     }
 }
-
-// Cargo's binary target can also be checked normally; the APK uses android_main.
-#[cfg(target_os = "android")]
-fn main() {}

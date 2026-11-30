@@ -126,6 +126,7 @@ pub(crate) struct Pending {
 enum Answer {
     #[cfg(target_os = "android")]
     Android,
+    #[cfg(not(target_os = "android"))]
     #[cfg_attr(target_os = "macos", allow(dead_code))]
     Ready(Option<PathBuf>),
     #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
@@ -194,6 +195,7 @@ impl Studio {
             return;
         };
         let path = match &mut p.answer {
+            #[cfg(not(target_os = "android"))]
             Answer::Ready(path) => path.take(),
             #[cfg(target_os = "android")]
             Answer::Android => match crate::android_files::poll() {

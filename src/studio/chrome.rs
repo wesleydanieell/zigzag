@@ -1,10 +1,13 @@
 //! Window chrome: the unified title bar / toolbar, the tool strip, and the
 //! status bar with the stitch player.
 
-use crate::app::{SPM, Studio, Tool};
+use crate::app::{Studio, Tool};
+#[cfg(not(target_os = "android"))]
+use crate::app::SPM;
 use crate::commands::{Action, TOOLS};
 use crate::icons::Icon;
 use crate::theme::{caption, icon_button, pal_ui};
+#[cfg(not(target_os = "android"))]
 use crate::widgets::fmt_int;
 use eframe::egui::{self, Color32, Pos2, Rect, Sense, Stroke, Vec2};
 use zigzag::i18n::{tr, trc};
@@ -664,6 +667,7 @@ impl Studio {
     }
 
     /// The unit lengths are shown in (also View › Units).
+    #[cfg(not(target_os = "android"))]
     fn units_picker(&mut self, ui: &mut egui::Ui) {
         let mut u = self.dock.units;
         egui::ComboBox::from_id_salt("units")
@@ -842,6 +846,7 @@ impl Studio {
         }
     }
 
+    #[cfg(not(target_os = "android"))]
     fn status_message(&mut self, ui: &mut egui::Ui) {
         let p = pal_ui(ui);
         let w = ui.available_width();

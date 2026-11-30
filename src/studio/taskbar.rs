@@ -950,6 +950,26 @@ mod tests {
     }
 
     #[test]
+    fn desktop_taskbar_keeps_its_original_actions() {
+        let path = PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/examples/badge.svg"));
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(1400.0, 1000.0))
+            .build_ui_state(
+                |ui, s: &mut Studio| s.frame(ui),
+                Studio::with_file(Some(path), None),
+            );
+        h.run_steps(4);
+        let sun = h.state().names.iter().position(|n| n == "sun").unwrap();
+        h.state_mut().set_selection(&[sun]);
+        h.run_steps(3);
+        let row = h.get_by_label("Stitch type").rect();
+        assert!(h.get_all_by_label("Duplicate").any(|node|
+            (node.rect().top() - row.top()).abs() <= 2.0));
+        assert!(!h.get_all_by_label("Delete").any(|node|
+            (node.rect().top() - row.top()).abs() <= 2.0));
+    }
+
+    #[test]
     fn task_bar_delete_is_undoable() {
         let path = PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/examples/badge.svg"));
         let mut h = Harness::builder()
