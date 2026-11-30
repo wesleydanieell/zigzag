@@ -295,6 +295,27 @@ pub(crate) fn staged_write(
 mod tests {
     use super::*;
     #[test]
+    fn encoding_failure_never_calls_provider_or_replaces_snapshot() {
+        let dir =
+            std::env::temp_dir().join(format!("zigzag-encode-failure-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let target = dir.join("test.svg");
+        std::fs::write(&target, b"original").unwrap();
+        let result = staged_write(
+            &target,
+            |stage| {
+                std::fs::write(stage, b"partial")?;
+                anyhow::bail!("encoder failed")
+            },
+            |_, _| panic!("provider must not be called after encoding failed"),
+        );
+        assert!(result.is_err());
+        assert_eq!(std::fs::read(&target).unwrap(), b"original");
+        assert!(!target.with_extension("zigzag-part").exists());
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
     fn failed_publication_keeps_the_last_private_snapshot() {
         let dir = std::env::temp_dir().join(format!("zigzag-staged-write-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
