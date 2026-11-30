@@ -41,3 +41,6 @@ pub(crate) static ANDROID_DATA: std::sync::OnceLock<std::path::PathBuf> =
 
 /// Android opens with a canvas-first workspace and on-demand panels.
 pub const TABLET_WORKSPACE: bool = cfg!(target_os = "android");
+
+/// Android has no local agent process integration. Keep existing layouts on other platforms.
+pub const AGENT_PANEL: bool = !cfg!(target_os = "android");
