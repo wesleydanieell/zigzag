@@ -14,6 +14,8 @@ use zigzag::geom::P;
 
 use crate::commands::Action;
 
+#[cfg(any(target_os = "android", test))]
+mod tablet;
 /// Native Android adapter marks precision pointers with this bit.
 const PRECISION_ID: u64 = 1 << 63;
 
@@ -262,6 +264,9 @@ pub struct Fingers {
     /// Latched touch modifiers; never synthesize keyboard shortcuts.
     pub(crate) wheel: crate::modifier_wheel::Wheel,
     tablet_tap: Tap,
+    // Last centroid/span applied to the camera. Unlike raw touch positions,
+    // this is not advanced while a possible two-finger tap is pending.
+    tablet_applied_hold: Option<(Pos2, f32)>,
     tablet_canvas: bool,
     precision: Vec<u64>,
     blocked_until_up: bool,
@@ -330,40 +335,26 @@ impl Studio {
         }
     }
 
-    pub(crate) fn poll_pen_buttons(&mut self, ctx: &egui::Context) {
-        #[cfg(target_os = "android")]
-        {
-            let buttons = winit::platform::android::take_stylus_buttons();
-            if buttons == 0
-                || self.settings_ui.open
-                || ctx.egui_wants_keyboard_input()
-                || egui::Popup::is_any_open(ctx)
-                || ctx.memory(|m| m.top_modal_layer().is_some())
-                || ctx.input(|i| i.pointer.primary_down() || i.any_touches())
-            {
-                return;
-            }
-            let shortcut = if buttons & 1 != 0 {
-                self.prefs.touch.pen_button
-            } else {
-                self.prefs.touch.pen_button_secondary
-            };
-            self.fingers.pending_shortcut = shortcut.action();
-        }
-        #[cfg(not(target_os = "android"))]
-        let _ = ctx;
-    }
-
     /// Once a frame, with the canvas's response before any tool has seen
     /// it: move the view with two fingers, and keep the tools out of it.
     pub(crate) fn touch_navigate(&mut self, ctx: &egui::Context, resp: &mut egui::Response) {
-        let tablet = crate::platform::TABLET_WORKSPACE;
-        #[cfg(test)]
-        let tablet = tablet || self.fingers.tablet_for_test;
-        if tablet {
+        #[cfg(target_os = "android")]
+        {
             self.tablet_touch_navigate(ctx, resp);
-            return;
         }
+        #[cfg(not(target_os = "android"))]
+        {
+            #[cfg(test)]
+            if self.fingers.tablet_for_test {
+                self.tablet_touch_navigate(ctx, resp);
+                return;
+            }
+            self.desktop_touch_navigate(ctx, resp);
+        }
+    }
+
+    #[cfg(not(target_os = "android"))]
+    fn desktop_touch_navigate(&mut self, ctx: &egui::Context, resp: &mut egui::Response) {
         let (touches, any, left) = ctx.input(|i| {
             let touches: Vec<(u64, TouchPhase, Pos2)> = i
                 .events
@@ -445,248 +436,6 @@ impl Studio {
                     | Flags::IS_POINTER_BUTTON_DOWN_ON,
             );
             resp.interact_pointer_pos_or_nan = Pos2::NAN;
-        }
-    }
-
-    /// Android: preserve native pen identity, track a gesture from its initial
-    /// canvas press, and dispatch shortcuts only after every contact is up.
-    fn tablet_touch_navigate(&mut self, ctx: &egui::Context, resp: &mut egui::Response) {
-        let frame = ctx.cumulative_frame_nr();
-        if ctx.current_pass_index() > 0 || self.fingers.tablet_frame == Some(frame) {
-            if self.fingers.suppress_frame {
-                suppress_response(resp);
-            }
-            return;
-        }
-        self.fingers.tablet_frame = Some(frame);
-        let prefs = self.prefs.touch.clone();
-        let (events, now, focused) = ctx.input(|i| (i.events.clone(), i.time, i.focused));
-        let was = self.fingers.nav;
-        let mut suppress = was || self.fingers.blocked_until_up || self.fingers.suppress_release;
-        let mut action = None;
-        let mut canceled_finger = false;
-        let mut pen_takeover = false;
-        if !focused {
-            if self.fingers.tablet_canvas || !self.fingers.precision.is_empty() {
-                self.call_off_gesture();
-            }
-            let mut wheel = std::mem::take(&mut self.fingers.wheel);
-            wheel.cancel();
-            self.fingers = Default::default();
-            self.fingers.wheel = wheel;
-            suppress = true;
-        }
-        for e in events {
-            let egui::Event::Touch { id, phase, pos, .. } = e else {
-                continue;
-            };
-            let id = id.0;
-            if id & PRECISION_ID != 0 {
-                match phase {
-                    TouchPhase::Start => {
-                        if !self.fingers.precision.contains(&id) {
-                            self.fingers.precision.push(id);
-                        }
-                        // Native palm rejection cancels the old finger before
-                        // reporting the new stylus contact in the same frame.
-                        // Do not swallow that new press together with the
-                        // canceled finger's emulated release.
-                        if canceled_finger
-                            && focused
-                            && self.fingers.down.is_empty()
-                            && self.fingers.outside_contacts.is_empty()
-                            && resp.rect.contains(pos)
-                            && ctx.layer_id_at(pos) == Some(resp.layer_id)
-                            && !self.panel_is_dragging()
-                        {
-                            suppress = false;
-                            pen_takeover = true;
-                            self.fingers.suppress_release = false;
-                            action = None;
-                        }
-                        if self.fingers.tablet_canvas && !self.fingers.down.is_empty() {
-                            self.call_off_gesture();
-                            self.fingers.tablet_tap.invalid = true;
-                            self.fingers.blocked_until_up = true;
-                            suppress = true;
-                        }
-                    }
-                    TouchPhase::End | TouchPhase::Cancel => {
-                        self.fingers.precision.retain(|p| *p != id);
-                        if phase == TouchPhase::Cancel {
-                            self.call_off_gesture();
-                            suppress = true;
-                        }
-                    }
-                    _ => {}
-                }
-                continue;
-            }
-            match phase {
-                TouchPhase::Start => {
-                    if self.fingers.down.is_empty() {
-                        self.fingers.tablet_tap = Default::default();
-                        self.fingers.tablet_canvas = resp.rect.contains(pos)
-                            && ctx.layer_id_at(pos) == Some(resp.layer_id)
-                            && self.fingers.precision.is_empty()
-                            && self.fingers.outside_contacts.is_empty();
-                        self.fingers.blocked_until_up = false;
-                    }
-                    if !self.fingers.tablet_canvas {
-                        suppress = true;
-                        if !self.fingers.outside_contacts.contains(&id) {
-                            self.fingers.outside_contacts.push(id);
-                        }
-                        continue;
-                    }
-                    if !resp.rect.contains(pos) || ctx.layer_id_at(pos) != Some(resp.layer_id) {
-                        self.fingers.tablet_tap.invalid = true;
-                        self.fingers.blocked_until_up = true;
-                    }
-                    self.fingers.down.retain(|f| f.0 != id);
-                    self.fingers.down.push((id, pos));
-                    let count = self.fingers.down.len();
-                    self.fingers.tablet_tap.begin(now, id, pos, count);
-                    if count == 2 && self.fingers.tablet_tap.peak == 2 {
-                        self.fingers.tablet_tap.initial_span = self.fingers.hold();
-                        self.fingers.tablet_tap.last_span = self.fingers.hold();
-                    }
-                    if prefs.pen_only || count >= 2 {
-                        if !self.fingers.nav {
-                            self.call_off_gesture();
-                        }
-                        self.fingers.nav = true;
-                        suppress = true;
-                    }
-                }
-                TouchPhase::Move => {
-                    let before = self.fingers.hold();
-                    let Some(f) = self.fingers.down.iter_mut().find(|f| f.0 == id) else {
-                        continue;
-                    };
-                    let last = f.1;
-                    f.1 = pos;
-                    self.fingers.tablet_tap.moved(id, pos);
-                    if self.fingers.down.len() == 2 {
-                        self.fingers.tablet_tap.last_span = self.fingers.hold();
-                    }
-                    if self.fingers.nav && !self.fingers.blocked_until_up {
-                        let mut pan = |d: egui::Vec2| {
-                            self.view.center = self.view.center
-                                - P::new(d.x as f64, d.y as f64) * (10.0 / self.view.scale as f64);
-                        };
-                        if let (Some((from, a)), Some((to, b))) = (before, self.fingers.hold()) {
-                            if !self.fingers.tablet_tap.invalid
-                                && now - self.fingers.tablet_tap.start <= 0.32
-                            {
-                                continue;
-                            }
-                            if prefs.two_finger_pan {
-                                pan(to - from);
-                            }
-                            if prefs.pinch_zoom && a > 1.0 && b > 1.0 {
-                                self.view.zoom_at(resp.rect, to, b / a);
-                            }
-                        } else if prefs.pen_only
-                            && prefs.one_finger_pan
-                            && self.fingers.tablet_tap.peak == 1
-                        {
-                            pan(pos - last);
-                        }
-                    }
-                }
-                TouchPhase::End | TouchPhase::Cancel => {
-                    if phase == TouchPhase::Cancel {
-                        canceled_finger = true;
-                    }
-                    if self.fingers.outside_contacts.contains(&id) {
-                        suppress = true;
-                    }
-                    self.fingers.outside_contacts.retain(|p| *p != id);
-                    if !self.fingers.down.iter().any(|f| f.0 == id) {
-                        continue;
-                    }
-                    self.fingers.tablet_tap.moved(id, pos);
-                    if phase == TouchPhase::Cancel {
-                        self.fingers.tablet_tap.invalid = true;
-                        self.fingers.tablet_tap.canceled = true;
-                        self.call_off_gesture();
-                        suppress = true;
-                    }
-                    self.fingers.down.retain(|f| f.0 != id);
-                    if self.fingers.down.is_empty() {
-                        if !self.fingers.blocked_until_up {
-                            action = self.fingers.tablet_tap.finish(now, &prefs);
-                        }
-                        self.fingers.nav = false;
-                        self.fingers.tablet_canvas = false;
-                        self.fingers.blocked_until_up = false;
-                    }
-                }
-            }
-        }
-        if !ctx.input(|i| i.any_touches()) {
-            if !self.fingers.down.is_empty() || !self.fingers.precision.is_empty() {
-                self.call_off_gesture();
-                suppress = true;
-            }
-            self.fingers.down.clear();
-            self.fingers.precision.clear();
-            self.fingers.outside_contacts.clear();
-            self.fingers.nav = false;
-            self.fingers.tablet_canvas = false;
-            self.fingers.blocked_until_up = false;
-            self.fingers.tablet_tap = Default::default();
-        }
-        let mut open_context = None;
-        if resp.long_touched()
-            && self.fingers.tablet_canvas
-            && self.fingers.down.len() == 1
-            && self.fingers.tablet_tap.peak == 1
-            && !self.fingers.tablet_tap.invalid
-            && !self.fingers.blocked_until_up
-            && self.fingers.precision.is_empty()
-            && self.fingers.outside_contacts.is_empty()
-            && !self.panel_is_dragging()
-        {
-            let pos = self.fingers.down[0].1;
-            self.call_off_gesture();
-            self.fingers.blocked_until_up = true;
-            self.fingers.tablet_tap.canceled = true;
-            suppress = true;
-            if prefs.long_press_menu {
-                open_context = Some(pos);
-            } else {
-                action = prefs.long_press.action();
-            }
-        } else if resp.long_touched() && !prefs.long_press_menu {
-            resp.flags.remove(Flags::LONG_TOUCHED);
-        }
-        self.fingers.suppress_frame = suppress
-            || self.fingers.nav
-            || self.fingers.blocked_until_up
-            || !self.fingers.outside_contacts.is_empty()
-            || self.panel_is_dragging();
-        // The emulated mouse release can arrive one frame after Touch::End.
-        // Keep it from turning the completed gesture into a canvas click.
-        self.fingers.suppress_release =
-            self.fingers.suppress_frame && ctx.input(|i| i.pointer.primary_down());
-        if self.fingers.suppress_frame {
-            suppress_response(resp);
-        }
-        if pen_takeover && !self.fingers.suppress_frame {
-            resp.flags
-                .remove(Flags::CLICKED | Flags::FAKE_PRIMARY_CLICKED | Flags::DRAG_STOPPED);
-        }
-        if let Some(pos) = open_context {
-            resp.flags
-                .insert(Flags::LONG_TOUCHED | Flags::HOVERED | Flags::CONTAINS_POINTER);
-            resp.interact_pointer_pos_or_nan = pos;
-        }
-        if let Some(a) = action {
-            if !ctx.egui_wants_keyboard_input() && !egui::Popup::is_any_open(ctx) {
-                self.fingers.pending_shortcut = Some(a);
-            }
         }
     }
 
@@ -1155,6 +904,29 @@ mod tests {
         );
         h.run_steps(2);
         assert_eq!(h.state().doc.shapes.len(), shapes + 1);
+    }
+
+    #[test]
+    fn tablet_pan_keeps_movement_before_tap_threshold() {
+        let mut h = harness();
+        h.state_mut().enable_tablet_workspace_for_test();
+        h.state_mut().prefs.touch.pinch_zoom = false;
+        h.state_mut().prefs.touch.two_finger_pan = true;
+        let mid = h.state().canvas_rect.center();
+        let a = mid - Vec2::X * 80.0;
+        let b = mid + Vec2::X * 80.0;
+        let before = h.state().view.center;
+        let scale = h.state().view.scale;
+        finger(&mut h,0,TouchPhase::Start,a);
+        finger(&mut h,1,TouchPhase::Start,b);
+        for dx in [4.0, 8.0, 16.0, 24.0] {
+            finger(&mut h,0,TouchPhase::Move,a+Vec2::X*dx);
+            finger(&mut h,1,TouchPhase::Move,b+Vec2::X*dx);
+        }
+        let expected = before - P::new(24.0,0.0) * (10.0 / scale as f64);
+        assert!((h.state().view.center - expected).len() < 0.01);
+        finger(&mut h,1,TouchPhase::End,b+Vec2::X*24.0);
+        finger(&mut h,0,TouchPhase::End,a+Vec2::X*24.0);
     }
 
     #[test]

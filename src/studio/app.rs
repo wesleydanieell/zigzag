@@ -2355,6 +2355,7 @@ impl Studio {
     pub fn frame(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
         self.poll_modifier_wheel(&ctx);
+        #[cfg(target_os = "android")]
         self.poll_pen_buttons(&ctx);
         // Settings that follow you, while signed in (see `sync`).
         self.take_account_news();
