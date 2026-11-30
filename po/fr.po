@@ -247,11 +247,11 @@ msgstr "Rotation à gauche de 90°"
 msgid "Rotate Right 90°"
 msgstr "Rotation à droite de 90°"
 
-#: src/studio/commands.rs src/studio/layout.rs
+#: src/studio/commands.rs src/studio/layout.rs src/studio/references.rs
 msgid "Center in Hoop"
 msgstr "Centrer dans le cadre"
 
-#: src/studio/commands.rs src/studio/layout.rs
+#: src/studio/commands.rs src/studio/layout.rs src/studio/references.rs
 msgid "Fit to Hoop"
 msgstr "Ajuster au cadre"
 
@@ -3352,7 +3352,7 @@ msgstr "Cliquez à nouveau pour ne plus le broder."
 msgid "Off: not stitched. Pick a stitch type to stitch it."
 msgstr "Désactivé : pas brodé. Choisissez un type de point pour le broder."
 
-#: src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs
+#: src/studio/dock.rs src/studio/references.rs src/studio/rotate.rs src/studio/shapes.rs
 msgid "Angle"
 msgstr "Angle"
 
@@ -5557,12 +5557,16 @@ msgid "Reference image imported."
 msgstr "Image de référence importée."
 
 #: src/studio/references.rs
-msgid "Locked · outside sewing order"
-msgstr "Verrouillée · hors ordre de couture"
-
-#: src/studio/references.rs
 msgid "Reference image"
 msgstr "Image de référence"
+
+#: src/studio/references.rs
+msgid "Show"
+msgstr "Afficher"
+
+#: src/studio/references.rs
+msgid "Locked · outside sewing order"
+msgstr "Verrouillée · hors ordre de couture"
 
 #: src/studio/references.rs
 msgid "Edit reference…"

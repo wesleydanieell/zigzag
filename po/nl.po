@@ -247,11 +247,11 @@ msgstr "Roteer 90° links"
 msgid "Rotate Right 90°"
 msgstr "Roteer 90° rechts"
 
-#: src/studio/commands.rs src/studio/layout.rs
+#: src/studio/commands.rs src/studio/layout.rs src/studio/references.rs
 msgid "Center in Hoop"
 msgstr "Centreer in raam"
 
-#: src/studio/commands.rs src/studio/layout.rs
+#: src/studio/commands.rs src/studio/layout.rs src/studio/references.rs
 msgid "Fit to Hoop"
 msgstr "Pas in raam"
 
@@ -3352,7 +3352,7 @@ msgstr "Klik nogmaals om het niet te borduren."
 msgid "Off: not stitched. Pick a stitch type to stitch it."
 msgstr "Uit: wordt niet geborduurd. Kies een steeksoort om het te borduren."
 
-#: src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs
+#: src/studio/dock.rs src/studio/references.rs src/studio/rotate.rs src/studio/shapes.rs
 msgid "Angle"
 msgstr "Hoek"
 
@@ -5557,12 +5557,16 @@ msgid "Reference image imported."
 msgstr "Referentieafbeelding geïmporteerd."
 
 #: src/studio/references.rs
-msgid "Locked · outside sewing order"
-msgstr "Vergrendeld · buiten de naaivolgorde"
-
-#: src/studio/references.rs
 msgid "Reference image"
 msgstr "Referentieafbeelding"
+
+#: src/studio/references.rs
+msgid "Show"
+msgstr "Tonen"
+
+#: src/studio/references.rs
+msgid "Locked · outside sewing order"
+msgstr "Vergrendeld · buiten de naaivolgorde"
 
 #: src/studio/references.rs
 msgid "Edit reference…"

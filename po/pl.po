@@ -247,11 +247,11 @@ msgstr "Obróć w lewo o 90°"
 msgid "Rotate Right 90°"
 msgstr "Obróć w prawo o 90°"
 
-#: src/studio/commands.rs src/studio/layout.rs
+#: src/studio/commands.rs src/studio/layout.rs src/studio/references.rs
 msgid "Center in Hoop"
 msgstr "Wyśrodkuj w tamborku"
 
-#: src/studio/commands.rs src/studio/layout.rs
+#: src/studio/commands.rs src/studio/layout.rs src/studio/references.rs
 msgid "Fit to Hoop"
 msgstr "Dopasuj do tamborka"
 
@@ -3377,7 +3377,7 @@ msgstr "Kliknij ponownie, aby go nie haftować."
 msgid "Off: not stitched. Pick a stitch type to stitch it."
 msgstr "Wyłączone: bez haftu. Wybierz rodzaj ściegu, aby go wyhaftować."
 
-#: src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs
+#: src/studio/dock.rs src/studio/references.rs src/studio/rotate.rs src/studio/shapes.rs
 msgid "Angle"
 msgstr "Kąt"
 
@@ -5623,12 +5623,16 @@ msgid "Reference image imported."
 msgstr "Zaimportowano obraz referencyjny."
 
 #: src/studio/references.rs
-msgid "Locked · outside sewing order"
-msgstr "Zablokowany · poza kolejnością szycia"
-
-#: src/studio/references.rs
 msgid "Reference image"
 msgstr "Obraz referencyjny"
+
+#: src/studio/references.rs
+msgid "Show"
+msgstr "Pokaż"
+
+#: src/studio/references.rs
+msgid "Locked · outside sewing order"
+msgstr "Zablokowany · poza kolejnością szycia"
 
 #: src/studio/references.rs
 msgid "Edit reference…"

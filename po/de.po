@@ -247,11 +247,11 @@ msgstr "90° nach links drehen"
 msgid "Rotate Right 90°"
 msgstr "90° nach rechts drehen"
 
-#: src/studio/commands.rs src/studio/layout.rs
+#: src/studio/commands.rs src/studio/layout.rs src/studio/references.rs
 msgid "Center in Hoop"
 msgstr "Im Rahmen zentrieren"
 
-#: src/studio/commands.rs src/studio/layout.rs
+#: src/studio/commands.rs src/studio/layout.rs src/studio/references.rs
 msgid "Fit to Hoop"
 msgstr "An Rahmen anpassen"
 
@@ -3352,7 +3352,7 @@ msgstr "Noch einmal klicken, um das Sticken auszuschalten."
 msgid "Off: not stitched. Pick a stitch type to stitch it."
 msgstr "Aus: wird nicht gestickt. Wähle eine Stichart, um es zu sticken."
 
-#: src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs
+#: src/studio/dock.rs src/studio/references.rs src/studio/rotate.rs src/studio/shapes.rs
 msgid "Angle"
 msgstr "Winkel"
 
@@ -5557,12 +5557,16 @@ msgid "Reference image imported."
 msgstr "Referenzbild importiert."
 
 #: src/studio/references.rs
-msgid "Locked · outside sewing order"
-msgstr "Gesperrt · außerhalb der Nähreihenfolge"
-
-#: src/studio/references.rs
 msgid "Reference image"
 msgstr "Referenzbild"
+
+#: src/studio/references.rs
+msgid "Show"
+msgstr "Anzeigen"
+
+#: src/studio/references.rs
+msgid "Locked · outside sewing order"
+msgstr "Gesperrt · außerhalb der Nähreihenfolge"
 
 #: src/studio/references.rs
 msgid "Edit reference…"

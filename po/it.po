@@ -247,11 +247,11 @@ msgstr "Ruota a sinistra di 90°"
 msgid "Rotate Right 90°"
 msgstr "Ruota a destra di 90°"
 
-#: src/studio/commands.rs src/studio/layout.rs
+#: src/studio/commands.rs src/studio/layout.rs src/studio/references.rs
 msgid "Center in Hoop"
 msgstr "Centra nel telaio"
 
-#: src/studio/commands.rs src/studio/layout.rs
+#: src/studio/commands.rs src/studio/layout.rs src/studio/references.rs
 msgid "Fit to Hoop"
 msgstr "Adatta al telaio"
 
@@ -3352,7 +3352,7 @@ msgstr "Fai di nuovo clic per non ricamarlo."
 msgid "Off: not stitched. Pick a stitch type to stitch it."
 msgstr "Disattivato: non ricamato. Scegli un tipo di punto per ricamarlo."
 
-#: src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs
+#: src/studio/dock.rs src/studio/references.rs src/studio/rotate.rs src/studio/shapes.rs
 msgid "Angle"
 msgstr "Angolo"
 
@@ -5557,12 +5557,16 @@ msgid "Reference image imported."
 msgstr "Immagine di riferimento importata."
 
 #: src/studio/references.rs
-msgid "Locked · outside sewing order"
-msgstr "Bloccata · fuori dall’ordine di cucitura"
-
-#: src/studio/references.rs
 msgid "Reference image"
 msgstr "Immagine di riferimento"
+
+#: src/studio/references.rs
+msgid "Show"
+msgstr "Mostra"
+
+#: src/studio/references.rs
+msgid "Locked · outside sewing order"
+msgstr "Bloccata · fuori dall’ordine di cucitura"
 
 #: src/studio/references.rs
 msgid "Edit reference…"

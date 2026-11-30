@@ -247,11 +247,11 @@ msgstr "90° Sola Döndür"
 msgid "Rotate Right 90°"
 msgstr "90° Sağa Döndür"
 
-#: src/studio/commands.rs src/studio/layout.rs
+#: src/studio/commands.rs src/studio/layout.rs src/studio/references.rs
 msgid "Center in Hoop"
 msgstr "Kasnakta Ortala"
 
-#: src/studio/commands.rs src/studio/layout.rs
+#: src/studio/commands.rs src/studio/layout.rs src/studio/references.rs
 msgid "Fit to Hoop"
 msgstr "Kasnağa Sığdır"
 
@@ -3352,7 +3352,7 @@ msgstr "İşlemeyi kapatmak için yeniden tıklayın."
 msgid "Off: not stitched. Pick a stitch type to stitch it."
 msgstr "Kapalı: işlenmez. İşlemek için bir dikiş türü seçin."
 
-#: src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs
+#: src/studio/dock.rs src/studio/references.rs src/studio/rotate.rs src/studio/shapes.rs
 msgid "Angle"
 msgstr "Açı"
 
@@ -5557,12 +5557,16 @@ msgid "Reference image imported."
 msgstr "Referans görseli içe aktarıldı."
 
 #: src/studio/references.rs
-msgid "Locked · outside sewing order"
-msgstr "Kilitli · dikiş sırası dışında"
-
-#: src/studio/references.rs
 msgid "Reference image"
 msgstr "Referans görseli"
+
+#: src/studio/references.rs
+msgid "Show"
+msgstr "Göster"
+
+#: src/studio/references.rs
+msgid "Locked · outside sewing order"
+msgstr "Kilitli · dikiş sırası dışında"
 
 #: src/studio/references.rs
 msgid "Edit reference…"

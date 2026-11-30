@@ -247,11 +247,11 @@ msgstr "왼쪽으로 90° 회전"
 msgid "Rotate Right 90°"
 msgstr "오른쪽으로 90° 회전"
 
-#: src/studio/commands.rs src/studio/layout.rs
+#: src/studio/commands.rs src/studio/layout.rs src/studio/references.rs
 msgid "Center in Hoop"
 msgstr "자수틀 중앙에 배치"
 
-#: src/studio/commands.rs src/studio/layout.rs
+#: src/studio/commands.rs src/studio/layout.rs src/studio/references.rs
 msgid "Fit to Hoop"
 msgstr "자수틀에 맞추기"
 
@@ -3327,7 +3327,7 @@ msgstr "다시 클릭하면 수놓지 않습니다."
 msgid "Off: not stitched. Pick a stitch type to stitch it."
 msgstr "끔: 수놓지 않습니다. 수놓으려면 스티치 유형을 선택하십시오."
 
-#: src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs
+#: src/studio/dock.rs src/studio/references.rs src/studio/rotate.rs src/studio/shapes.rs
 msgid "Angle"
 msgstr "각도"
 
@@ -5491,12 +5491,16 @@ msgid "Reference image imported."
 msgstr "참조 이미지를 가져왔습니다."
 
 #: src/studio/references.rs
-msgid "Locked · outside sewing order"
-msgstr "잠김 · 재봉 순서에서 제외"
-
-#: src/studio/references.rs
 msgid "Reference image"
 msgstr "참조 이미지"
+
+#: src/studio/references.rs
+msgid "Show"
+msgstr "표시"
+
+#: src/studio/references.rs
+msgid "Locked · outside sewing order"
+msgstr "잠김 · 재봉 순서에서 제외"
 
 #: src/studio/references.rs
 msgid "Edit reference…"

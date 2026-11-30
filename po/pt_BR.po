@@ -247,11 +247,11 @@ msgstr "Girar 90° à esquerda"
 msgid "Rotate Right 90°"
 msgstr "Girar 90° à direita"
 
-#: src/studio/commands.rs src/studio/layout.rs
+#: src/studio/commands.rs src/studio/layout.rs src/studio/references.rs
 msgid "Center in Hoop"
 msgstr "Centralizar no bastidor"
 
-#: src/studio/commands.rs src/studio/layout.rs
+#: src/studio/commands.rs src/studio/layout.rs src/studio/references.rs
 msgid "Fit to Hoop"
 msgstr "Ajustar ao bastidor"
 
@@ -3352,7 +3352,7 @@ msgstr "Clique de novo para não bordá-lo."
 msgid "Off: not stitched. Pick a stitch type to stitch it."
 msgstr "Desligado: não é bordado. Escolha um tipo de ponto para bordá-lo."
 
-#: src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs
+#: src/studio/dock.rs src/studio/references.rs src/studio/rotate.rs src/studio/shapes.rs
 msgid "Angle"
 msgstr "Ângulo"
 
@@ -5557,12 +5557,16 @@ msgid "Reference image imported."
 msgstr "Imagem de referência importada."
 
 #: src/studio/references.rs
-msgid "Locked · outside sewing order"
-msgstr "Bloqueada · fora da ordem de costura"
-
-#: src/studio/references.rs
 msgid "Reference image"
 msgstr "Imagem de referência"
+
+#: src/studio/references.rs
+msgid "Show"
+msgstr "Mostrar"
+
+#: src/studio/references.rs
+msgid "Locked · outside sewing order"
+msgstr "Bloqueada · fora da ordem de costura"
 
 #: src/studio/references.rs
 msgid "Edit reference…"

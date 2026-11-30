@@ -247,11 +247,11 @@ msgstr "左に90°回転"
 msgid "Rotate Right 90°"
 msgstr "右に90°回転"
 
-#: src/studio/commands.rs src/studio/layout.rs
+#: src/studio/commands.rs src/studio/layout.rs src/studio/references.rs
 msgid "Center in Hoop"
 msgstr "枠の中央に配置"
 
-#: src/studio/commands.rs src/studio/layout.rs
+#: src/studio/commands.rs src/studio/layout.rs src/studio/references.rs
 msgid "Fit to Hoop"
 msgstr "枠に合わせる"
 
@@ -3327,7 +3327,7 @@ msgstr "もう一度クリックすると縫わなくなります。"
 msgid "Off: not stitched. Pick a stitch type to stitch it."
 msgstr "オフ：縫いません。縫うにはステッチの種類を選んでください。"
 
-#: src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs
+#: src/studio/dock.rs src/studio/references.rs src/studio/rotate.rs src/studio/shapes.rs
 msgid "Angle"
 msgstr "角度"
 
@@ -5491,12 +5491,16 @@ msgid "Reference image imported."
 msgstr "参照画像を読み込みました。"
 
 #: src/studio/references.rs
-msgid "Locked · outside sewing order"
-msgstr "ロック中 · 縫い順の対象外"
-
-#: src/studio/references.rs
 msgid "Reference image"
 msgstr "参照画像"
+
+#: src/studio/references.rs
+msgid "Show"
+msgstr "表示"
+
+#: src/studio/references.rs
+msgid "Locked · outside sewing order"
+msgstr "ロック中 · 縫い順の対象外"
 
 #: src/studio/references.rs
 msgid "Edit reference…"

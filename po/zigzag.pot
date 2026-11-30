@@ -244,11 +244,11 @@ msgstr ""
 msgid "Rotate Right 90°"
 msgstr ""
 
-#: src/studio/commands.rs src/studio/layout.rs
+#: src/studio/commands.rs src/studio/layout.rs src/studio/references.rs
 msgid "Center in Hoop"
 msgstr ""
 
-#: src/studio/commands.rs src/studio/layout.rs
+#: src/studio/commands.rs src/studio/layout.rs src/studio/references.rs
 msgid "Fit to Hoop"
 msgstr ""
 
@@ -3349,7 +3349,7 @@ msgstr ""
 msgid "Off: not stitched. Pick a stitch type to stitch it."
 msgstr ""
 
-#: src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs
+#: src/studio/dock.rs src/studio/references.rs src/studio/rotate.rs src/studio/shapes.rs
 msgid "Angle"
 msgstr ""
 
@@ -5554,11 +5554,15 @@ msgid "Reference image imported."
 msgstr ""
 
 #: src/studio/references.rs
-msgid "Locked · outside sewing order"
+msgid "Reference image"
 msgstr ""
 
 #: src/studio/references.rs
-msgid "Reference image"
+msgid "Show"
+msgstr ""
+
+#: src/studio/references.rs
+msgid "Locked · outside sewing order"
 msgstr ""
 
 #: src/studio/references.rs
