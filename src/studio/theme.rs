@@ -615,12 +615,6 @@ impl Form<'_> {
     /// One row: a right-aligned label and whatever `add` puts next to it.
     /// Returns the label's id so controls can be `labelled_by` it.
     pub fn row<R>(&mut self, label: &str, add: impl FnOnce(&mut egui::Ui, egui::Id) -> R) -> R {
-        self.row_with_label_width(label, LABEL_W, add)
-    }
-
-    /// Allow a specific longer label without widening unrelated forms.
-    pub(crate) fn row_with_label_width<R>(&mut self, label: &str, label_width: f32,
-        add: impl FnOnce(&mut egui::Ui, egui::Id) -> R) -> R {
         let p = pal_ui(self.ui);
         let marked = std::mem::take(&mut self.mark);
         if self.stacked {
@@ -650,7 +644,7 @@ impl Form<'_> {
         }
         let put_label = |ui: &mut egui::Ui| {
             ui.allocate_ui_with_layout(
-                Vec2::new(label_width, 22.0),
+                Vec2::new(LABEL_W, 22.0),
                 egui::Layout::right_to_left(egui::Align::Center),
                 |ui| {
                     let l = ui.label(egui::RichText::new(label).color(p.secondary));
@@ -681,7 +675,7 @@ impl Form<'_> {
             Some(h) => {
                 self.ui
                     .allocate_ui_with_layout(
-                        Vec2::new(label_width, h),
+                        Vec2::new(LABEL_W, h),
                         egui::Layout::top_down(egui::Align::Max),
                         put_label,
                     )

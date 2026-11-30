@@ -777,7 +777,7 @@ impl Studio {
 
     /// The Document panel's Narrow satin row.
     pub(crate) fn narrow_satin_row(&mut self, fm: &mut Form) {
-        fm.row_with_label_width(tr("Narrow satin"), 104.0, |ui, lid| {
+        fm.row(tr("Narrow satin"), |ui, lid| {
             ui.add(crate::units::drag_mm(
                 &mut self.doc.settings.narrow_satin_mm,
                 zigzag::document::NARROW_SATIN_MM,
