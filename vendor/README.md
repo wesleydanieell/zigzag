@@ -50,8 +50,8 @@ confined to src/platform_impl/android/mod.rs and src/platform/android.rs:
 - optionally cancel and suppress finger contacts while a precision
   pointer is present. A suppressed contact must lift before re-entering.
 
-Cargo's patch applies to the shared winit version; no non-Android backend
-has been edited. Rebase these two changes when upgrading winit, or remove
+The patch is scoped to packaging/android/Cargo.toml; desktop Cargo
+resolution uses the original crates.io release. Rebase these two changes when upgrading winit, or remove
 the patch once upstream provides equivalent source/cancellation support.
 The full crate source is retained for reproducible offline builds.
 
