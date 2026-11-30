@@ -242,3 +242,23 @@ passes in isolation. The two existing text-fit failures are not fixed
 by widening all form labels: that introduces clipping in lettering.
 View-only rotation remains pending; its implementation must audit all
 canvas transforms, hit tests, bounds and overlays.
+
+## Status details and local Pen undo
+
+The tablet status details use a non-menu popover with inline unit and
+playback speed choices, keeping it open while either changes. Unit
+changes use the original display-unit command; playback presets do not
+change the machine stitch estimate. The popover scrolls on short windows.
+A UI test clicks successive units and playback speed without reopening it.
+
+An Undo-mapped touch shortcut now removes the last draft anchor while
+the Pen tool is drawing an unfinished path. This shares Backspace's
+implementation; the document history is untouched until the path is
+finished. Other mappings remain unchanged. Tests cover three successive
+two-finger taps with finger and pen-only input. Device verification of
+physical simultaneous contacts remains pending.
+
+The document form's longer Narrow satin and Preview on labels have
+localized width overrides; the French Sewing label is shortened.
+The translation fit audit reports all failing locales rather than
+stopping at the first. All four fit tests passed.

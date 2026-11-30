@@ -676,12 +676,20 @@ impl Studio {
             self.finish_pen(false);
         }
         if back {
-            self.view_tools.pen.pop();
-            if self.view_tools.pen.is_empty() {
-                self.view_tools.pen_continue = None;
-            }
+            self.remove_pen_point();
         }
         enter || back || esc
+    }
+
+    /// Remove the last draft anchor, without touching document history.
+    pub(crate) fn remove_pen_point(&mut self) -> bool {
+        if self.tool != Tool::Pen || self.view_tools.pen.pop().is_none() {
+            return false;
+        }
+        if self.view_tools.pen.is_empty() {
+            self.view_tools.pen_continue = None;
+        }
+        true
     }
 
     /// End the path being drawn: a new object, or (when continuing) the

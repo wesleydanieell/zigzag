@@ -1147,6 +1147,48 @@ mod tests {
     }
 
     #[test]
+    fn tablet_two_finger_undo_removes_only_the_last_draft_pen_point() {
+        for pen_only in [false, true] {
+            let mut h = harness();
+            h.state_mut().fingers.tablet_for_test = true;
+            h.state_mut().prefs.touch.pen_only = pen_only;
+            h.state_mut().prefs.touch.two_tap = Shortcut::Undo;
+            h.state_mut().set_selection(&[]);
+            h.state_mut().tool = Tool::Pen;
+            h.run_steps(2);
+            let r = h.state().canvas_rect;
+            let a = r.left_top() + Vec2::new(90.0, 140.0);
+            let b = a + Vec2::new(80.0, 90.0);
+            let c = b + Vec2::new(100.0, -30.0);
+            let svg = h.state().doc.to_svg().unwrap();
+            let history = h.state().undo.len();
+            let id = if pen_only { PRECISION_ID } else { 0 };
+            for pos in [a,b,c] {
+                finger(&mut h,id,TouchPhase::Start,pos);
+                finger(&mut h,id,TouchPhase::End,pos);
+                h.run_steps(2);
+            }
+            assert_eq!(h.state().view_tools.pen.len(),3);
+            let before = h.state().view_tools.pen.clone();
+            let center = r.center();
+            let (x,y) = (center - Vec2::X * 50.0, center + Vec2::X * 50.0);
+            for expected in [2,1,0] {
+                finger(&mut h,0,TouchPhase::Start,x);
+                finger(&mut h,1,TouchPhase::Start,y);
+                finger(&mut h,1,TouchPhase::End,y);
+                finger(&mut h,0,TouchPhase::End,x);
+                h.run_steps(2);
+                let n = h.state().view_tools.pen.len();
+                assert_eq!(n, expected, "pen-only={pen_only}");
+                assert_eq!(h.state().view_tools.pen, before[..n]);
+                assert_eq!(h.state().doc.to_svg().unwrap(), svg);
+                assert_eq!(h.state().undo.len(), history);
+            }
+            assert!(h.state().view_tools.pen.is_empty());
+        }
+    }
+
+    #[test]
     fn tablet_two_finger_tap_runs_mapped_shortcut() {
         let mut h = harness();
         h.state_mut().fingers.tablet_for_test = true;
