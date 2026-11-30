@@ -125,6 +125,10 @@ impl Studio {
                     ui.add_space(4.0);
                 }
             }
+            if crate::platform::TABLET_WORKSPACE {
+                ui.separator();
+                self.tablet_stitch_picker(ui);
+            }
             // Only while there's a panel in the left dock to show: the
             // Agent floating, it's empty (the tool strip's Agent button
             // shows and hides the floating chat).
@@ -495,7 +499,233 @@ impl Studio {
         });
     }
 
+    /// Common stitch types are one tap away; all 13 remain in the picker.
+    fn tablet_stitch_picker(&mut self, ui: &mut egui::Ui) {
+        use crate::widgets::{ALL_KINDS, kind_button, kind_label, kind_tile};
+        use zigzag::params::Kind;
+        let has_selection = self.has_selection();
+        let mut chosen = None;
+        if ui.available_width() > 420.0 {
+            for k in [Kind::Fill, Kind::Satin, Kind::Run, Kind::Contour] {
+                let a = Action::Kind(k);
+                if kind_button(
+                    ui,
+                    k,
+                    self.action_checked(a) == Some(true),
+                    self.action_enabled(a),
+                )
+                .on_hover_text(kind_label(k))
+                .clicked()
+                    && self.action_enabled(a)
+                {
+                    chosen = Some(k);
+                }
+            }
+        }
+        ui.menu_button(tr("Stitch"), |ui| {
+            let w = 76.0;
+            for row in ALL_KINDS.chunks(3) {
+                ui.horizontal(|ui| {
+                    for &k in row {
+                        let a = Action::Kind(k);
+                        let enabled = self.action_enabled(a);
+                        if kind_tile(
+                            ui,
+                            k,
+                            self.action_checked(a) == Some(true),
+                            enabled,
+                            w,
+                            48.0,
+                        )
+                        .clicked()
+                            && enabled
+                        {
+                            chosen = Some(k);
+                            ui.close();
+                        }
+                    }
+                });
+            }
+            if !has_selection {
+                ui.label(tr("Select an object to change its stitch type."));
+            }
+        });
+        if let Some(k) = chosen {
+            self.run_action(Action::Kind(k));
+        }
+    }
+
+    /// The tablet footer gives playback a continuous left-to-right flow,
+    /// and keeps production details together in one on-demand popover.
+    fn tablet_status_bar(&mut self, ui: &mut egui::Ui) {
+        use crate::canvas::StitchView;
+        let p = pal_ui(ui);
+        let total = self.design.stitch_count();
+        let wide = ui.available_width() >= 760.0;
+        let width = ui.available_width();
+        ui.horizontal_centered(|ui| {
+            ui.spacing_mut().item_spacing.x = 4.0;
+            ui.add_enabled_ui(total > 0, |ui| {
+                if icon_button(
+                    ui,
+                    if self.playing {
+                        Icon::Pause
+                    } else {
+                        Icon::Play
+                    },
+                    if self.playing {
+                        tr("Pause")
+                    } else {
+                        tr("Play")
+                    },
+                    false,
+                    30.0,
+                )
+                .clicked()
+                {
+                    self.toggle_play();
+                }
+            });
+            let pos = self.player.unwrap_or(total).min(total);
+            ui.add_enabled_ui(pos > 0, |ui| {
+                if icon_button(ui, Icon::ChevronLeft, tr("Previous Stop"), false, 26.0).clicked() {
+                    self.jump_stop(false);
+                }
+            });
+            let track = if wide {
+                (width * 0.30).clamp(120.0, 360.0)
+            } else {
+                (width - 240.0).clamp(48.0, 200.0)
+            };
+            self.stitch_bar(ui, track);
+            let pos = self.player.unwrap_or(total).min(total);
+            ui.add_enabled_ui(pos < total, |ui| {
+                if icon_button(ui, Icon::ChevronRight, tr("Next Stop"), false, 26.0).clicked() {
+                    self.jump_stop(true);
+                }
+            });
+            if wide {
+                ui.label(
+                    egui::RichText::new(format!("{} / {}", fmt_int(pos), fmt_int(total)))
+                        .size(11.0)
+                        .monospace()
+                        .color(p.secondary),
+                );
+                egui::ComboBox::from_id_salt("tablet-speed")
+                    .selected_text(format!("{}×", (self.speed / 400.0).max(0.25)))
+                    .width(42.0)
+                    .show_ui(ui, |ui| {
+                        for (v, l) in [
+                            (100.0, "0.25×"),
+                            (400.0, "1×"),
+                            (1600.0, "4×"),
+                            (6400.0, "16×"),
+                        ] {
+                            ui.selectable_value(&mut self.speed, v, l);
+                        }
+                    });
+            }
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                self.issues_button(ui);
+                if wide {
+                    self.machine_chip(ui);
+                }
+                let b = self.design_bounds();
+                let size = crate::units::fmt_size(b.width(), b.height());
+                ui.menu_button(
+                    if wide {
+                        size.clone()
+                    } else {
+                        tr("Details").to_string()
+                    },
+                    |ui| {
+                        ui.set_min_width(200.0);
+                        ui.label(size);
+                        ui.label(format!(
+                            "{} / {} {}",
+                            fmt_int(pos),
+                            fmt_int(total),
+                            tr("Stitches")
+                        ));
+                        ui.label(trn!(
+                            "{n} color",
+                            "{n} colors",
+                            n = self.design.blocks.len()
+                        ));
+                        ui.label(trn!("{n} trim", "{n} trims", n = self.design.trim_count()));
+                        ui.label(tr!(
+                            "~{minutes} min",
+                            minutes = (total as f64 / SPM).ceil() as u64
+                        ));
+                        if self.planner.pending {
+                            ui.label(tr("Updating stitches…"));
+                        }
+                        if !self.status.is_empty() {
+                            ui.label(&self.status);
+                        }
+                        ui.separator();
+                        ui.horizontal(|ui| {
+                            ui.label(tr("Units"));
+                            self.units_picker(ui);
+                        });
+                        ui.horizontal(|ui| {
+                            ui.label(tr("Playback speed"));
+                            egui::ComboBox::from_id_salt("tablet-detail-speed")
+                                .selected_text(format!("{}×", (self.speed / 400.0).max(0.25)))
+                                .show_ui(ui, |ui| {
+                                    for (v, l) in [
+                                        (100.0, "0.25×"),
+                                        (400.0, "1×"),
+                                        (1600.0, "4×"),
+                                        (6400.0, "16×"),
+                                    ] {
+                                        ui.selectable_value(&mut self.speed, v, l);
+                                    }
+                                });
+                        });
+                        crate::theme::segmented(
+                            ui,
+                            "tablet-detail-view",
+                            &mut self.view_tools.stitch_view,
+                            &[
+                                (StitchView::Thread, tr("Thread")),
+                                (StitchView::Lines, tr("Stitch Lines")),
+                            ],
+                        );
+                        if !wide {
+                            self.machine_chip(ui);
+                        }
+                    },
+                );
+                if wide {
+                    let line = self.view_tools.stitch_view == StitchView::Lines;
+                    if ui
+                        .button(if line {
+                            tr("Stitch Lines")
+                        } else {
+                            tr("Thread")
+                        })
+                        .clicked()
+                    {
+                        self.view_tools.stitch_view = if line {
+                            StitchView::Thread
+                        } else {
+                            StitchView::Lines
+                        };
+                    }
+                    if self.planner.pending {
+                        ui.add(egui::Spinner::new().size(12.0));
+                    }
+                }
+            });
+        });
+    }
+
     pub fn status_bar(&mut self, ui: &mut egui::Ui) {
+        if crate::platform::TABLET_WORKSPACE {
+            self.tablet_status_bar(ui);
+            return;
+        }
         let p = pal_ui(ui);
         let total = self.design.stitch_count();
         ui.horizontal_centered(|ui| {
