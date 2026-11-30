@@ -6042,6 +6042,14 @@ msgid "Touch & Pen"
 msgstr "タッチとペン"
 
 #: src/studio/settings.rs
+msgid "Floating panels"
+msgstr "フローティングパネル"
+
+#: src/studio/settings.rs
+msgid "Detach on header drag"
+msgstr "ヘッダーのドラッグで分離"
+
+#: src/studio/settings.rs
 msgid "Show floating Shift / Alt / Ctrl"
 msgstr "フローティングShift / Alt / Ctrlを表示"
 

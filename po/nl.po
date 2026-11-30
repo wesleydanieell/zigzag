@@ -6115,6 +6115,14 @@ msgid "Touch & Pen"
 msgstr "Aanraking en pen"
 
 #: src/studio/settings.rs
+msgid "Floating panels"
+msgstr "Zwevende panelen"
+
+#: src/studio/settings.rs
+msgid "Detach on header drag"
+msgstr "Losmaken door de kop te slepen"
+
+#: src/studio/settings.rs
 msgid "Show floating Shift / Alt / Ctrl"
 msgstr "Zwevende Shift / Alt / Ctrl tonen"
 

@@ -6188,6 +6188,14 @@ msgid "Touch & Pen"
 msgstr "Dotyk i pióro"
 
 #: src/studio/settings.rs
+msgid "Floating panels"
+msgstr "Pływające panele"
+
+#: src/studio/settings.rs
+msgid "Detach on header drag"
+msgstr "Odłącz przy przeciąganiu nagłówka"
+
+#: src/studio/settings.rs
 msgid "Show floating Shift / Alt / Ctrl"
 msgstr "Pokaż pływające Shift / Alt / Ctrl"
 

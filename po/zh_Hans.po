@@ -6042,6 +6042,14 @@ msgid "Touch & Pen"
 msgstr "触控和笔"
 
 #: src/studio/settings.rs
+msgid "Floating panels"
+msgstr "浮动面板"
+
+#: src/studio/settings.rs
+msgid "Detach on header drag"
+msgstr "拖动标题栏时分离"
+
+#: src/studio/settings.rs
 msgid "Show floating Shift / Alt / Ctrl"
 msgstr "显示浮动 Shift / Alt / Ctrl"
 

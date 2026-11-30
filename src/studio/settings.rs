@@ -1512,6 +1512,9 @@ impl Studio {
 
         if crate::platform::TABLET_WORKSPACE {
             group(ui, tr("Touch & Pen"), false);
+            row(ui, tr("Floating panels"), |ui, _| {
+                ui.checkbox(&mut prefs.touch.detach_on_header_drag, tr("Detach on header drag"));
+            });
             row(ui, tr("Modifier controller"), |ui, _| {
                 ui.checkbox(&mut prefs.touch.modifier_bar, tr("Show floating Shift / Alt / Ctrl"));
             });

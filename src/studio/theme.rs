@@ -836,7 +836,13 @@ pub fn icon_button(
     selected: bool,
     size: f32,
 ) -> Response {
-    let (rect, resp) = ui.allocate_exact_size(Vec2::splat(size), Sense::click());
+    icon_button_with_sense(ui, icon, label, selected, size, Sense::click())
+}
+
+pub(crate) fn icon_button_with_sense(
+    ui: &mut egui::Ui, icon: Icon, label: &str, selected: bool, size: f32, sense: Sense,
+) -> Response {
+    let (rect, resp) = ui.allocate_exact_size(Vec2::splat(size), sense);
     resp.widget_info(|| {
         egui::WidgetInfo::selected(egui::Role::Button, ui.is_enabled(), selected, label)
     });

@@ -149,6 +149,9 @@ pub struct Flyouts {
     open: Option<(Group, Pos2, bool)>,
     /// Torn-off groups and where they float (top left).
     pub torn: Vec<(Group, Pos2)>,
+    /// Position of the still-attached tool menus, for this session.
+    popup_at: std::collections::HashMap<u8, Pos2>,
+    icon_drag: Option<Group>,
 }
 
 /// How long the button is held before its flyout opens (seconds).
@@ -214,6 +217,16 @@ impl Studio {
     /// A group's slot in the tool strip: the tool it shows, a small
     /// triangle for the group behind it, and the ways to reach the rest.
     pub fn group_button(&mut self, ui: &mut egui::Ui, g: Group) {
+        if crate::platform::TABLET_WORKSPACE {
+            if !ui.input(|i| i.pointer.primary_down()) {
+                self.flyouts.icon_drag = None;
+            }
+            if self.flyouts.icon_drag != Some(g)
+                && self.flyouts.torn.iter().any(|(t, _)| *t == g)
+            {
+                return;
+            }
+        }
         let p = pal_ui(ui);
         let items = self.group_items(g);
         let k = self.slot_index(g);
@@ -228,7 +241,9 @@ impl Studio {
                 key = item.key
             )
         };
-        let r = icon_button(ui, item.icon, label, item.active, crate::chrome::tool_button_size()).on_hover_text(tip);
+        let sense = if crate::platform::TABLET_WORKSPACE { Sense::click_and_drag() } else { Sense::click() };
+        let r = crate::theme::icon_button_with_sense(ui, item.icon, label, item.active,
+            crate::chrome::tool_button_size(), sense).on_hover_text(tip);
         // Illustrator's mark for a tool group: a small triangle at the corner.
         let c = r.rect.right_bottom() + Vec2::new(-4.0, -4.0);
         ui.painter().add(egui::Shape::convex_polygon(
@@ -236,7 +251,33 @@ impl Studio {
             p.secondary,
             Stroke::NONE,
         ));
-        let at = Pos2::new(r.rect.right() + 6.0, r.rect.top() - 4.0);
+        let at = self.flyouts.popup_at.get(&(g as u8)).copied()
+            .unwrap_or(Pos2::new(r.rect.right() + 6.0, r.rect.top() - 4.0));
+        if crate::platform::TABLET_WORKSPACE {
+            // The scrollable rail can own the drag response. Recognize an
+            // inward pull from the original icon independently of that
+            // response, while leaving vertical swipes to the scroll area.
+            let pull = ui.input(|i| {
+                let origin = i.pointer.press_origin()?;
+                let pos = i.pointer.interact_pos()?;
+                (i.pointer.primary_down() && r.rect.contains(origin)).then_some((pos, pos - origin))
+            });
+            if let Some((pos, delta)) = pull {
+                if self.flyouts.icon_drag != Some(g)
+                    && delta.x > 14.0 && delta.x > delta.y.abs()
+                {
+                    self.flyouts.icon_drag = Some(g);
+                    self.flyouts.torn.push((g, pos - Vec2::new(8.0, 12.0)));
+                    self.flyouts.open = None;
+                }
+                if self.flyouts.icon_drag == Some(g) {
+                    if let Some((_, at)) = self.flyouts.torn.iter_mut().find(|(t, _)| *t == g) {
+                        *at = pos - Vec2::new(8.0, 12.0);
+                    }
+                    return;
+                }
+            }
+        }
         let alt = ui.input(|i| i.modifiers.alt);
         let open_here = self.flyouts.open.is_some_and(|(o, _, _)| o == g);
         if r.secondary_clicked() {
@@ -288,6 +329,21 @@ impl Studio {
                     .inner_margin(egui::Margin::same(4))
                     .corner_radius(6)
                     .show(ui, |ui| {
+                        if crate::platform::TABLET_WORKSPACE {
+                            let (bar, drag) = ui.allocate_exact_size(Vec2::new(250.0, 24.0), Sense::drag());
+                            ui.painter().rect_filled(bar, 4.0, p.header);
+                            crate::icons::grip_dots(ui.painter(), bar.center(), false, p.secondary);
+                            if drag.dragged() && !by_hold {
+                                if self.prefs.touch.detach_on_header_drag {
+                                    tear = true;
+                                } else {
+                                    let next = at + drag.drag_delta();
+                                    self.flyouts.popup_at.insert(g as u8, next);
+                                    self.flyouts.open = Some((g, next, false));
+                                    ui.ctx().request_repaint();
+                                }
+                            }
+                        }
                         ui.horizontal(|ui| {
                             ui.spacing_mut().item_spacing = Vec2::ZERO;
                             // The tools, one a row.
@@ -365,6 +421,8 @@ impl Studio {
                                 })
                                 .response
                                 .rect;
+                            // On tablets the icon itself is the tear-off handle.
+                            if crate::platform::TABLET_WORKSPACE { return; }
                             // The tear-off strip down the right edge.
                             let (r, resp) = ui.allocate_exact_size(
                                 Vec2::new(STRIP, rows.height()),
@@ -400,6 +458,12 @@ impl Studio {
                     });
             });
         let rect = area.response.rect;
+        if crate::platform::TABLET_WORKSPACE && !ctx.input(|i| i.pointer.primary_down())
+            && self.flyouts.popup_at.contains_key(&(g as u8))
+        {
+            self.flyouts.popup_at.insert(g as u8, rect.min);
+            self.flyouts.open = Some((g, rect.min, by_hold));
+        }
         if let Some(k) = chosen {
             self.choose(g, k);
             self.flyouts.open = None;
@@ -452,7 +516,7 @@ impl Studio {
                             let w = items.len() as f32 * 32.0 - 2.0;
                             // The bar to drag it by, and × to put it away.
                             let (bar, resp) =
-                                ui.allocate_exact_size(Vec2::new(w, 12.0), Sense::click_and_drag());
+                                ui.allocate_exact_size(Vec2::new(w, if crate::platform::TABLET_WORKSPACE { 28.0 } else { 12.0 }), Sense::click_and_drag());
                             resp.widget_info(|| {
                                 egui::WidgetInfo::labeled(egui::Role::Button, true, g.title())
                             });
@@ -480,7 +544,7 @@ impl Studio {
                             }
                             let x = Rect::from_center_size(
                                 Pos2::new(bar.right() - 7.0, bar.center().y),
-                                Vec2::splat(10.0),
+                                Vec2::splat(if crate::platform::TABLET_WORKSPACE { 20.0 } else { 10.0 }),
                             );
                             let xr = ui.interact(
                                 x,

@@ -6115,6 +6115,14 @@ msgid "Touch & Pen"
 msgstr "Dokunma ve kalem"
 
 #: src/studio/settings.rs
+msgid "Floating panels"
+msgstr "Yüzen paneller"
+
+#: src/studio/settings.rs
+msgid "Detach on header drag"
+msgstr "Başlığı sürükleyerek ayır"
+
+#: src/studio/settings.rs
 msgid "Show floating Shift / Alt / Ctrl"
 msgstr "Yüzen Shift / Alt / Ctrl tuşlarını göster"
 

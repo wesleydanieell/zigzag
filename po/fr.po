@@ -6115,6 +6115,14 @@ msgid "Touch & Pen"
 msgstr "Toucher et stylet"
 
 #: src/studio/settings.rs
+msgid "Floating panels"
+msgstr "Panneaux flottants"
+
+#: src/studio/settings.rs
+msgid "Detach on header drag"
+msgstr "Détacher en glissant l’en-tête"
+
+#: src/studio/settings.rs
 msgid "Show floating Shift / Alt / Ctrl"
 msgstr "Afficher Maj / Alt / Ctrl flottants"
 

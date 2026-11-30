@@ -6115,6 +6115,14 @@ msgid "Touch & Pen"
 msgstr "Touch & Stift"
 
 #: src/studio/settings.rs
+msgid "Floating panels"
+msgstr "Schwebende Panels"
+
+#: src/studio/settings.rs
+msgid "Detach on header drag"
+msgstr "Beim Ziehen der Titelleiste abdocken"
+
+#: src/studio/settings.rs
 msgid "Show floating Shift / Alt / Ctrl"
 msgstr "Schwebende Umschalt-, Alt- und Strg-Tasten anzeigen"
 

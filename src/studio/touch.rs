@@ -103,6 +103,7 @@ impl Shortcut {
 #[derive(Clone, Debug, PartialEq)]
 pub struct TouchPrefs {
     pub pen_only: bool,
+    pub detach_on_header_drag: bool,
     pub modifier_bar: bool,
     pub palm_rejection: bool,
     pub one_finger_pan: bool,
@@ -115,6 +116,7 @@ impl Default for TouchPrefs {
     fn default() -> Self {
         Self {
             pen_only: false,
+            detach_on_header_drag: false,
             modifier_bar: false,
             palm_rejection: true,
             one_finger_pan: true,
@@ -130,6 +132,7 @@ impl TouchPrefs {
         let d = Self::default();
         Self {
             pen_only: v["pen_only"].as_bool().unwrap_or(d.pen_only),
+            detach_on_header_drag: v["detach_on_header_drag"].as_bool().unwrap_or(false),
             modifier_bar: v["modifier_bar"].as_bool().unwrap_or(d.modifier_bar),
             palm_rejection: v["palm_rejection"].as_bool().unwrap_or(d.palm_rejection),
             one_finger_pan: v["one_finger_pan"].as_bool().unwrap_or(d.one_finger_pan),
@@ -146,7 +149,7 @@ impl TouchPrefs {
         }
     }
     pub fn json(&self) -> serde_json::Value {
-        serde_json::json!({"pen_only":self.pen_only,"modifier_bar":self.modifier_bar,"palm_rejection":self.palm_rejection,
+        serde_json::json!({"pen_only":self.pen_only,"detach_on_header_drag":self.detach_on_header_drag,"modifier_bar":self.modifier_bar,"palm_rejection":self.palm_rejection,
             "one_finger_pan":self.one_finger_pan,"pinch_zoom":self.pinch_zoom,
             "two_finger_pan":self.two_finger_pan,"two_tap":self.two_tap.key(),"three_tap":self.three_tap.key()})
     }
@@ -450,13 +453,13 @@ impl Studio {
                     if self.fingers.down.is_empty() {
                         self.fingers.tablet_tap = Default::default();
                         self.fingers.tablet_canvas = resp.rect.contains(pos)
-                            && (resp.is_pointer_button_down_on()
-                                || ctx.layer_id_at(pos) == Some(resp.layer_id))
+                            && ctx.layer_id_at(pos) == Some(resp.layer_id)
                             && self.fingers.precision.is_empty()
                             && self.fingers.outside_contacts.is_empty();
                         self.fingers.blocked_until_up = false;
                     }
                     if !self.fingers.tablet_canvas {
+                        suppress = true;
                         if !self.fingers.outside_contacts.contains(&id) {
                             self.fingers.outside_contacts.push(id);
                         }
@@ -512,6 +515,7 @@ impl Studio {
                     }
                 }
                 TouchPhase::End | TouchPhase::Cancel => {
+                    if self.fingers.outside_contacts.contains(&id) { suppress = true; }
                     self.fingers.outside_contacts.retain(|p| *p != id);
                     if !self.fingers.down.iter().any(|f| f.0 == id) {
                         continue;
@@ -547,7 +551,9 @@ impl Studio {
             self.fingers.blocked_until_up = false;
             self.fingers.tablet_tap = Default::default();
         }
-        self.fingers.suppress_frame = suppress || self.fingers.nav || self.fingers.blocked_until_up;
+        self.fingers.suppress_frame = suppress || self.fingers.nav
+            || self.fingers.blocked_until_up || !self.fingers.outside_contacts.is_empty()
+            || self.panel_is_dragging();
         // The emulated mouse release can arrive one frame after Touch::End.
         // Keep it from turning the completed gesture into a canvas click.
         self.fingers.suppress_release =
@@ -880,6 +886,7 @@ mod tests {
     fn tablet_preferences_roundtrip_and_migrate() {
         let mut p = TouchPrefs::default();
         p.pen_only = true;
+        p.detach_on_header_drag = true;
         p.modifier_bar = true;
         p.palm_rejection = false;
         p.one_finger_pan = false;

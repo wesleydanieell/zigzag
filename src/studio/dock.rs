@@ -593,6 +593,7 @@ pub struct DockState {
     pub stitch_toolbar_floating: bool,
     /// Explicit user sizes for floating panels and flyouts (by group lead).
     float_size: [Option<Vec2>; N],
+    popup_at: [Option<Pos2>; N],
     /// How much of its dock the Agent panel takes (it sits at the bottom).
     pub agent_share: f32,
     /// The floating Agent panel's height (its top edge drags it taller).
@@ -680,6 +681,7 @@ impl Default for DockState {
             stitch_toolbar: crate::platform::TABLET_WORKSPACE,
             stitch_toolbar_floating: false,
             float_size: [None; N],
+            popup_at: [None; N],
             agent_share: 0.55,
             agent_float_h: AGENT_FLOAT_H,
             heights: [None; N],
@@ -753,6 +755,7 @@ fn config_dirs(
     env: impl Fn(&str) -> Option<std::ffi::OsString>,
 ) -> Option<(std::path::PathBuf, Vec<std::path::PathBuf>)> {
     use std::path::PathBuf;
+
     let var = |k: &str| env(k).filter(|v| !v.is_empty()).map(PathBuf::from);
     match os {
         Os::Mac => {
@@ -848,6 +851,9 @@ impl DockState {
             if let (Some(w), Some(h)) = (e["float_width"].as_f64(), e["float_height"].as_f64()) {
                 d.float_size[k] = Some(Vec2::new(w.clamp(160.0, 4000.0) as f32, h.clamp(90.0, 4000.0) as f32));
             }
+            if let (Some(x), Some(y)) = (e["popup_x"].as_f64(), e["popup_y"].as_f64()) {
+                d.popup_at[k] = Some(Pos2::new(x as f32, y as f32));
+            }
             d.heights[k] = e["height"]
                 .as_f64()
                 .map(|h| (h as f32).clamp(PANEL_MIN_H, 4000.0));
@@ -934,6 +940,8 @@ impl DockState {
                         "hidden": self.hidden[k],
                         "collapsed": self.collapsed[k],
                         "height": self.heights[k],
+                        "popup_x": self.popup_at[k].map(|p| p.x),
+                        "popup_y": self.popup_at[k].map(|p| p.y),
                         "float_width": self.float_size[k].map(|v| v.x),
                         "float_height": self.float_size[k].map(|v| v.y),
                         "place": self.place[k].key(),
@@ -1139,6 +1147,16 @@ impl Studio {
     }
 }
 
+fn tablet_float_position(top_left: Pos2, size: Vec2, canvas: Rect) -> Pos2 {
+    if !canvas.is_positive() {
+        return top_left + Vec2::new(0.0, size.y);
+    }
+    let size = size.min(canvas.size());
+    let max = canvas.max - size;
+    let at = top_left.clamp(canvas.min, max);
+    at + Vec2::new(0.0, size.y)
+}
+
 /// Where a panel's open/closed animation lives (the same in any dock).
 fn body_id(lead: PanelId) -> egui::Id {
     egui::Id::unique(("panel-body", lead.index()))
@@ -1176,19 +1194,22 @@ impl Studio {
         let p = pal_ui(ui);
         let (rect, resp) = ui.allocate_exact_size(
             Vec2::new(ui.available_width(), 26.0),
-            if crate::platform::TABLET_WORKSPACE { Sense::click() } else { Sense::click_and_drag() },
+            Sense::click_and_drag(),
         );
-        // Drag the header to move the panel (or the whole group).
-        if crate::platform::TABLET_WORKSPACE {
-            let grip = Rect::from_center_size(Pos2::new(rect.left() + 9.0, rect.center().y), Vec2::new(16.0, 22.0));
-            let drag = ui.interact(grip, ui.make_persistent_id(("panel-grip", key)), Sense::drag());
-            if drag.drag_started() && let Some(at) = ui.input(|i| i.pointer.press_origin()) {
-                self.begin_panel_drag(key, rect, at, true);
-            }
-        } else if resp.drag_started_by(egui::PointerButton::Primary)
+        // The entire header is the move handle. Tabs and menu buttons
+        // have their own responses above it; the body stays scrollable.
+        if resp.drag_started_by(egui::PointerButton::Primary)
             && let Some(at) = ui.input(|i| i.pointer.press_origin())
         {
-            self.begin_panel_drag(key, rect, at, true);
+            if !self.attached_popup_moves() {
+                self.begin_panel_drag(key, rect, at, true);
+            }
+        }
+        if self.attached_popup_moves() && resp.dragged() {
+            let lead = self.dock.lead_of(key);
+            let origin = self.dock.popup_at[lead.index()].unwrap_or(rect.min);
+            self.dock.popup_at[lead.index()] = Some(origin + resp.drag_delta());
+            ui.ctx().request_repaint();
         }
         if resp.hovered() && !resp.dragged() {
             ui.ctx().set_cursor_icon(egui::CursorIcon::Grab);
@@ -1224,11 +1245,6 @@ impl Studio {
             egui::CornerRadius::ZERO
         };
         painter.rect_filled(rect, corners, p.header);
-        if crate::platform::TABLET_WORKSPACE {
-            for y in [-5.0, 0.0, 5.0] {
-                painter.circle_filled(Pos2::new(rect.left() + 3.0, rect.center().y + y), 1.0, p.secondary);
-            }
-        }
         painter.hline(
             rect.x_range(),
             rect.top() + 0.5,
@@ -1358,7 +1374,14 @@ impl Studio {
                     if tresp.drag_started_by(egui::PointerButton::Primary)
                         && let Some(at) = ui.input(|i| i.pointer.press_origin())
                     {
-                        self.begin_panel_drag(t, tab, at, false);
+                        if !self.attached_popup_moves() {
+                            self.begin_panel_drag(t, tab, at, false);
+                        }
+                    }
+                    if self.attached_popup_moves() && tresp.dragged() {
+                        let origin = self.dock.popup_at[lead.index()].unwrap_or(rect.min);
+                        self.dock.popup_at[lead.index()] = Some(origin + tresp.drag_delta());
+                        ui.ctx().request_repaint();
                     }
                     last = tab;
                     x = tab.right() + 2.0;
@@ -1912,8 +1935,9 @@ impl Studio {
             Place::Left => self.dock.left,
             _ => self.dock.right,
         };
-        on && (!self.panels_in(side).is_empty()
-            || (self.dock_ui.drag.is_some() && self.dock_ui.offered[side.side()]))
+        let offered = self.dock_ui.drag.is_some() && self.dock_ui.offered[side.side()];
+        (on && (!self.panels_in(side).is_empty() || offered))
+            || (crate::platform::TABLET_WORKSPACE && offered)
     }
 
     /// The color blocks of the objects `of` kept in the order `listed`
@@ -2471,6 +2495,9 @@ impl Studio {
                         && let Some(at) = ui.input(|i| i.pointer.press_origin())
                     {
                         self.begin_panel_drag(id, rect, at, false);
+                        if crate::platform::TABLET_WORKSPACE {
+                            self.dock_ui.flyout = None;
+                        }
                     }
                     if r.on_hover_text(tr(id.title())).clicked() {
                         self.dock_ui.flyout = if on { None } else { Some(id) };
@@ -2574,9 +2601,9 @@ impl Studio {
     fn tablet_resize_panel(&mut self, ui: &mut egui::Ui, id: PanelId, within: Rect,
         size: Vec2, from_right: bool, floating: bool) {
         if !crate::platform::TABLET_WORKSPACE { return; }
-        let (row, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 16.0), Sense::hover());
-        let x = if from_right { row.left() + 13.0 } else { row.right() - 13.0 };
-        let grip = Rect::from_center_size(Pos2::new(x, row.center().y), Vec2::new(26.0, 16.0));
+        let (row, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 20.0), Sense::hover());
+        let x = if from_right { row.left() + 17.0 } else { row.right() - 17.0 };
+        let grip = Rect::from_center_size(Pos2::new(x, row.center().y), Vec2::new(34.0, 20.0));
         let response = ui.interact(grip, ui.make_persistent_id(("resize-float", id)), Sense::click_and_drag());
         let p = pal_ui(ui);
         let color = if response.dragged() { p.accent } else { p.secondary };
@@ -2624,10 +2651,12 @@ impl Studio {
                 cornered += 1.0;
             }
             // Never down over the bar under the canvas (the player).
-            let within = Rect::from_min_max(
-                ctx.content_rect().min,
-                Pos2::new(ctx.content_rect().right(), canvas.bottom()),
-            );
+            let within = if crate::platform::TABLET_WORKSPACE {
+                canvas.intersect(ctx.content_rect())
+            } else {
+                Rect::from_min_max(ctx.content_rect().min,
+                    Pos2::new(ctx.content_rect().right(), canvas.bottom()))
+            };
             // (By its bottom: collapsed, its header stays where it ended.)
             egui::Area::new(egui::Id::unique(("float-panel", id.index())))
                 .order(egui::Order::Middle)
@@ -2652,9 +2681,11 @@ impl Studio {
                                     .max(HEADER_H + 120.0);
                                 // (All of it, not last frame's size: see the
                                 // flyout's.)
-                                let room = if tablet { requested.map_or(room, |v| v.y).min(within.height()).max(HEADER_H + 24.0) } else { room };
+                                let room = if tablet {
+                                    requested.map_or(room, |v| v.y).min(within.height()).max(HEADER_H + 24.0)
+                                } else { room };
                                 ui.set_max_height(room);
-                                self.dock_ui.body_max = Some(room - HEADER_H - if tablet { 16.0 } else { 0.0 });
+                                self.dock_ui.body_max = Some(room - HEADER_H - if tablet { 20.0 } else { 0.0 });
                                 self.dock_ui.body_fixed = tablet && requested.is_some();
                             }
                             // (The Agent's own height, never more than the
@@ -2666,7 +2697,7 @@ impl Studio {
                             self.dock_ui.in_window = true;
                             let start = ui.cursor().top();
                             self.show_panel(ui, id, Place::Float);
-                            let size = Vec2::new(ui.available_width(), ui.cursor().top() - start + 16.0);
+                            let size = Vec2::new(ui.available_width(), ui.cursor().top() - start + 20.0);
                             self.tablet_resize_panel(ui, id, within, requested.unwrap_or(size), false, true);
                             self.dock_ui.body_fixed = false;
                             self.dock_ui.in_window = false;
@@ -2716,7 +2747,7 @@ impl Studio {
             self.dock_ui.flyout = None;
             return;
         };
-        let (pivot, mut pos) = match place {
+        let (mut pivot, mut pos) = match place {
             Place::Left => (
                 egui::Align2::LEFT_TOP,
                 Pos2::new(anchor.right() + theme::space::S, anchor.top()),
@@ -2734,6 +2765,10 @@ impl Studio {
         };
         if tablet {
             pos.y = within.top();
+            if let Some(at) = self.dock.popup_at[self.dock.lead_of(id).index()] {
+                pivot = egui::Align2::LEFT_TOP;
+                pos = at;
+            }
         }
         let max_h = if tablet {
             within.height().max(HEADER_H + 1.0)
@@ -2761,13 +2796,13 @@ impl Studio {
                         ui.set_max_height(max_h);
                         ui.spacing_mut().item_spacing.y = 0.0;
                         // Its header stays put; the body scrolls under it.
-                        self.dock_ui.body_max = Some((max_h - HEADER_H - if tablet { 16.0 } else { 0.0 }).max(24.0));
+                        self.dock_ui.body_max = Some((max_h - HEADER_H - if tablet { 20.0 } else { 0.0 }).max(24.0));
                         self.dock_ui.body_fixed = tablet && requested.is_some();
                         self.dock_ui.window_max = Some(max_h);
                         self.dock_ui.in_window = true;
                         let start = ui.cursor().top();
                         self.show_panel(ui, id, place);
-                        let size = Vec2::new(ui.available_width(), ui.cursor().top() - start + 16.0);
+                        let size = Vec2::new(ui.available_width(), ui.cursor().top() - start + 20.0);
                         self.tablet_resize_panel(ui, id, within, requested.unwrap_or(size), place == Place::Right, false);
                         self.dock_ui.body_fixed = false;
                         self.dock_ui.in_window = false;
@@ -2775,6 +2810,11 @@ impl Studio {
                         self.dock_ui.window_max = None;
                     });
             });
+        if tablet && self.dock.popup_at[self.dock.lead_of(id).index()].is_some()
+            && !ctx.input(|i| i.pointer.primary_down()) {
+            let lead = self.dock.lead_of(id);
+            self.dock.popup_at[lead.index()] = Some(area.response.rect.min);
+        }
         // A click elsewhere closes it (not one in its own menus).
         let outside = ctx.input(|i| {
             i.pointer.any_pressed()
@@ -2803,13 +2843,14 @@ impl Studio {
         // Another panel's header (an icon in a strip counts as one): into
         // its group. Its own group's header leaves things as they are.
         for (_, lead, r) in &self.dock_ui.drawn {
-            if floating && self.dock.lead_of(*lead) == own {
+            if (floating || crate::platform::TABLET_WORKSPACE) && self.dock.lead_of(*lead) == own {
                 continue;
             }
             let header = Rect::from_min_size(r.min, Vec2::new(r.width(), r.height().min(26.0)));
             // Its top edge inserts above it instead (an icon has no edge).
             let edge = if r.height() > 30.0 { 7.0 } else { 0.0 };
-            if header.contains(pos) && pos.y > header.top() + edge {
+            let hit = if crate::platform::TABLET_WORKSPACE { header.expand2(Vec2::new(4.0, 4.0)) } else { header };
+            if hit.contains(pos) && pos.y > header.top() + edge {
                 return DropAt::Tab(self.dock.lead_of(*lead));
             }
         }
@@ -2820,7 +2861,7 @@ impl Studio {
                 continue;
             }
             let over = self.dock_ui.columns[side.side()].is_some_and(|r| {
-                r.contains(pos) || (floating && self.floating_rect(pos, d).is_some_and(|f| f.intersects(r)))
+                r.contains(pos) || (!crate::platform::TABLET_WORKSPACE && floating && self.floating_rect(pos, d).is_some_and(|f| f.intersects(r)))
             });
             if over {
                 let before = self
@@ -2853,6 +2894,15 @@ impl Studio {
         Some(Rect::from_min_size(pos - d.grab, r.size()))
     }
 
+    fn attached_popup_moves(&self) -> bool {
+        crate::platform::TABLET_WORKSPACE && !self.prefs.touch.detach_on_header_drag
+            && self.dock_ui.in_window && self.dock_ui.current != Some(Place::Float)
+    }
+
+    pub(crate) fn panel_is_dragging(&self) -> bool {
+        self.dock_ui.drag.is_some()
+    }
+
     /// Start dragging a panel by its header.
     fn begin_panel_drag(&mut self, id: PanelId, header: Rect, pointer: Pos2, whole: bool) {
         self.dock_ui.drag = Some(PanelDrag {
@@ -2860,7 +2910,9 @@ impl Studio {
             grab: pointer - header.min,
             whole,
         });
-        self.dock_ui.flyout = None;
+        if !crate::platform::TABLET_WORKSPACE {
+            self.dock_ui.flyout = None;
+        }
     }
 
     /// Feedback while a panel is dragged, and the drop. Call after the
@@ -2884,21 +2936,45 @@ impl Studio {
         // A floating panel's own edge counts too: over the tool strip, or
         // at the window's right side (the pointer is mid-header, far in).
         let window = ctx.content_rect();
+        // A tablet flyout becomes a real floating panel as soon as its
+        // header is dragged. Preserve the rendered size and grab offset.
+        // The normal drop logic then handles regrouping and re-docking.
+        if crate::platform::TABLET_WORKSPACE && self.prefs.touch.detach_on_header_drag && down
+            && self.dock_ui.flyout.is_some_and(|id| self.dock.lead_of(id) == self.dock.lead_of(d.id))
+            && let Some((_, _, r)) = self.dock_ui.drawn.iter().rev().find(|(_, id, r)| {
+                self.dock.lead_of(*id) == self.dock.lead_of(d.id) && r.height() > 34.0
+            }).copied()
+        {
+            if !d.whole {
+                self.dock.separate(d.id);
+            }
+            let lead = self.dock.lead_of(d.id);
+            self.dock.float_size[lead.index()] = Some(r.size() + Vec2::new(0.0, 20.0));
+            self.dock.float_at[lead.index()] = tablet_float_position(
+                pos - d.grab, r.size() + Vec2::new(0.0, 20.0), self.canvas_rect);
+            self.dock.move_panel(lead, Place::Float, None);
+            self.dock_ui.flyout = None;
+            // Do not test the former dock icon as a drop target this frame.
+            self.dock_ui.drawn.clear();
+            self.dock_ui.columns = [None, None];
+            ctx.request_repaint();
+            return;
+        }
         let panel = self.floating_rect(pos, d);
         for side in [Place::Left, Place::Right] {
             let tools = crate::chrome::bars(&ctx).tools;
             let at_edge = match side {
                 Place::Left => {
                     pos.x < window.left() + tools + DOCK_EDGE
-                        || panel.is_some_and(|r| r.left() < window.left() + tools)
+                        || (!crate::platform::TABLET_WORKSPACE && panel.is_some_and(|r| r.left() < window.left() + tools))
                 }
                 _ => {
                     pos.x > window.right() - DOCK_EDGE
-                        || panel.is_some_and(|r| r.right() > window.right())
+                        || (!crate::platform::TABLET_WORKSPACE && panel.is_some_and(|r| r.right() > window.right()))
                 }
             };
             let inside = self.dock_ui.columns[side.side()].is_some_and(|r| {
-                r.contains(pos) || panel.is_some_and(|f| f.intersects(r))
+                r.contains(pos) || (!crate::platform::TABLET_WORKSPACE && panel.is_some_and(|f| f.intersects(r)))
             });
             let k = side.side();
             self.dock_ui.offered[k] = at_edge || (self.dock_ui.offered[k] && inside);
@@ -2917,9 +2993,18 @@ impl Studio {
             DropAt::Float => {
                 if floats_alone {
                     let lead = self.dock.lead_of(d.id);
-                    self.dock.float_at[lead.index()] = self
-                        .floating_rect(pos, d)
-                        .map_or(pos - d.grab, |r| r.left_bottom());
+                    let rect = self.floating_rect(pos, d);
+                    self.dock.float_at[lead.index()] = if crate::platform::TABLET_WORKSPACE {
+                        let size = self.dock.float_size[lead.index()]
+                            .or_else(|| rect.map(|r| r.size() + Vec2::new(0.0, 20.0)))
+                            .unwrap_or(Vec2::new(FLOAT_W, HEADER_H));
+                        if down && !self.dock.collapsed(lead) {
+                            self.dock.float_size[lead.index()] = Some(size);
+                        }
+                        tablet_float_position(pos - d.grab, size, self.canvas_rect)
+                    } else {
+                        rect.map_or(pos - d.grab, |r| r.left_bottom())
+                    };
                 } else {
                     let r = Rect::from_min_size(pos - d.grab, Vec2::new(FLOAT_W, 26.0));
                     painter.rect_filled(r, 6.0, pal.accent.gamma_multiply(0.25));
@@ -2986,6 +3071,7 @@ impl Studio {
         if !down {
             self.dock_ui.drag = None;
             self.dock_ui.offered = [false; 2];
+            if crate::platform::TABLET_WORKSPACE { self.dock_ui.flyout = None; }
             match target {
                 DropAt::Tab(lead) => {
                     if lead != self.dock.lead_of(d.id) {
@@ -6735,6 +6821,14 @@ mod tests {
     use egui_kittest::Harness;
     use egui_kittest::kittest::Queryable;
 
+    #[test]
+    fn tablet_float_position_keeps_panel_inside_canvas() {
+        let canvas = Rect::from_min_size(Pos2::new(50.0, 90.0), Vec2::new(800.0, 500.0));
+        let size = Vec2::new(300.0, 200.0);
+        assert_eq!(tablet_float_position(Pos2::new(-10.0, -10.0), size, canvas), Pos2::new(50.0, 290.0));
+        assert_eq!(tablet_float_position(Pos2::new(900.0, 900.0), size, canvas), Pos2::new(550.0, 590.0));
+    }
+
     fn dirs_with(os: Os, vars: &[(&str, &str)]) -> Option<(PathBuf, Vec<PathBuf>)> {
         let vars: Vec<(String, String)> = vars
             .iter()
@@ -9405,6 +9499,7 @@ mod tests {
         d.float_size[PanelId::Threads.index()] = Some(Vec2::new(360.0, 250.0));
         d.stitch_toolbar = true;
         d.stitch_toolbar_floating = true;
+        d.popup_at[PanelId::Threads.index()] = Some(Pos2::new(123.0, 234.0));
         d.save();
         let e = DockState::load_from(Some(file.clone()));
         assert!(e.layers_sewing_order);
@@ -9412,6 +9507,7 @@ mod tests {
         assert_eq!(e.heights[PanelId::Objects.index()], Some(240.0));
         assert_eq!(e.float_size[PanelId::Threads.index()], Some(Vec2::new(360.0, 250.0)));
         assert!(e.stitch_toolbar && e.stitch_toolbar_floating);
+        assert_eq!(e.popup_at[PanelId::Threads.index()], Some(Pos2::new(123.0, 234.0)));
         assert_eq!(e.heights[PanelId::Stitch.index()], None, "and the rest fit");
         assert_eq!(e.place_of(PanelId::Threads), Place::Float);
         assert_eq!(

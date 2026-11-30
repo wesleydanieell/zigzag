@@ -6042,6 +6042,14 @@ msgid "Touch & Pen"
 msgstr "터치 및 펜"
 
 #: src/studio/settings.rs
+msgid "Floating panels"
+msgstr "떠 있는 패널"
+
+#: src/studio/settings.rs
+msgid "Detach on header drag"
+msgstr "헤더를 끌어서 분리"
+
+#: src/studio/settings.rs
 msgid "Show floating Shift / Alt / Ctrl"
 msgstr "떠 있는 Shift / Alt / Ctrl 표시"
 
