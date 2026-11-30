@@ -1147,6 +1147,23 @@ impl Studio {
     }
 }
 
+/// Pure geometry: clamp the moving edges, not the opposite anchor.
+fn tablet_resize_rect(origin: Rect, delta: Vec2, bounds: Rect, left: bool) -> Rect {
+    let top = origin.top().clamp(bounds.top(), bounds.bottom());
+    let min_h = 110.0_f32.min((bounds.bottom() - top).max(0.0));
+    let bottom = (origin.bottom() + delta.y).clamp(top + min_h, bounds.bottom());
+    let (x0, x1) = if left {
+        let right = origin.right().clamp(bounds.left(), bounds.right());
+        let min_w = 240.0_f32.min((right - bounds.left()).max(0.0));
+        ((origin.left() + delta.x).clamp(bounds.left(), right - min_w), right)
+    } else {
+        let x = origin.left().clamp(bounds.left(), bounds.right());
+        let min_w = 240.0_f32.min((bounds.right() - x).max(0.0));
+        (x, (origin.right() + delta.x).clamp(x + min_w, bounds.right()))
+    };
+    Rect::from_min_max(Pos2::new(x0, top), Pos2::new(x1, bottom))
+}
+
 fn tablet_float_position(top_left: Pos2, size: Vec2, canvas: Rect) -> Pos2 {
     if !canvas.is_positive() {
         return top_left + Vec2::new(0.0, size.y);
@@ -2596,10 +2613,11 @@ impl Studio {
         self.dock_ui.collapse_btn = None;
     }
 
-    /// Resize a tablet panel from a visible corner, using the same saved
-    /// dimensions for a detached panel and its dock flyout.
+    /// Drag the visible corner relative to the rectangle at press time.
+    /// An attached right-hand popup grows to the left; detached panels
+    /// grow to the right. In both cases the opposite top corner stays put.
     fn tablet_resize_panel(&mut self, ui: &mut egui::Ui, id: PanelId, within: Rect,
-        size: Vec2, from_right: bool, floating: bool) {
+        top: f32, from_right: bool, floating: bool) {
         if !crate::platform::TABLET_WORKSPACE { return; }
         let (row, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 20.0), Sense::hover());
         let x = if from_right { row.left() + 17.0 } else { row.right() - 17.0 };
@@ -2608,25 +2626,36 @@ impl Studio {
         let p = pal_ui(ui);
         let color = if response.dragged() { p.accent } else { p.secondary };
         let sign = if from_right { -1.0 } else { 1.0 };
-        for offset in [3.0, 7.0, 11.0] {
-            let a = Pos2::new(x - sign * offset, row.bottom() - 2.0);
-            let b = Pos2::new(x, row.bottom() - 2.0 - offset);
+        // Three parallel diagonals actually point toward the active corner.
+        let corner = Pos2::new(if from_right { row.left() + 4.0 } else { row.right() - 4.0 }, row.bottom() - 3.0);
+        for offset in [5.0, 10.0, 15.0] {
+            let a = corner - Vec2::new(sign * offset, 0.0);
+            let b = corner - Vec2::new(0.0, offset);
             ui.painter().line_segment([a, b], Stroke::new(1.0, color));
         }
         let lead = self.dock.lead_of(id);
+        let key = response.id.with("resize-origin");
+        let actual = Rect::from_min_max(Pos2::new(row.left(), top), row.right_bottom());
         if response.double_clicked() {
             self.dock.float_size[lead.index()] = None;
         } else if response.dragged() {
-            let d = response.drag_delta();
-            let max = within.size().max(Vec2::splat(1.0));
-            let min = Vec2::new(240.0, 110.0).min(max);
-            let next = (size + Vec2::new(sign*d.x, d.y)).clamp(min, max);
+            let origin = ui.ctx().data_mut(|d| {
+                if response.drag_started() { d.insert_temp(key, actual); }
+                *d.get_temp_mut_or_insert_with(key, || actual)
+            });
+            let delta = response.total_drag_delta().unwrap_or_default();
+            let next = tablet_resize_rect(origin, delta, within, from_right);
             if floating {
-                self.dock.float_at[lead.index()].y += next.y - size.y;
+                // The detached Area is bottom-anchored, so use the new
+                // bottom directly; never add a delta to a stale anchor.
+                self.dock.float_at[lead.index()] = next.left_bottom();
+            } else {
+                self.dock.popup_at[lead.index()] = Some(next.left_top());
             }
-            self.dock.float_size[lead.index()] = Some(next);
+            self.dock.float_size[lead.index()] = Some(next.size());
             ui.ctx().request_repaint();
         }
+        if response.drag_stopped() { ui.ctx().data_mut(|d| { d.remove::<Rect>(key); }); }
         response.on_hover_text(tr("Resize panel"));
     }
 
@@ -2697,8 +2726,7 @@ impl Studio {
                             self.dock_ui.in_window = true;
                             let start = ui.cursor().top();
                             self.show_panel(ui, id, Place::Float);
-                            let size = Vec2::new(ui.available_width(), ui.cursor().top() - start + 20.0);
-                            self.tablet_resize_panel(ui, id, within, requested.unwrap_or(size), false, true);
+                            self.tablet_resize_panel(ui, id, within, start, false, true);
                             self.dock_ui.body_fixed = false;
                             self.dock_ui.in_window = false;
                             self.dock_ui.body_max = None;
@@ -2802,8 +2830,7 @@ impl Studio {
                         self.dock_ui.in_window = true;
                         let start = ui.cursor().top();
                         self.show_panel(ui, id, place);
-                        let size = Vec2::new(ui.available_width(), ui.cursor().top() - start + 20.0);
-                        self.tablet_resize_panel(ui, id, within, requested.unwrap_or(size), place == Place::Right, false);
+                        self.tablet_resize_panel(ui, id, within, start, place == Place::Right, false);
                         self.dock_ui.body_fixed = false;
                         self.dock_ui.in_window = false;
                         self.dock_ui.body_max = None;
@@ -6820,6 +6847,22 @@ mod tests {
     use super::*;
     use egui_kittest::Harness;
     use egui_kittest::kittest::Queryable;
+
+    #[test]
+    fn tablet_resize_corners_follow_pointer_without_anchor_drift() {
+        let bounds = Rect::from_min_max(Pos2::ZERO, Pos2::new(1000.0, 800.0));
+        let r = Rect::from_min_max(Pos2::new(200.0, 120.0), Pos2::new(560.0, 420.0));
+        let right = tablet_resize_rect(r, Vec2::new(80.0, 60.0), bounds, false);
+        assert_eq!(right.min, r.min);
+        assert_eq!(right.max, Pos2::new(640.0, 480.0));
+        let left = tablet_resize_rect(r, Vec2::new(-80.0, 60.0), bounds, true);
+        assert_eq!(left.right_top(), r.right_top());
+        assert_eq!(left.left_bottom(), Pos2::new(120.0, 480.0));
+        let shrunk = tablet_resize_rect(r, Vec2::new(999.0, -999.0), bounds, true);
+        assert_eq!(shrunk.size(), Vec2::new(240.0, 110.0));
+        let clamped = tablet_resize_rect(r, Vec2::splat(999.0), bounds, false);
+        assert_eq!(clamped.max, bounds.max);
+    }
 
     #[test]
     fn tablet_float_position_keeps_panel_inside_canvas() {
