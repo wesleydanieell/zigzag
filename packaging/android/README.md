@@ -35,9 +35,8 @@ Bluetooth or broad storage permission is requested.
   the Android UI.
 - Accessibility bridge, clipboard, stylus-specific input, hardware keyboard,
   pause/resume and activity recreation need device validation.
-- The Cargo example shares the desktop binary source to produce a cdylib;
-  Cargo emits a duplicate-target-path warning. Other unused desktop entry
-  points produce warnings in the Android build.
+- The standalone Android package builds the shared Studio as a cdylib.
+  Unused desktop entry points still produce Android build warnings.
 - APK is a debug build, not tuned for size or performance.
 
 ## Next checkpoints
@@ -191,7 +190,7 @@ that they are implemented by this iteration.
 ## Native file workflow and contextual delete
 
 The contextual task bar now has Delete beside Duplicate, using the same
-undoable editor action on both Android and desktop. Verified on the tablet:
+undoable editor action (the button is now Android-only). Verified on the tablet:
 deleting the sun in examples/badge.svg removed it and Undo restored it.
 
 Android File > Open, Place, Save As and single-file Export now use Storage
@@ -262,3 +261,34 @@ The document form's longer Narrow satin and Preview on labels have
 localized width overrides; the French Sewing label is shortened.
 The translation fit audit reports all failing locales rather than
 stopping at the first. All four fit tests passed.
+
+## Platform isolation and upstream contribution
+
+The Android APK is built by the standalone package in this directory.
+The root Cargo.toml and Cargo.lock are identical to upstream 0.1.15.
+Only the Android package resolves the locally patched Winit; desktop and
+CLI builds use the unmodified registry crate. The engine remains the
+root zigzag library, and the studio source is shared. The packaging
+manifest mirrors the studio dependency versions and must be kept in sync
+when upstream updates them; the build script checks the package version.
+
+Android-specific stitch chrome and playback details live in
+src/studio/tablet_chrome.rs, compiled on Android or in its UI tests.
+Platform-only features remain behind platform::TABLET_WORKSPACE or
+target-specific compilation. Desktop ignores tablet layout preferences,
+and writes the original preference keys. Delete on the contextual bar is
+Android-only. Shared fixes such as unique row identities and translated
+label sizing are deliberately independent of the mobile layout.
+
+For review, use the separate feat/android-bootstrap branch based on
+upstream/main. Its initial proposal uses ordinary registry Winit,
+NativeActivity, private settings, safe-area insets, and a developer APK.
+It deliberately excludes the experimental interface, modified Winit,
+gestures and SAF. Subsequent contributions can introduce the file bridge
+and touch features separately after feedback. Do not merge the entire
+experimental branch as a single PR.
+
+The current full Android build was installed and launched on Redmi Pad 2.
+Desktop regression tests use the original root dependency lock; physical
+stylus tests, other desktop operating systems, view rotation and further
+separation of dock/touch policy remain open.
