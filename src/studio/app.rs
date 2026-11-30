@@ -2057,7 +2057,9 @@ impl eframe::App for Studio {
 
     fn raw_input_hook(&mut self, _ctx: &egui::Context, raw_input: &mut egui::RawInput) {
         #[cfg(target_os = "android")]
-        crate::android_window::apply(_ctx, raw_input);
+        if crate::android_window::apply(_ctx, raw_input) {
+            self.checkpoint_android_session();
+        }
         immediate_scrolling(&mut raw_input.events);
     }
 

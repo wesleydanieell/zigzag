@@ -29,6 +29,10 @@ use zigzag::{tr, trn};
 
 /// How long edits wait before they're written (a burst of them, one write).
 const SETTLE_S: f64 = 1.5;
+/// Android can lose its process shortly after the user leaves the activity.
+/// Keep committed document edits sooner, but retain the existing coalescing
+/// and background writer. Camera-only metadata uses the ordinary delay.
+const ANDROID_EDIT_SETTLE_S: f64 = 0.35;
 /// A write waits for the hand to be off the mouse for this long: it stops
 /// the frame for as long as the disk takes to say the file is safe (ten or
 /// twenty milliseconds each, on a fast one), which shows as a stutter in
@@ -552,17 +556,33 @@ impl Studio {
         }
         // (The tabs not in front can only have changed on their way to the
         // back, and that changes which one is in front.)
-        let changed = std::mem::take(&mut self.session.behind)
-            || self.doc_unsaved_changed()
+        let behind = std::mem::take(&mut self.session.behind);
+        let unsaved = !behind && self.doc_unsaved_changed();
+        let changed = behind
+            || unsaved
             || (self.modified && self.session.plan.wanted(self.plan_is_current()))
             || !self
                 .session
                 .saved_meta
                 .as_ref()
                 .is_some_and(|m| self.session_meta_matches(self.modified, m));
+        let android_edit = self.tablet_workspace() && (unsaved || behind) && !busy;
         if changed && self.session.due.is_none() {
-            self.session.due = Some(now + SETTLE_S);
+            self.session.due = Some(
+                now + if android_edit {
+                    ANDROID_EDIT_SETTLE_S
+                } else {
+                    SETTLE_S
+                },
+            );
             self.session.since = Some(now);
+        } else if android_edit {
+            // A camera-only change may already have scheduled a later write.
+            // Bring it forward, never postpone an existing deadline.
+            self.session.due = self
+                .session
+                .due
+                .map(|due| due.min(now + ANDROID_EDIT_SETTLE_S));
         }
         let t = self.session.due?;
         if !closing
@@ -599,6 +619,15 @@ impl Studio {
         if !self.session.restoring {
             self.keep_session_at(f64::INFINITY, true, false);
         }
+    }
+
+    /// Android may be backgrounded without on_exit. Cancel unconfirmed
+    /// canvas gestures first, then checkpoint through the existing writer.
+    /// Preview dialogs are deliberately not accepted as document edits.
+    #[cfg(any(target_os = "android", test))]
+    pub(crate) fn checkpoint_android_session(&mut self) {
+        self.call_off_gesture();
+        self.flush_session();
     }
 
     /// Unsaved changes that the recovery file doesn't have yet.
@@ -1909,6 +1938,80 @@ mod tests {
         c.write_session();
         let mut d = studio_in(&dir);
         assert!(!d.restore_session());
+    }
+
+    #[test]
+    fn android_background_checkpoint_recovers_latest_committed_edit() {
+        let dir = temp_dir("android-background");
+        let file = dir.join("original.svg");
+        std::fs::write(&file, SVG).unwrap();
+        let mut a = studio_in(&dir);
+        a.enable_tablet_workspace_for_test();
+        a.load(&file);
+        a.structural(|d| d.delete(1)).unwrap();
+        a.write_session_async();
+        // The writer may still hold an earlier version when the app loses focus.
+        a.structural(|d| {
+            d.shapes[0].color = [12, 34, 56];
+            Ok(())
+        })
+        .unwrap();
+        a.checkpoint_android_session();
+        assert!(a.modified);
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), SVG);
+        drop(a);
+        let mut b = studio_in(&dir);
+        assert!(b.restore_session());
+        assert_eq!(b.doc.shapes.len(), 1);
+        assert_eq!(b.doc.shapes[0].color, [12, 34, 56]);
+        assert!(b.modified);
+    }
+
+    #[test]
+    fn android_committed_edits_settle_faster_without_changing_desktop() {
+        for tablet in [false, true] {
+            let dir = temp_dir(if tablet {
+                "android-settle"
+            } else {
+                "desktop-settle"
+            });
+            let mut a = studio_in(&dir);
+            if tablet {
+                a.enable_tablet_workspace_for_test();
+            }
+            a.set_document(Document::from_svg(SVG, "drawing", None).unwrap());
+            a.modified = true;
+            let wait = a.keep_session_at(0.0, false, false).unwrap();
+            assert_eq!(
+                wait,
+                if tablet {
+                    ANDROID_EDIT_SETTLE_S
+                } else {
+                    SETTLE_S
+                }
+            );
+            a.keep_session_at(ANDROID_EDIT_SETTLE_S, false, false);
+            assert_eq!(dir.join("recovery.svg").exists(), tablet);
+        }
+    }
+
+    #[test]
+    fn android_edit_advances_pending_metadata_deadline() {
+        let dir = temp_dir("android-metadata-deadline");
+        let mut a = studio_in(&dir);
+        a.enable_tablet_workspace_for_test();
+        a.set_document(Document::from_svg(SVG, "drawing", None).unwrap());
+        a.write_session();
+        a.view.scale *= 1.1;
+        assert_eq!(a.keep_session_at(0.0, false, false), Some(SETTLE_S));
+        a.structural(|d| d.delete(1)).unwrap();
+        let wait = a.keep_session_at(0.1, false, false).unwrap();
+        assert!((wait - ANDROID_EDIT_SETTLE_S).abs() < 1e-9);
+        a.keep_session_at(0.5, false, false);
+        let mut b = studio_in(&dir);
+        assert!(b.restore_session());
+        assert_eq!(b.doc.shapes.len(), 1);
+        assert!(b.modified);
     }
 
     #[test]

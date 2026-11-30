@@ -12,6 +12,7 @@ struct WindowState {
     insets: [i32; 4],
     ctx: Option<egui::Context>,
     primary_touch: Option<u64>,
+    focus: FocusCheckpoint,
 }
 
 #[cfg(target_os = "android")]
@@ -19,6 +20,7 @@ static WINDOW: Mutex<WindowState> = Mutex::new(WindowState {
     insets: [0; 4],
     ctx: None,
     primary_touch: None,
+    focus: FocusCheckpoint { focused: None },
 });
 
 #[cfg(target_os = "android")]
@@ -50,9 +52,16 @@ pub extern "system" fn Java_org_zigzag_experimental_StudioActivity_updateInsets(
 }
 
 #[cfg(target_os = "android")]
-pub fn apply(ctx: &egui::Context, input: &mut egui::RawInput) {
+pub fn apply(ctx: &egui::Context, input: &mut egui::RawInput) -> bool {
     let mut state = WINDOW.lock().unwrap();
     let [left, top, right, bottom] = state.insets;
+    let checkpoint = state.focus.observe(
+        input.focused,
+        input.events.iter().filter_map(|event| match event {
+            egui::Event::WindowFocused(focused) => Some(*focused),
+            _ => None,
+        }),
+    );
     // egui-winit emits PointerGone on a canceled touch, but PointerGone
     // deliberately leaves the button down. Release the emulated primary
     // away from any widget so the cancellation cannot become a click.
@@ -93,6 +102,23 @@ pub fn apply(ctx: &egui::Context, input: &mut egui::RawInput) {
     if let Some(insets) = logical_insets([left, top, right, bottom], native, ctx.zoom_factor()) {
         input.safe_area_insets = Some(insets);
     }
+    checkpoint
+}
+
+// The raw-input hook can receive the same buffered events more than once.
+// Use the final focus state, not every repeated loss event.
+#[derive(Default)]
+struct FocusCheckpoint {
+    focused: Option<bool>,
+}
+
+impl FocusCheckpoint {
+    fn observe(&mut self, focused: bool, events: impl Iterator<Item = bool>) -> bool {
+        let current = events.last().unwrap_or(focused);
+        let lost = self.focused == Some(true) && !current;
+        self.focused = Some(current);
+        lost
+    }
 }
 
 /// Android reports physical pixels; egui uses logical points at the
@@ -120,6 +146,17 @@ fn logical_insets(pixels: [i32; 4], native: f32, zoom: f32) -> Option<SafeAreaIn
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn checkpoint_only_on_transition_to_background() {
+        let mut f = FocusCheckpoint::default();
+        assert!(!f.observe(false, std::iter::empty()));
+        assert!(!f.observe(true, [true].into_iter()));
+        assert!(f.observe(false, [false].into_iter()));
+        assert!(!f.observe(false, [false].into_iter()));
+        assert!(!f.observe(true, [false, true].into_iter()));
+        assert!(f.observe(false, std::iter::empty()));
+    }
 
     #[test]
     fn insets_respect_density_zoom_and_all_four_edges() {
