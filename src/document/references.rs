@@ -20,6 +20,7 @@ pub struct ReferenceImage {
     pub x: f64,
     pub y: f64,
     pub width: f64,
+    pub height: f64,
     /// Clockwise rotation about the image center, degrees.
     pub angle: f64,
     pub opacity: f64,
@@ -53,6 +54,7 @@ impl ReferenceImage {
             x: 0.,
             y: 0.,
             width: 500.,
+            height: 500. * h as f64 / w as f64,
             angle: 0.,
             opacity: 0.5,
             name: String::new(),
@@ -60,7 +62,7 @@ impl ReferenceImage {
         })
     }
     pub fn height(&self) -> f64 {
-        self.width * self.pixel_size[1] as f64 / self.pixel_size[0] as f64
+        self.height
     }
     pub fn center(&self) -> P {
         P::new(self.x + self.width / 2., self.y + self.height() / 2.)
@@ -78,10 +80,12 @@ impl ReferenceImage {
     /// Fit the rotated artwork into the hoop, without changing its proportions.
     pub fn fit_to_hoop(&mut self, center: P, (w, h): (f64, f64)) {
         let (sin, cos) = self.angle.to_radians().sin_cos();
-        let ratio = self.pixel_size[1] as f64 / self.pixel_size[0] as f64;
-        self.width = (w * 10. / (cos.abs() + ratio * sin.abs()))
+        let ratio = self.height / self.width;
+        self.width = ((w * 10. / (cos.abs() + ratio * sin.abs()))
             .min(h * 10. / (sin.abs() + ratio * cos.abs()))
-            * 0.95;
+            * 0.95)
+            .clamp(0.1_f64.max(0.1 / ratio), 100000_f64.min(100000. / ratio));
+        self.height = self.width * ratio;
         self.center_at(center);
     }
 
@@ -95,7 +99,10 @@ impl ReferenceImage {
             self.x.is_finite()
                 && self.y.is_finite()
                 && self.width.is_finite()
-                && self.width > 0.
+                && self.height.is_finite()
+                && self.height >= 0.1
+                && self.height <= 100000.
+                && self.width >= 0.1
                 && self.width <= 100000.
                 && self.x.abs() <= 100000.
                 && self.y.abs() <= 100000.
@@ -155,6 +162,11 @@ pub(super) fn read(xml: &str) -> Result<Vec<ReferenceImage>> {
             r.x = number("x")?;
             r.y = number("y")?;
             r.width = number("width")?;
+            r.height = if v.get("height").is_some() {
+                number("height")?
+            } else {
+                r.width * r.pixel_size[1] as f64 / r.pixel_size[0] as f64
+            };
             r.opacity = number("opacity")?;
             r.angle = if v.get("angle").is_some() {
                 number("angle")?
@@ -198,7 +210,7 @@ pub(super) fn write(mut xml: String, refs: &[ReferenceImage]) -> Result<String> 
         .map(|r| {
             serde_json::json!({
                 "data": STANDARD.encode(r.bytes.as_slice()), "x":r.x, "y":r.y,
-                "width":r.width, "angle":r.angle, "opacity":r.opacity, "name":r.name, "visible":r.visible
+                "width":r.width, "height":r.height, "angle":r.angle, "opacity":r.opacity, "name":r.name, "visible":r.visible
             })
         })
         .collect();
@@ -251,6 +263,7 @@ impl Document {
         r.name = name;
         let (w, h) = self.settings.hoop;
         r.width = (w * 10.).min(h * 10. * r.pixel_size[0] as f64 / r.pixel_size[1] as f64) * 0.8;
+        r.height = r.width * r.pixel_size[1] as f64 / r.pixel_size[0] as f64;
         r.x = self.offset.x - r.width / 2.;
         r.y = self.offset.y - r.height() / 2.;
         let mut refs = self.references.clone();
@@ -306,6 +319,7 @@ mod tests {
         let mut refs = d.references.clone();
         refs[0].x += 25.;
         refs[0].width = 300.;
+        refs[0].height = 240.;
         refs[0].opacity = 0.7;
         refs[0].angle = 37.;
         refs[0].visible = false;
@@ -323,6 +337,7 @@ mod tests {
             d.references[0].x - d.offset.x
         );
         assert_eq!(reopened.references[0].width, 300.);
+        assert_eq!(reopened.references[0].height, 240.);
         assert_eq!(reopened.references[0].opacity, 0.7);
         assert_eq!(reopened.references[0].angle, 37.);
         assert!(!reopened.references[0].visible);
@@ -384,6 +399,21 @@ mod tests {
             assert!(((b - a).len() - r.width).abs() < 1e-8);
             assert!(((c - b).len() - r.height()).abs() < 1e-8);
         }
+    }
+
+    #[test]
+    fn legacy_reference_without_height_preserves_native_aspect() {
+        let mut d = Document::empty();
+        d.add_reference(png()).unwrap();
+        let svg = d.to_svg().unwrap();
+        let old = svg.replace(
+            &format!("&quot;height&quot;:{:?},", d.references[0].height),
+            "",
+        );
+        assert_ne!(svg, old);
+        let reopened = Document::from_svg(&old, "legacy", None).unwrap();
+        assert_eq!(reopened.references[0].width, d.references[0].width);
+        assert_eq!(reopened.references[0].height, d.references[0].height);
     }
 
     #[test]
