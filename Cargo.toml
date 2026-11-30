@@ -26,13 +26,6 @@ name = "zigzag-studio"
 path = "src/studio/main.rs"
 required-features = ["gui-gl"]
 
-# Android NativeActivity loads a shared library rather than an executable.
-[[example]]
-name = "zigzag-android"
-path = "src/studio/main.rs"
-crate-type = ["cdylib"]
-required-features = ["android-app"]
-
 [dependencies]
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }
@@ -51,13 +44,14 @@ uuid = { version = "1", optional = true, features = ["v4"] }
 # Editor UI. The glow (OpenGL) renderer is always compiled in; the `wgpu`
 # feature (part of `gui`) adds eframe's wgpu renderer next to it.
 eframe = { version = "0.37", optional = true, default-features = false, features = [
-    "glow", "default_fonts", "__screenshot",
+    "glow", "default_fonts", "accesskit", "clipboard", "x11", "wayland", "__screenshot",
     # Characters the UI font hasn't got (Japanese, Chinese, Korean…), from
     # the system's own fonts as they're needed.
     "system_fonts",
 ] }
 # The system's preferred languages, for the language the studio starts in.
 sys-locale = { version = "0.3", optional = true }
+rfd = { version = "0.17", optional = true }
 i_overlay = { version = "9", default-features = false }
 roxmltree = { version = "0.21", default-features = false }
 # Unpacking a Coloreel CSE (a zip). Already here by way of the PNG reader.
@@ -73,18 +67,6 @@ kurbo = "0.13"
 
 tiny_http = { version = "0.12", optional = true }
 
-# Desktop integrations are not available through Android NativeActivity.
-[target.'cfg(not(target_os = "android"))'.dependencies]
-eframe = { version = "0.37", optional = true, default-features = false, features = ["accesskit", "clipboard", "x11", "wayland"] }
-rfd = { version = "0.17", optional = true }
-
-[target.'cfg(target_os = "android")'.dependencies]
-eframe = { version = "0.37", optional = true, default-features = false, features = ["android-native-activity"] }
-android-activity = { version = "0.6", optional = true, features = ["native-activity"] }
-jni-sys = { version = "0.4", optional = true }
-jni = { version = "0.22", optional = true }
-winit = { version = "0.30.13", optional = true, default-features = false, features = ["android-native-activity"] }
-
 # The macOS menu bar (studio). Elsewhere the menus are drawn in the window.
 [target.'cfg(target_os = "macos")'.dependencies]
 muda = { version = "0.21", default-features = false }
@@ -98,8 +80,7 @@ default = []
 # OpenGL, chosen in Settings › General › Performance (see `gpu`).
 gui = ["gui-gl", "wgpu"]
 # The studio on OpenGL alone (smaller; no Renderer choice).
-gui-gl = ["dep:eframe", "dep:sys-locale", "dep:rfd", "dep:tiny_http", "dep:objc2", "dep:objc2-app-kit", "dep:objc2-foundation", "dep:android-activity", "dep:jni-sys", "dep:jni", "dep:winit"]
-android-app = ["gui-gl"]
+gui-gl = ["dep:eframe", "dep:sys-locale", "dep:rfd", "dep:tiny_http", "dep:objc2", "dep:objc2-app-kit", "dep:objc2-foundation"]
 menu-check = ["gui", "dep:muda"]
 wgpu = ["gui-gl", "eframe/wgpu"]
 ble = ["dep:btleplug", "dep:futures", "dep:tokio", "dep:uuid", "dep:libdbus-sys"]
@@ -138,11 +119,8 @@ muda = { version = "0.21", optional = true }
 [target.'cfg(target_os = "windows")'.build-dependencies]
 winresource = "0.1"
 
-[target.'cfg(not(target_os = "android"))'.dev-dependencies]
+[dev-dependencies]
 egui_kittest = "0.37"
 # (The system's fonts in tests, as eframe's `system_fonts` gives the app:
 # Japanese, Chinese and Korean text is measured as it's drawn.)
 egui_system_font_provider = "0.37"
-
-[patch.crates-io]
-winit = { path = "vendor/winit" }

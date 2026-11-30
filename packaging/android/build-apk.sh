@@ -10,8 +10,17 @@ export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$ndk/toolchains/llvm/prebuilt/
 export PATH="$(dirname "$CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER"):$PATH"
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$PWD/target}"
 export CARGO_PROFILE_DEV_DEBUG="${CARGO_PROFILE_DEV_DEBUG:-0}"
-cargo build --locked --target aarch64-linux-android --features android-app --example zigzag-android
-lib="$CARGO_TARGET_DIR/aarch64-linux-android/debug/examples/libzigzag_android.so"
+python3 - <<'VERSION'
+import tomllib
+with open("Cargo.toml", "rb") as f:
+    studio = tomllib.load(f)["package"]["version"]
+with open("packaging/android/Cargo.toml", "rb") as f:
+    android = tomllib.load(f)["package"]["version"]
+if studio != android:
+    raise SystemExit("Update the Android package version to match ZigZag before building.")
+VERSION
+cargo build --locked --manifest-path packaging/android/Cargo.toml --target aarch64-linux-android --lib
+lib="$CARGO_TARGET_DIR/aarch64-linux-android/debug/libzigzag_android.so"
 out="$CARGO_TARGET_DIR/android-apk"
 mkdir -p "$out"
 tmp="$(mktemp -d)"
