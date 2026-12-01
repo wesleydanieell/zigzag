@@ -31,7 +31,7 @@ msgstr "Menü leeren"
 msgid "Place…"
 msgstr "Platzieren …"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/references.rs
 msgid "Import Reference Image…"
 msgstr "Referenzbild importieren…"
 
@@ -2846,7 +2846,7 @@ msgstr "Bilder zum Nachzeichnen"
 msgid "{file} isn't there any more."
 msgstr "{file} ist nicht mehr da."
 
-#: src/studio/commands.rs src/studio/references.rs
+#: src/studio/commands.rs
 msgid "Reference images"
 msgstr "Referenzbilder"
 
@@ -3131,6 +3131,14 @@ msgstr "Die ausgewählten Ebenen nacheinander sticken, in der Reihenfolge, in de
 #: src/studio/dock.rs
 msgid "Layers of one thread are sewn the shortest way round again."
 msgstr "Ebenen eines Garns werden wieder auf dem kürzesten Weg gestickt."
+
+#: src/studio/dock.rs
+msgid "Embroidery"
+msgstr "Stickerei"
+
+#: src/studio/dock.rs
+msgid "References"
+msgstr "Referenzen"
 
 #: src/studio/dock.rs
 msgid "No layers yet. Open or drop an SVG, add text, or draw with the pen."

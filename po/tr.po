@@ -31,7 +31,7 @@ msgstr "Menüyü Temizle"
 msgid "Place…"
 msgstr "Yerleştir…"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/references.rs
 msgid "Import Reference Image…"
 msgstr "Referans görseli içe aktar…"
 
@@ -2846,7 +2846,7 @@ msgstr "İzi çıkarılacak görseller"
 msgid "{file} isn't there any more."
 msgstr "{file} artık orada değil."
 
-#: src/studio/commands.rs src/studio/references.rs
+#: src/studio/commands.rs
 msgid "Reference images"
 msgstr "Referans görselleri"
 
@@ -3131,6 +3131,14 @@ msgstr "Seçili katmanları, seçtiğiniz sırayla art arda dik"
 #: src/studio/dock.rs
 msgid "Layers of one thread are sewn the shortest way round again."
 msgstr "Aynı iplikteki katmanlar yeniden en kısa yoldan dikiliyor."
+
+#: src/studio/dock.rs
+msgid "Embroidery"
+msgstr "Nakış"
+
+#: src/studio/dock.rs
+msgid "References"
+msgstr "Referanslar"
 
 #: src/studio/dock.rs
 msgid "No layers yet. Open or drop an SVG, add text, or draw with the pen."

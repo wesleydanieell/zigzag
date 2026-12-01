@@ -31,7 +31,7 @@ msgstr "Borrar menú"
 msgid "Place…"
 msgstr "Colocar…"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/references.rs
 msgid "Import Reference Image…"
 msgstr "Importar imagen de referencia…"
 
@@ -2846,7 +2846,7 @@ msgstr "Imágenes para calcar"
 msgid "{file} isn't there any more."
 msgstr "{file} ya no está."
 
-#: src/studio/commands.rs src/studio/references.rs
+#: src/studio/commands.rs
 msgid "Reference images"
 msgstr "Imágenes de referencia"
 
@@ -3131,6 +3131,14 @@ msgstr "Bordar las capas seleccionadas una tras otra, en el orden en que las sel
 #: src/studio/dock.rs
 msgid "Layers of one thread are sewn the shortest way round again."
 msgstr "Las capas de un mismo hilo vuelven a bordarse por el camino más corto."
+
+#: src/studio/dock.rs
+msgid "Embroidery"
+msgstr "Bordado"
+
+#: src/studio/dock.rs
+msgid "References"
+msgstr "Referencias"
 
 #: src/studio/dock.rs
 msgid "No layers yet. Open or drop an SVG, add text, or draw with the pen."

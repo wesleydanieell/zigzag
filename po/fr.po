@@ -31,7 +31,7 @@ msgstr "Effacer le menu"
 msgid "Place…"
 msgstr "Importer…"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/references.rs
 msgid "Import Reference Image…"
 msgstr "Importer une image de référence…"
 
@@ -2846,7 +2846,7 @@ msgstr "Images à vectoriser"
 msgid "{file} isn't there any more."
 msgstr "{file} n’existe plus."
 
-#: src/studio/commands.rs src/studio/references.rs
+#: src/studio/commands.rs
 msgid "Reference images"
 msgstr "Images de référence"
 
@@ -3131,6 +3131,14 @@ msgstr "Broder les calques sélectionnés l’un après l’autre, dans l’ordr
 #: src/studio/dock.rs
 msgid "Layers of one thread are sewn the shortest way round again."
 msgstr "Les calques d’un même fil sont de nouveau brodés par le chemin le plus court."
+
+#: src/studio/dock.rs
+msgid "Embroidery"
+msgstr "Broderie"
+
+#: src/studio/dock.rs
+msgid "References"
+msgstr "Références"
 
 #: src/studio/dock.rs
 msgid "No layers yet. Open or drop an SVG, add text, or draw with the pen."

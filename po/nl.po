@@ -31,7 +31,7 @@ msgstr "Wis menu"
 msgid "Place…"
 msgstr "Plaats…"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/references.rs
 msgid "Import Reference Image…"
 msgstr "Referentieafbeelding importeren…"
 
@@ -2846,7 +2846,7 @@ msgstr "Afbeeldingen om over te trekken"
 msgid "{file} isn't there any more."
 msgstr "{file} is er niet meer."
 
-#: src/studio/commands.rs src/studio/references.rs
+#: src/studio/commands.rs
 msgid "Reference images"
 msgstr "Referentieafbeeldingen"
 
@@ -3131,6 +3131,14 @@ msgstr "Borduur de geselecteerde lagen na elkaar, in de volgorde waarin je ze he
 #: src/studio/dock.rs
 msgid "Layers of one thread are sewn the shortest way round again."
 msgstr "Lagen van één garen worden weer via de kortste weg geborduurd."
+
+#: src/studio/dock.rs
+msgid "Embroidery"
+msgstr "Borduurwerk"
+
+#: src/studio/dock.rs
+msgid "References"
+msgstr "Referenties"
 
 #: src/studio/dock.rs
 msgid "No layers yet. Open or drop an SVG, add text, or draw with the pen."

@@ -31,7 +31,7 @@ msgstr "메뉴 지우기"
 msgid "Place…"
 msgstr "가져오기…"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/references.rs
 msgid "Import Reference Image…"
 msgstr "참조 이미지 가져오기…"
 
@@ -2832,7 +2832,7 @@ msgstr "따라 그릴 이미지"
 msgid "{file} isn't there any more."
 msgstr "{file}이(가) 더 이상 없습니다."
 
-#: src/studio/commands.rs src/studio/references.rs
+#: src/studio/commands.rs
 msgid "Reference images"
 msgstr "참조 이미지"
 
@@ -3114,6 +3114,14 @@ msgstr "선택한 레이어를 선택한 순서대로 이어서 수놓기"
 #: src/studio/dock.rs
 msgid "Layers of one thread are sewn the shortest way round again."
 msgstr "같은 실의 레이어를 다시 가장 짧은 경로로 수놓습니다."
+
+#: src/studio/dock.rs
+msgid "Embroidery"
+msgstr "자수"
+
+#: src/studio/dock.rs
+msgid "References"
+msgstr "참조 이미지"
 
 #: src/studio/dock.rs
 msgid "No layers yet. Open or drop an SVG, add text, or draw with the pen."

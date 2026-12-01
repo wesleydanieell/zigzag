@@ -31,7 +31,7 @@ msgstr "清除菜单"
 msgid "Place…"
 msgstr "置入…"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/references.rs
 msgid "Import Reference Image…"
 msgstr "导入参考图像…"
 
@@ -2832,7 +2832,7 @@ msgstr "要描摹的图像"
 msgid "{file} isn't there any more."
 msgstr "{file} 已不存在。"
 
-#: src/studio/commands.rs src/studio/references.rs
+#: src/studio/commands.rs
 msgid "Reference images"
 msgstr "参考图像"
 
@@ -3114,6 +3114,14 @@ msgstr "按你选择的顺序，依次刺绣所选图层"
 #: src/studio/dock.rs
 msgid "Layers of one thread are sewn the shortest way round again."
 msgstr "同一绣线的图层重新按最短路径刺绣。"
+
+#: src/studio/dock.rs
+msgid "Embroidery"
+msgstr "刺绣"
+
+#: src/studio/dock.rs
+msgid "References"
+msgstr "参考图像"
 
 #: src/studio/dock.rs
 msgid "No layers yet. Open or drop an SVG, add text, or draw with the pen."

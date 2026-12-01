@@ -31,7 +31,7 @@ msgstr "Wyczyść menu"
 msgid "Place…"
 msgstr "Umieść…"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/references.rs
 msgid "Import Reference Image…"
 msgstr "Importuj obraz referencyjny…"
 
@@ -2860,7 +2860,7 @@ msgstr "Obrazy do obrysowania"
 msgid "{file} isn't there any more."
 msgstr "{file} już nie istnieje."
 
-#: src/studio/commands.rs src/studio/references.rs
+#: src/studio/commands.rs
 msgid "Reference images"
 msgstr "Obrazy referencyjne"
 
@@ -3148,6 +3148,14 @@ msgstr "Haftuj zaznaczone warstwy jedna po drugiej, w kolejności ich zaznaczeni
 #: src/studio/dock.rs
 msgid "Layers of one thread are sewn the shortest way round again."
 msgstr "Warstwy jednej nici są znów haftowane najkrótszą drogą."
+
+#: src/studio/dock.rs
+msgid "Embroidery"
+msgstr "Haft"
+
+#: src/studio/dock.rs
+msgid "References"
+msgstr "Odniesienia"
 
 #: src/studio/dock.rs
 msgid "No layers yet. Open or drop an SVG, add text, or draw with the pen."

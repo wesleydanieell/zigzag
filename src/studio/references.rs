@@ -17,6 +17,7 @@ use zigzag::{
 #[derive(Default)]
 pub(crate) struct ReferenceUi {
     edit: Option<Edit>,
+    pub(crate) show_layers: bool,
     textures: Vec<(Arc<Vec<u8>>, egui::TextureHandle)>,
     proportional: bool,
     cursor: bool,
@@ -346,6 +347,7 @@ impl Studio {
         } else {
             self.call_off_gesture();
             self.references.cursor = true;
+            self.references.show_layers = true;
             self.references.hidden = false;
             self.dock.reveal(crate::dock::PanelId::Transform);
             if self.doc.references.len() == 1 {
@@ -439,6 +441,7 @@ impl Studio {
         };
         self.call_off_gesture();
         self.references.cursor = true;
+        self.references.show_layers = true;
         self.dock.reveal(crate::dock::PanelId::Transform);
         self.references.undo.clear();
         self.references.redo.clear();
@@ -671,12 +674,18 @@ impl Studio {
 
     pub(crate) fn import_reference(&mut self, path: &std::path::Path) {
         self.status = match self.structural(|d| d.import_reference(path)) {
-            Ok(()) => tr("Reference image imported.").into(),
+            Ok(()) => {
+                self.references.show_layers = true;
+                tr("Reference image imported.").into()
+            }
             Err(e) => e.to_string(),
         };
     }
-    pub(crate) fn reference_layers(&mut self, ui: &mut egui::Ui) {
+    pub(crate) fn reference_layers(&mut self, ui: &mut egui::Ui, height: f32) {
         if self.doc.references.is_empty() {
+            if ui.button(tr("Import Reference Image…")).clicked() {
+                self.run_action(crate::commands::Action::ImportReference);
+            }
             return;
         }
         let editing = self.references.edit.is_some();
@@ -686,30 +695,12 @@ impl Studio {
         let order = self.references.ordered_indices(self.doc.references.len());
         let rev = self.doc.rev();
         let p = theme::pal_ui(ui);
-        // Use the same fold header as the other Studio sections.
-        theme::section_break(ui);
-        let id = ui.make_persistent_id("reference-section");
-        let mut fold =
-            egui::collapsing_header::CollapsingState::load_with_default_open(ui.ctx(), id, true);
-        egui::Frame::new()
-            .fill(p.header)
-            .corner_radius(4.)
-            .inner_margin(egui::Margin::symmetric(6, 2))
-            .show(ui, |ui| {
-                if theme::fold_header(ui, tr("Reference images"), fold.is_open()).clicked() {
-                    fold.set_open(!fold.is_open());
-                }
-            });
-        fold.store(ui.ctx());
-        if !fold.is_open() {
-            return;
-        }
-        // Keep the list compact and lay out only the rows in view, as Layers does.
+        // Lay out only the rows in view, as Layers does.
         ui.scope(|ui| {
             ui.spacing_mut().item_spacing.y = 0.;
             egui::ScrollArea::vertical()
                 .id_salt("reference-stack")
-                .max_height(crate::dock::LAYER_ROW_H * 6.)
+                .max_height(height)
                 .auto_shrink([false, true])
                 .show_rows(ui, crate::dock::LAYER_ROW_H, order.len(), |ui, range| {
                     for row_index in range {
@@ -1133,7 +1124,7 @@ mod tests {
             .with_size(egui::vec2(900., 700.))
             .build_ui_state(
                 |ui, s: &mut Studio| {
-                    s.reference_layers(ui);
+                    s.reference_layers(ui, 156.);
                     s.paint_references(ui.painter(), ui.max_rect());
                     s.reference_transform(ui);
                 },
@@ -1582,6 +1573,8 @@ mod tests {
         h.run_steps(4);
         h.get_by_label("Layers tab").click();
         h.run_steps(4);
+        h.get_by_label("References").click();
+        h.run_steps(4);
         let from = h.get_by_label("Artwork 0").rect().center();
         let row = h.get_by_label("Artwork 2").rect();
         let to = egui::pos2(row.center().x, row.top() + 3.);
@@ -1626,7 +1619,7 @@ mod tests {
             .with_size(egui::vec2(500., 650.))
             .build_ui_state(
                 |ui, s: &mut Studio| {
-                    s.reference_layers(ui);
+                    s.reference_layers(ui, 156.);
                     s.reference_transform(ui);
                 },
                 s,
@@ -1801,7 +1794,7 @@ mod tests {
     }
 
     #[test]
-    fn reference_section_folds_independently_and_preserves_document() {
+    fn layers_selector_switches_lists_without_changing_document() {
         let mut s = Studio::with_file(None, None);
         for _ in 0..12 {
             s.structural(|d| d.add_reference(png())).unwrap();
@@ -1812,18 +1805,22 @@ mod tests {
         }
         s.structural(|d| d.set_references(refs)).unwrap();
         let before = s.doc.to_svg().unwrap();
+        s.dock.reveal(crate::dock::PanelId::Objects);
         let mut h = Harness::builder()
-            .with_size(egui::vec2(380., 400.))
-            .build_ui_state(|ui, s: &mut Studio| s.reference_layers(ui), s);
+            .with_size(egui::vec2(1400., 1000.))
+            .build_ui_state(|ui, s: &mut Studio| s.frame(ui), s);
+        h.run_steps(4);
+        h.get_by_label("Layers tab").click();
+        h.run_steps(4);
+        assert!(h.query_by_label("Artwork 11").is_none());
+        h.get_by_label("References").click();
         h.run_steps(4);
         assert!(h.query_by_label("Artwork 11").is_some());
-        assert!(h.query_by_label("Artwork 0").is_none());
-        h.get_by_label("Reference images").click();
-        h.run_steps(3);
+        h.get_by_label("Embroidery").click();
+        h.run_steps(4);
         assert!(h.query_by_label("Artwork 11").is_none());
-        assert_eq!(h.state().doc.to_svg().unwrap(), before);
-        h.get_by_label("Reference images").click();
-        h.run_steps(3);
+        h.get_by_label("Reference Selection").click();
+        h.run_steps(4);
         assert!(h.query_by_label("Artwork 11").is_some());
         assert_eq!(h.state().doc.to_svg().unwrap(), before);
     }

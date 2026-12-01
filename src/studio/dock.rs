@@ -3629,15 +3629,44 @@ impl Studio {
             }
             self.dock_ui.seq_runs = runs;
         }
-        if self.editing_reference() {
-            ui.add_enabled_ui(false, |ui| self.objects_list(ui));
-        } else {
-            self.objects_list(ui);
+        let top = ui.cursor().top();
+        if !sequence && (!self.doc.references.is_empty() || self.references.show_layers) {
+            theme::segmented(
+                ui,
+                "layers-kind",
+                &mut self.references.show_layers,
+                &[(false, tr("Embroidery")), (true, tr("References"))],
+            );
         }
-        if !sequence {
-            let top = ui.cursor().top();
-            self.reference_layers(ui);
-            self.dock_ui.layers_overhead[0] += (ui.cursor().top() - top).max(0.);
+        let selector_h = (ui.cursor().top() - top).max(0.);
+        if !sequence && self.references.show_layers {
+            let count = self.doc.references.len();
+            let height = match self.dock_ui.current {
+                Some(Place::Float) | None => 320.,
+                Some(side) if self.dock_iconic(side) => 320.,
+                Some(_) if self.dock_ui.set_h.is_some() => {
+                    (self.dock_ui.set_h.unwrap_or(0.) - selector_h - theme::pad().sum().y)
+                        .max(LAYER_ROW_H)
+                }
+                Some(side) => {
+                    let h = self.dock_ui.column_h[side.side()];
+                    if self.panels_in(side).len() > 1 {
+                        (h * 0.36 - selector_h).max(64.)
+                    } else {
+                        (h - 20. - 26. - 64. - selector_h).max(120.)
+                    }
+                }
+            };
+            self.reference_layers(ui, height);
+            self.dock_ui.layers_rows_h[0] = count as f32 * LAYER_ROW_H;
+            self.dock_ui.layers_overhead[0] = selector_h + theme::pad().sum().y;
+        } else {
+            if self.editing_reference() {
+                ui.add_enabled_ui(false, |ui| self.objects_list(ui));
+            } else {
+                self.objects_list(ui);
+            }
+            self.dock_ui.layers_overhead[usize::from(sequence)] += selector_h;
         }
         self.dock_ui.in_sequence = false;
     }
@@ -3670,18 +3699,10 @@ impl Studio {
                 if self.panels_in(side).len() > 1 {
                     (rows.len().max(3) as f32 * 26.0 + 8.0).clamp(110.0, (h * 0.36).max(110.0))
                 } else {
-                    let reserved = if !sequence && !self.doc.references.is_empty() {
-                        (self.doc.references.len().min(6) as f32 * LAYER_ROW_H) + 48.
-                    } else { 0. };
-                    (h - 20.0 - 26.0 - 64.0 - reserved).max(120.0)
+                    (h - 20.0 - 26.0 - 64.0).max(120.0)
                 }
             }
         };
-        // Leave room for the reference section below the embroidery list,
-        // especially in documents that contain only tracing artwork.
-        let list_h = if !sequence && !self.doc.references.is_empty() && self.dock_ui.set_h.is_none() {
-            list_h.min((rows.len() as f32 * LAYER_ROW_H + 8.).max(64.))
-        } else { list_h };
         let sel = self.sel_index();
         let all_sel: std::collections::HashSet<usize> = self.sel_indices().into_iter().collect();
         // Objects with a warning, found once rather than per row.

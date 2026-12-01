@@ -28,7 +28,7 @@ msgstr ""
 msgid "Place…"
 msgstr ""
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/references.rs
 msgid "Import Reference Image…"
 msgstr ""
 
@@ -2843,7 +2843,7 @@ msgstr ""
 msgid "{file} isn't there any more."
 msgstr ""
 
-#: src/studio/commands.rs src/studio/references.rs
+#: src/studio/commands.rs
 msgid "Reference images"
 msgstr ""
 
@@ -3127,6 +3127,14 @@ msgstr ""
 
 #: src/studio/dock.rs
 msgid "Layers of one thread are sewn the shortest way round again."
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "Embroidery"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "References"
 msgstr ""
 
 #: src/studio/dock.rs
