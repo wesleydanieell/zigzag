@@ -2,14 +2,21 @@
 use super::*;
 use base64::{Engine, engine::general_purpose::STANDARD};
 use std::{
+    borrow::Cow,
     io::{Cursor, Read},
     sync::Arc,
 };
 
-pub const MAX_FILE_BYTES: usize = 8 * 1024 * 1024;
-pub const MAX_TOTAL_BYTES: usize = 24 * 1024 * 1024;
-pub const MAX_IMAGES: usize = 4;
-pub const MAX_PIXELS: u64 = 4 * 1024 * 1024;
+// Keep original compressed artwork for lossless saving. Bound decoded previews
+// separately: many small references should not cost the same as large photos.
+pub const MAX_FILE_BYTES: usize = 32 * 1024 * 1024;
+pub const MAX_TOTAL_BYTES: usize = 128 * 1024 * 1024;
+pub const MAX_IMAGES: usize = 128;
+pub const MAX_PIXELS: u64 = 32 * 1024 * 1024;
+const MAX_SIDE: u32 = 8192;
+const PREVIEW_PIXELS: u64 = 8 * 1024 * 1024;
+const PREVIEW_SIDE: u32 = 4096;
+const MAX_PREVIEW_BYTES: usize = 128 * 1024 * 1024;
 pub(super) const ATTR: &str = "data-zigzag-references";
 
 #[derive(Clone, Debug, PartialEq)]
@@ -17,6 +24,7 @@ pub struct ReferenceImage {
     bytes: Arc<Vec<u8>>,
     pixels: Arc<Vec<u8>>,
     pixel_size: [usize; 2],
+    source_size: [u32; 2],
     pub x: f64,
     pub y: f64,
     pub width: f64,
@@ -36,25 +44,46 @@ impl ReferenceImage {
         let mut reader = image::ImageReader::new(Cursor::new(&bytes)).with_guessed_format()?;
         let mut limits = image::Limits::default();
         limits.max_alloc = Some(MAX_PIXELS * 8);
-        limits.max_image_width = Some(4096);
-        limits.max_image_height = Some(4096);
+        limits.max_image_width = Some(MAX_SIDE);
+        limits.max_image_height = Some(MAX_SIDE);
         reader.limits(limits);
         let (w, h) = image::ImageReader::new(Cursor::new(&bytes))
             .with_guessed_format()?
             .into_dimensions()?;
         anyhow::ensure!(
-            w > 0 && h > 0 && w <= 4096 && h <= 4096 && u64::from(w) * u64::from(h) <= MAX_PIXELS,
+            w > 0
+                && h > 0
+                && w <= MAX_SIDE
+                && h <= MAX_SIDE
+                && u64::from(w) * u64::from(h) <= MAX_PIXELS,
             "reference image exceeds pixel limit"
         );
-        let rgba = reader.decode()?.to_rgba8();
+        let decoded = reader.decode()?;
         anyhow::ensure!(
-            rgba.dimensions() == (w, h),
+            (decoded.width(), decoded.height()) == (w, h),
             "inconsistent reference image dimensions"
         );
+        let scale = (PREVIEW_PIXELS as f64 / (u64::from(w) * u64::from(h)) as f64)
+            .sqrt()
+            .min(PREVIEW_SIDE as f64 / w.max(h) as f64)
+            .min(1.);
+        let rgba = if scale < 1. {
+            decoded
+                .resize(
+                    (w as f64 * scale).floor().max(1.) as u32,
+                    (h as f64 * scale).floor().max(1.) as u32,
+                    image::imageops::FilterType::Triangle,
+                )
+                .to_rgba8()
+        } else {
+            decoded.into_rgba8()
+        };
+        let pixel_size = [rgba.width() as usize, rgba.height() as usize];
         Ok(Self {
             bytes: Arc::new(bytes),
             pixels: Arc::new(rgba.into_raw()),
-            pixel_size: [w as usize, h as usize],
+            pixel_size,
+            source_size: [w, h],
             x: 0.,
             y: 0.,
             width: 500.,
@@ -73,6 +102,13 @@ impl ReferenceImage {
     }
     pub fn pixel_size(&self) -> [usize; 2] {
         self.pixel_size
+    }
+    /// Original aspect ratio, independent of preview rounding.
+    pub fn aspect_ratio(&self) -> f64 {
+        self.source_size[0] as f64 / self.source_size[1] as f64
+    }
+    pub fn memory_bytes(&self) -> usize {
+        self.bytes.len() + self.pixels.len()
     }
     pub fn height(&self) -> f64 {
         self.height
@@ -128,9 +164,19 @@ impl ReferenceImage {
         Ok(())
     }
 }
-pub(super) fn read(xml: &str) -> Result<(Vec<ReferenceImage>, Option<P>)> {
+pub(super) struct LoadedReferences<'a> {
+    pub images: Vec<ReferenceImage>,
+    pub offset: Option<P>,
+    pub xml: Cow<'a, str>,
+}
+
+pub(super) fn read(xml: &str) -> Result<LoadedReferences<'_>> {
     if !xml.contains(ATTR) {
-        return Ok((Vec::new(), None));
+        return Ok(LoadedReferences {
+            images: Vec::new(),
+            offset: None,
+            xml: Cow::Borrowed(xml),
+        });
     }
     let doc = roxmltree::Document::parse(xml)?;
     let mut out = Vec::new();
@@ -165,6 +211,7 @@ pub(super) fn read(xml: &str) -> Result<(Vec<ReferenceImage>, Option<P>)> {
             .ok_or_else(|| anyhow!("invalid reference metadata"))?;
         anyhow::ensure!(rows.len() <= MAX_IMAGES, "too many reference images");
         let mut total = 0;
+        let mut previews = 0;
         for v in rows {
             let data = v["data"]
                 .as_str()
@@ -181,6 +228,11 @@ pub(super) fn read(xml: &str) -> Result<(Vec<ReferenceImage>, Option<P>)> {
                 "reference images exceed total size limit"
             );
             let mut r = ReferenceImage::decode(bytes)?;
+            previews += r.pixels.len();
+            anyhow::ensure!(
+                previews <= MAX_PREVIEW_BYTES,
+                "reference previews exceed document memory limit"
+            );
             let number = |k: &str| {
                 v[k].as_f64()
                     .ok_or_else(|| anyhow!("invalid reference placement"))
@@ -191,7 +243,7 @@ pub(super) fn read(xml: &str) -> Result<(Vec<ReferenceImage>, Option<P>)> {
             r.height = if v.get("height").is_some() {
                 number("height")?
             } else {
-                r.width * r.pixel_size[1] as f64 / r.pixel_size[0] as f64
+                r.width / r.aspect_ratio()
             };
             r.opacity = number("opacity")?;
             r.angle = if v.get("angle").is_some() {
@@ -210,42 +262,44 @@ pub(super) fn read(xml: &str) -> Result<(Vec<ReferenceImage>, Option<P>)> {
             out.push(r);
         }
     }
-    Ok((out, offset))
-}
-/// Keep the encoded images out of the live SVG string and undo copies.
-pub(super) fn strip(xml: &str) -> Result<String> {
-    let doc = roxmltree::Document::parse(xml)?;
-    let range = doc
-        .root_element()
-        .children()
-        .find(|n| n.has_tag_name("metadata") && n.attribute(ATTR).is_some())
-        .map(|n| n.range());
-    let mut out = xml.to_owned();
-    if let Some(range) = range {
-        out.replace_range(range, "");
-    }
-    Ok(out)
+    // Keep the encoded images out of the live SVG string and undo copies.
+    let xml = if let Some(n) = nodes.first() {
+        let range = n.range();
+        let mut stripped = String::with_capacity(xml.len() - range.len());
+        stripped.push_str(&xml[..range.start]);
+        stripped.push_str(&xml[range.end..]);
+        Cow::Owned(stripped)
+    } else {
+        Cow::Borrowed(xml)
+    };
+    Ok(LoadedReferences {
+        images: out,
+        offset,
+        xml,
+    })
 }
 
 pub(super) fn write(mut xml: String, refs: &[ReferenceImage], offset: P) -> Result<String> {
     if refs.is_empty() {
         return Ok(xml);
     }
-    let rows: Vec<_> = refs
-        .iter()
-        .map(|r| {
-            serde_json::json!({
-                "data": STANDARD.encode(r.bytes.as_slice()), "x":r.x, "y":r.y,
-                "width":r.width, "height":r.height, "angle":r.angle, "opacity":r.opacity, "name":r.name, "visible":r.visible
-            })
-        })
-        .collect();
-    let metadata = format!(
-        "<metadata xmlns=\"http://www.w3.org/2000/svg\" {ATTR}=\"1\" offset-x=\"{}\" offset-y=\"{}\">{}</metadata>",
-        offset.x,
-        offset.y,
-        super::xml_escape(&serde_json::to_string(&rows)?)
+    // Encode one row at a time rather than holding a second JSON copy of
+    // every original image while constructing the SVG.
+    let mut metadata = format!(
+        "<metadata xmlns=\"http://www.w3.org/2000/svg\" {ATTR}=\"1\" offset-x=\"{}\" offset-y=\"{}\">[",
+        offset.x, offset.y
     );
+    for (i, r) in refs.iter().enumerate() {
+        if i != 0 {
+            metadata.push(',');
+        }
+        let row = serde_json::json!({
+            "data": STANDARD.encode(r.bytes.as_slice()), "x":r.x, "y":r.y,
+            "width":r.width, "height":r.height, "angle":r.angle, "opacity":r.opacity, "name":r.name, "visible":r.visible
+        });
+        metadata.push_str(&super::xml_escape(&serde_json::to_string(&row)?));
+    }
+    metadata.push_str("]</metadata>");
     let doc = roxmltree::Document::parse(&xml)?;
     let root = doc.root_element();
     if xml[..root.range().end].ends_with("/>") {
@@ -290,8 +344,8 @@ impl Document {
         let mut r = ReferenceImage::decode(bytes)?;
         r.name = name;
         let (w, h) = self.settings.hoop;
-        r.width = (w * 10.).min(h * 10. * r.pixel_size[0] as f64 / r.pixel_size[1] as f64) * 0.8;
-        r.height = r.width * r.pixel_size[1] as f64 / r.pixel_size[0] as f64;
+        r.width = (w * 10.).min(h * 10. * r.aspect_ratio()) * 0.8;
+        r.height = r.width / r.aspect_ratio();
         r.x = self.offset.x - r.width / 2.;
         r.y = self.offset.y - r.height() / 2.;
         let mut refs = self.references.clone();
@@ -303,6 +357,10 @@ impl Document {
             refs.len() <= MAX_IMAGES
                 && refs.iter().map(|r| r.bytes.len()).sum::<usize>() <= MAX_TOTAL_BYTES,
             "reference image limit exceeded"
+        );
+        anyhow::ensure!(
+            refs.iter().map(|r| r.pixels.len()).sum::<usize>() <= MAX_PREVIEW_BYTES,
+            "reference previews exceed document memory limit"
         );
         for r in &refs {
             r.validate()?;
@@ -455,6 +513,41 @@ mod tests {
     }
 
     #[test]
+    fn high_resolution_original_is_preserved_with_bounded_preview() {
+        let mut bytes = Cursor::new(Vec::new());
+        image::RgbaImage::from_pixel(5000, 1000, image::Rgba([12, 34, 56, 255]))
+            .write_to(&mut bytes, image::ImageFormat::Png)
+            .unwrap();
+        let bytes = bytes.into_inner();
+        let mut d = Document::empty();
+        d.add_reference(bytes.clone()).unwrap();
+        let r = &d.references[0];
+        assert_eq!(r.source_size, [5000, 1000]);
+        assert!(r.pixel_size[0] <= PREVIEW_SIDE as usize);
+        assert!(r.pixel_size[0] * r.pixel_size[1] <= PREVIEW_PIXELS as usize);
+        assert_eq!(r.aspect_ratio(), 5.);
+        assert_eq!(r.bytes.as_slice(), bytes);
+        let reopened = Document::from_svg(&d.to_svg().unwrap(), "large", None).unwrap();
+        assert_eq!(reopened.references[0].bytes, r.bytes);
+        assert_eq!(reopened.references[0].pixel_size, r.pixel_size);
+    }
+
+    #[test]
+    fn many_references_roundtrip_in_stack_order() {
+        let mut d = Document::empty();
+        for _ in 0..32 {
+            d.add_reference(png()).unwrap();
+        }
+        let mut refs = d.references.clone();
+        for (i, r) in refs.iter_mut().enumerate() {
+            r.name = format!("Reference {i}");
+        }
+        d.set_references(refs).unwrap();
+        let reopened = Document::from_svg(&d.to_svg().unwrap(), "many", None).unwrap();
+        assert_eq!(reopened.references, d.references);
+    }
+
+    #[test]
     fn invalid_images_and_limits_are_atomic() {
         let mut d = Document::empty();
         let xml = d.xml.clone();
@@ -472,7 +565,7 @@ mod tests {
         assert!(d.set_references(refs).is_err());
         assert_eq!(d.xml, xml);
         let mut bytes = Cursor::new(Vec::new());
-        image::RgbaImage::new(4096, 1025)
+        image::RgbaImage::new(8193, 1)
             .write_to(&mut bytes, image::ImageFormat::Png)
             .unwrap();
         assert!(ReferenceImage::decode(bytes.into_inner()).is_err());

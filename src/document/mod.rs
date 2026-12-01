@@ -406,15 +406,12 @@ impl Document {
 
     /// Load SVG text, centering its artwork on the hoop.
     pub fn from_svg(xml: &str, name: &str, path: Option<PathBuf>) -> Result<Document> {
-        let (references, reference_offset) = references::read(xml)?;
-        let stripped;
-        let xml = if xml.contains(references::ATTR) {
-            stripped = references::strip(xml)?;
-            &stripped
-        } else {
-            xml
-        };
-        let (xml, _) = prepare_ids(xml, &mut 0)?;
+        let references::LoadedReferences {
+            images: references,
+            offset: reference_offset,
+            xml,
+        } = references::read(xml)?;
+        let (xml, _) = prepare_ids(&xml, &mut 0)?;
         let settings = root_settings(&xml);
         // (What's added from here on is numbered after what's in the file.)
         let next_group = highest_numbered_id(&xml);
