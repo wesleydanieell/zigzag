@@ -174,7 +174,9 @@ impl Studio {
                     label: tr(k.name()),
                     key: k.key(),
                     in_slot: self.shapes.kind == k,
-                    active: self.tool == Tool::Shape && self.shapes.kind == k,
+                    active: !self.editing_reference()
+                        && self.tool == Tool::Shape
+                        && self.shapes.kind == k,
                 })
                 .collect(),
             _ => g
@@ -186,7 +188,7 @@ impl Studio {
                     label: trc("tool", name),
                     key,
                     in_slot: in_slot == t,
-                    active: self.tool == t,
+                    active: !self.editing_reference() && self.tool == t,
                 })
                 .collect(),
         }

@@ -247,11 +247,11 @@ msgstr "Girar 90° à esquerda"
 msgid "Rotate Right 90°"
 msgstr "Girar 90° à direita"
 
-#: src/studio/commands.rs src/studio/layout.rs
+#: src/studio/commands.rs src/studio/layout.rs src/studio/references.rs
 msgid "Center in Hoop"
 msgstr "Centralizar no bastidor"
 
-#: src/studio/commands.rs src/studio/layout.rs
+#: src/studio/commands.rs src/studio/layout.rs src/studio/references.rs
 msgid "Fit to Hoop"
 msgstr "Ajustar ao bastidor"
 
@@ -499,11 +499,15 @@ msgstr "Ajustar à janela"
 msgid "Stitch Lines"
 msgstr "Linhas de ponto"
 
+#: src/studio/commands.rs src/studio/references.rs
+msgid "Reference Selection"
+msgstr "Seleção de referência"
+
 #: src/studio/commands.rs
 msgid "Show Reference Images"
 msgstr "Mostrar imagens de referência"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/references.rs
 msgid "Lighten Reference Images"
 msgstr "Clarear imagens de referência"
 
@@ -615,7 +619,7 @@ msgstr "Problemas"
 msgid "Stitch"
 msgstr "Ponto"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/references.rs
 msgid "Transform"
 msgstr "Transformar"
 
@@ -1720,7 +1724,7 @@ msgstr "Conectado como"
 msgid "Screen name"
 msgstr "Nome público"
 
-#: src/studio/account.rs src/studio/agent.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/rotate.rs src/studio/shapes.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/trace_ui.rs src/studio/update.rs
+#: src/studio/account.rs src/studio/agent.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/references.rs src/studio/rotate.rs src/studio/shapes.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/trace_ui.rs src/studio/update.rs
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -3360,7 +3364,7 @@ msgstr "Clique de novo para não bordá-lo."
 msgid "Off: not stitched. Pick a stitch type to stitch it."
 msgstr "Desligado: não é bordado. Escolha um tipo de ponto para bordá-lo."
 
-#: src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs
+#: src/studio/dock.rs src/studio/references.rs src/studio/rotate.rs src/studio/shapes.rs
 msgid "Angle"
 msgstr "Ângulo"
 
@@ -4326,7 +4330,7 @@ msgstr "Girar"
 msgid "Rotation angle"
 msgstr "Ângulo de rotação"
 
-#: src/studio/layout.rs
+#: src/studio/layout.rs src/studio/references.rs
 msgid "Apply"
 msgstr "Aplicar"
 
@@ -5561,6 +5565,18 @@ msgid "Couldn't join the paths: {error}"
 msgstr "Não foi possível unir os demarcadores: {error}"
 
 #: src/studio/references.rs
+msgid "Keep changes to the reference image?"
+msgstr "Manter as alterações na imagem de referência?"
+
+#: src/studio/references.rs src/studio/share.rs
+msgid "Keep"
+msgstr "Manter"
+
+#: src/studio/references.rs
+msgid "Discard Changes"
+msgstr "Descartar alterações"
+
+#: src/studio/references.rs
 msgid "Reference image imported."
 msgstr "Imagem de referência importada."
 
@@ -5571,6 +5587,46 @@ msgstr "Imagem de referência"
 #: src/studio/references.rs
 msgid "Show"
 msgstr "Mostrar"
+
+#: src/studio/references.rs
+msgid "Edit reference…"
+msgstr "Editar referência…"
+
+#: src/studio/references.rs
+msgid "Select a reference image."
+msgstr "Selecione uma imagem de referência."
+
+#: src/studio/references.rs
+msgid "Lock proportions"
+msgstr "Bloquear proporções"
+
+#: src/studio/references.rs
+msgid "X (mm)"
+msgstr "X (mm)"
+
+#: src/studio/references.rs
+msgid "Y (mm)"
+msgstr "Y (mm)"
+
+#: src/studio/references.rs
+msgid "Width (mm)"
+msgstr "Largura (mm)"
+
+#: src/studio/references.rs
+msgid "Height (mm)"
+msgstr "Altura (mm)"
+
+#: src/studio/references.rs
+msgid "Opacity"
+msgstr "Opacidade"
+
+#: src/studio/references.rs
+msgid "Reset proportions"
+msgstr "Restaurar proporções"
+
+#: src/studio/references.rs
+msgid "Remove reference"
+msgstr "Remover referência"
 
 #: src/studio/review.rs
 msgid "Annotate"
@@ -6883,10 +6939,6 @@ msgstr "A página do design"
 #: src/studio/share.rs
 msgid "Delete it from zigzag.diy?"
 msgstr "Apagar de zigzag.diy?"
-
-#: src/studio/share.rs
-msgid "Keep"
-msgstr "Manter"
 
 #: src/studio/share.rs
 msgid "Sharing…"

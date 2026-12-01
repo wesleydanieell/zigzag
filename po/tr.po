@@ -247,11 +247,11 @@ msgstr "90° Sola Döndür"
 msgid "Rotate Right 90°"
 msgstr "90° Sağa Döndür"
 
-#: src/studio/commands.rs src/studio/layout.rs
+#: src/studio/commands.rs src/studio/layout.rs src/studio/references.rs
 msgid "Center in Hoop"
 msgstr "Kasnakta Ortala"
 
-#: src/studio/commands.rs src/studio/layout.rs
+#: src/studio/commands.rs src/studio/layout.rs src/studio/references.rs
 msgid "Fit to Hoop"
 msgstr "Kasnağa Sığdır"
 
@@ -499,11 +499,15 @@ msgstr "Sığacak Şekilde Yakınlaştır"
 msgid "Stitch Lines"
 msgstr "Dikiş Çizgileri"
 
+#: src/studio/commands.rs src/studio/references.rs
+msgid "Reference Selection"
+msgstr "Referans seçimi"
+
 #: src/studio/commands.rs
 msgid "Show Reference Images"
 msgstr "Referans görsellerini göster"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/references.rs
 msgid "Lighten Reference Images"
 msgstr "Referans görsellerini açıklaştır"
 
@@ -615,7 +619,7 @@ msgstr "Sorunlar"
 msgid "Stitch"
 msgstr "Dikiş"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/references.rs
 msgid "Transform"
 msgstr "Dönüştür"
 
@@ -1720,7 +1724,7 @@ msgstr "Oturum açan:"
 msgid "Screen name"
 msgstr "Ekran adı"
 
-#: src/studio/account.rs src/studio/agent.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/rotate.rs src/studio/shapes.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/trace_ui.rs src/studio/update.rs
+#: src/studio/account.rs src/studio/agent.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/references.rs src/studio/rotate.rs src/studio/shapes.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/trace_ui.rs src/studio/update.rs
 msgid "Cancel"
 msgstr "Vazgeç"
 
@@ -3360,7 +3364,7 @@ msgstr "İşlemeyi kapatmak için yeniden tıklayın."
 msgid "Off: not stitched. Pick a stitch type to stitch it."
 msgstr "Kapalı: işlenmez. İşlemek için bir dikiş türü seçin."
 
-#: src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs
+#: src/studio/dock.rs src/studio/references.rs src/studio/rotate.rs src/studio/shapes.rs
 msgid "Angle"
 msgstr "Açı"
 
@@ -4326,7 +4330,7 @@ msgstr "Döndür"
 msgid "Rotation angle"
 msgstr "Döndürme açısı"
 
-#: src/studio/layout.rs
+#: src/studio/layout.rs src/studio/references.rs
 msgid "Apply"
 msgstr "Uygula"
 
@@ -5561,6 +5565,18 @@ msgid "Couldn't join the paths: {error}"
 msgstr "Yollar birleştirilemedi: {error}"
 
 #: src/studio/references.rs
+msgid "Keep changes to the reference image?"
+msgstr "Referans görselindeki değişiklikler korunsun mu?"
+
+#: src/studio/references.rs src/studio/share.rs
+msgid "Keep"
+msgstr "Tut"
+
+#: src/studio/references.rs
+msgid "Discard Changes"
+msgstr "Değişiklikleri at"
+
+#: src/studio/references.rs
 msgid "Reference image imported."
 msgstr "Referans görseli içe aktarıldı."
 
@@ -5571,6 +5587,46 @@ msgstr "Referans görseli"
 #: src/studio/references.rs
 msgid "Show"
 msgstr "Göster"
+
+#: src/studio/references.rs
+msgid "Edit reference…"
+msgstr "Referansı düzenle…"
+
+#: src/studio/references.rs
+msgid "Select a reference image."
+msgstr "Bir referans görseli seçin."
+
+#: src/studio/references.rs
+msgid "Lock proportions"
+msgstr "Oranları kilitle"
+
+#: src/studio/references.rs
+msgid "X (mm)"
+msgstr "X (mm)"
+
+#: src/studio/references.rs
+msgid "Y (mm)"
+msgstr "Y (mm)"
+
+#: src/studio/references.rs
+msgid "Width (mm)"
+msgstr "Genişlik (mm)"
+
+#: src/studio/references.rs
+msgid "Height (mm)"
+msgstr "Yükseklik (mm)"
+
+#: src/studio/references.rs
+msgid "Opacity"
+msgstr "Opaklık"
+
+#: src/studio/references.rs
+msgid "Reset proportions"
+msgstr "Oranları sıfırla"
+
+#: src/studio/references.rs
+msgid "Remove reference"
+msgstr "Referansı kaldır"
 
 #: src/studio/review.rs
 msgid "Annotate"
@@ -6883,10 +6939,6 @@ msgstr "Tasarımın sayfası"
 #: src/studio/share.rs
 msgid "Delete it from zigzag.diy?"
 msgstr "zigzag.diy’den silinsin mi?"
-
-#: src/studio/share.rs
-msgid "Keep"
-msgstr "Tut"
 
 #: src/studio/share.rs
 msgid "Sharing…"

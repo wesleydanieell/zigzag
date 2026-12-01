@@ -1750,6 +1750,13 @@ impl Studio {
                     .inner_margin(theme::pad())
                     .show(ui, |ui| {
                         ui.set_width(ui.available_width());
+                        // Keep every panel in its normal place. Only the reference
+                        // controls are editable while a reference draft is in hand.
+                        if s.editing_reference()
+                            && !matches!(id, PanelId::Transform | PanelId::Objects)
+                        {
+                            ui.disable();
+                        }
                         body(s, ui);
                     });
             };
@@ -3622,7 +3629,11 @@ impl Studio {
             }
             self.dock_ui.seq_runs = runs;
         }
-        self.objects_list(ui);
+        if self.editing_reference() {
+            ui.add_enabled_ui(false, |ui| self.objects_list(ui));
+        } else {
+            self.objects_list(ui);
+        }
         if !sequence {
             let top = ui.cursor().top();
             self.reference_layers(ui);
@@ -6364,6 +6375,10 @@ impl Studio {
 
     fn transform_body(&mut self, ui: &mut egui::Ui) {
         ui.spacing_mut().item_spacing.y = theme::space::S;
+        if self.editing_reference() {
+            self.reference_transform(ui);
+            return;
+        }
         if self.sel_indices().is_empty() {
             caption(ui, tr("Nothing selected."));
             return;

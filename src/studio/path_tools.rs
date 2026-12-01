@@ -106,7 +106,8 @@ fn points(doc: &Document, indices: &[usize]) -> usize {
 impl Studio {
     /// A dialog is previewing into the document: nothing else may edit it.
     pub fn previewing(&self) -> bool {
-        self.layout.corner_dialog.is_some()
+        self.editing_reference()
+            || self.layout.corner_dialog.is_some()
             || self.layout.simplify_dialog.is_some()
             || self.layout.design_dialog.is_some()
             || self.view_tools.rotate.dialog.is_some()
@@ -543,6 +544,7 @@ impl Studio {
 
     /// Cancel a previewing dialog (Escape), putting the document back.
     pub fn cancel_previews(&mut self) {
+        self.cancel_reference_edit();
         if let Some(d) = self.layout.corner_dialog.take() {
             self.doc = d.base;
             self.dirty = true;

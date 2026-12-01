@@ -247,11 +247,11 @@ msgstr "向左旋转 90°"
 msgid "Rotate Right 90°"
 msgstr "向右旋转 90°"
 
-#: src/studio/commands.rs src/studio/layout.rs
+#: src/studio/commands.rs src/studio/layout.rs src/studio/references.rs
 msgid "Center in Hoop"
 msgstr "在绣框中居中"
 
-#: src/studio/commands.rs src/studio/layout.rs
+#: src/studio/commands.rs src/studio/layout.rs src/studio/references.rs
 msgid "Fit to Hoop"
 msgstr "适合绣框"
 
@@ -499,11 +499,15 @@ msgstr "缩放以适合"
 msgid "Stitch Lines"
 msgstr "针迹线"
 
+#: src/studio/commands.rs src/studio/references.rs
+msgid "Reference Selection"
+msgstr "参考图选择"
+
 #: src/studio/commands.rs
 msgid "Show Reference Images"
 msgstr "显示参考图像"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/references.rs
 msgid "Lighten Reference Images"
 msgstr "淡化参考图像"
 
@@ -615,7 +619,7 @@ msgstr "问题"
 msgid "Stitch"
 msgstr "针迹"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/references.rs
 msgid "Transform"
 msgstr "变换"
 
@@ -1720,7 +1724,7 @@ msgstr "登录身份"
 msgid "Screen name"
 msgstr "昵称"
 
-#: src/studio/account.rs src/studio/agent.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/rotate.rs src/studio/shapes.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/trace_ui.rs src/studio/update.rs
+#: src/studio/account.rs src/studio/agent.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/references.rs src/studio/rotate.rs src/studio/shapes.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/trace_ui.rs src/studio/update.rs
 msgid "Cancel"
 msgstr "取消"
 
@@ -3335,7 +3339,7 @@ msgstr "再次点按可关闭其刺绣。"
 msgid "Off: not stitched. Pick a stitch type to stitch it."
 msgstr "关闭：不刺绣。选择一种针迹类型即可刺绣。"
 
-#: src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs
+#: src/studio/dock.rs src/studio/references.rs src/studio/rotate.rs src/studio/shapes.rs
 msgid "Angle"
 msgstr "角度"
 
@@ -4281,7 +4285,7 @@ msgstr "旋转"
 msgid "Rotation angle"
 msgstr "旋转角度"
 
-#: src/studio/layout.rs
+#: src/studio/layout.rs src/studio/references.rs
 msgid "Apply"
 msgstr "应用"
 
@@ -5495,6 +5499,18 @@ msgid "Couldn't join the paths: {error}"
 msgstr "无法连接路径：{error}"
 
 #: src/studio/references.rs
+msgid "Keep changes to the reference image?"
+msgstr "保留对参考图像的更改？"
+
+#: src/studio/references.rs src/studio/share.rs
+msgid "Keep"
+msgstr "保留"
+
+#: src/studio/references.rs
+msgid "Discard Changes"
+msgstr "放弃更改"
+
+#: src/studio/references.rs
 msgid "Reference image imported."
 msgstr "参考图像已导入。"
 
@@ -5505,6 +5521,46 @@ msgstr "参考图像"
 #: src/studio/references.rs
 msgid "Show"
 msgstr "显示"
+
+#: src/studio/references.rs
+msgid "Edit reference…"
+msgstr "编辑参考图像…"
+
+#: src/studio/references.rs
+msgid "Select a reference image."
+msgstr "请选择参考图像。"
+
+#: src/studio/references.rs
+msgid "Lock proportions"
+msgstr "锁定比例"
+
+#: src/studio/references.rs
+msgid "X (mm)"
+msgstr "X (mm)"
+
+#: src/studio/references.rs
+msgid "Y (mm)"
+msgstr "Y (mm)"
+
+#: src/studio/references.rs
+msgid "Width (mm)"
+msgstr "宽度 (mm)"
+
+#: src/studio/references.rs
+msgid "Height (mm)"
+msgstr "高度 (mm)"
+
+#: src/studio/references.rs
+msgid "Opacity"
+msgstr "不透明度"
+
+#: src/studio/references.rs
+msgid "Reset proportions"
+msgstr "重置比例"
+
+#: src/studio/references.rs
+msgid "Remove reference"
+msgstr "移除参考图像"
 
 #: src/studio/review.rs
 msgid "Annotate"
@@ -6804,10 +6860,6 @@ msgstr "图案页面"
 #: src/studio/share.rs
 msgid "Delete it from zigzag.diy?"
 msgstr "要从 zigzag.diy 删除它吗？"
-
-#: src/studio/share.rs
-msgid "Keep"
-msgstr "保留"
 
 #: src/studio/share.rs
 msgid "Sharing…"

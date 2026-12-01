@@ -2370,9 +2370,10 @@ impl Studio {
                 || zigzag::formats::READABLE_FORMATS.contains(&e.as_str())
                 || zigzag::trace::is_image(&e)
         };
-        if let Some(p) = dropped
-            .into_iter()
-            .find(|p| p.extension().is_some_and(openable))
+        if !self.editing_reference()
+            && let Some(p) = dropped
+                .into_iter()
+                .find(|p| p.extension().is_some_and(openable))
         {
             self.load(&p);
         }
@@ -2429,7 +2430,12 @@ impl Studio {
                     .fill(pal.toolbar)
                     .inner_margin(egui::Margin::symmetric(10, 0)),
             )
-            .show(ui, |ui| self.status_bar(ui));
+            .show(ui, |ui| {
+                if self.editing_reference() {
+                    ui.disable();
+                }
+                self.status_bar(ui);
+            });
         egui::Panel::left("tools")
             .exact_size(bars.tools)
             .resizable(false)
@@ -2528,7 +2534,12 @@ impl Studio {
             .resizable(false)
             .show_separator_line(false)
             .frame(egui::Frame::new().fill(pal.dock))
-            .show(ui, |ui| self.doc_tabs(ui));
+            .show(ui, |ui| {
+                if self.editing_reference() {
+                    ui.disable();
+                }
+                self.doc_tabs(ui);
+            });
         egui::CentralPanel::no_frame().show(ui, |ui| {
             if self.review.showing.is_some() {
                 self.review_canvas(ui);
@@ -2561,6 +2572,7 @@ impl Studio {
         self.shape_window(&ctx);
         self.rotate_window(&ctx);
         self.trace_window(&ctx);
+        self.reference_leave_prompt(&ctx);
         self.close_prompt(&ctx);
         self.quit_prompt(&ctx);
         self.settings_window(&ctx);
@@ -2631,6 +2643,9 @@ impl Studio {
     }
 
     fn shortcuts(&mut self, ctx: &egui::Context) {
+        if self.reference_leaving() {
+            return;
+        }
         if (self.picker.is_some()
             || self.layout.offset_dialog.is_some()
             || self.previewing()
@@ -2650,6 +2665,26 @@ impl Studio {
                 self.status = tr("Trace canceled.").into();
             }
             self.dock_ui.flyout = None;
+            return;
+        }
+        if self.editing_reference() {
+            if !ctx.egui_wants_keyboard_input() {
+                let redo = ctx.input_mut(|i| {
+                    i.consume_key(egui::Modifiers::COMMAND | egui::Modifiers::SHIFT, Key::Z)
+                        || i.consume_key(egui::Modifiers::COMMAND, Key::Y)
+                });
+                let undo =
+                    !redo && ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, Key::Z));
+                if redo || undo {
+                    self.reference_history(redo);
+                } else if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, Key::I)) {
+                    self.toggle_reference_visibility();
+                } else if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, Key::L)) {
+                    self.toggle_reference_lighten();
+                } else {
+                    self.action_shortcuts(ctx);
+                }
+            }
             return;
         }
         // A modal dialog with a live preview takes no other commands.
@@ -3379,6 +3414,37 @@ impl Studio {
                 self.view.center = self.view.center
                     - P::new(scroll.x as f64, scroll.y as f64) * (10.0 / self.view.scale as f64);
             }
+        }
+        if self.editing_reference() {
+            self.reference_canvas_input(&resp, rect);
+            self.hovered = None;
+            canvas::draw_hoop(
+                &painter,
+                rect,
+                &self.view,
+                hw,
+                hh,
+                &self.hoop_label_shown(),
+                self.design_over_hoop(),
+                color32(self.doc.settings.cloth),
+            );
+            self.paint_references(&painter, rect);
+            if self.view_tools.grid {
+                crate::view_tools::draw_grid(&painter, rect, &self.view);
+            }
+            let opts = DrawOptions {
+                show_jumps: self.prefs.show_jumps,
+                limit: usize::MAX,
+                thread_mm: 0.4,
+                view: self.view_tools.stitch_view,
+                background: self.doc.settings.cloth,
+                hidden: None,
+                moving: None,
+                copy: false,
+            };
+            self.paint_stitches(&painter, rect, &self.design, &opts, 0, self.replans);
+            self.paint_reference_handles(&painter, rect);
+            return;
         }
         let tol = 6.0 * 10.0 / self.view.scale as f64;
         self.hovered = resp.hover_pos().and_then(|h| {

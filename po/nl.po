@@ -247,11 +247,11 @@ msgstr "Roteer 90° links"
 msgid "Rotate Right 90°"
 msgstr "Roteer 90° rechts"
 
-#: src/studio/commands.rs src/studio/layout.rs
+#: src/studio/commands.rs src/studio/layout.rs src/studio/references.rs
 msgid "Center in Hoop"
 msgstr "Centreer in raam"
 
-#: src/studio/commands.rs src/studio/layout.rs
+#: src/studio/commands.rs src/studio/layout.rs src/studio/references.rs
 msgid "Fit to Hoop"
 msgstr "Pas in raam"
 
@@ -499,11 +499,15 @@ msgstr "Zoom passend"
 msgid "Stitch Lines"
 msgstr "Steeklijnen"
 
+#: src/studio/commands.rs src/studio/references.rs
+msgid "Reference Selection"
+msgstr "Referentieselectie"
+
 #: src/studio/commands.rs
 msgid "Show Reference Images"
 msgstr "Referentieafbeeldingen tonen"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/references.rs
 msgid "Lighten Reference Images"
 msgstr "Referentieafbeeldingen lichter maken"
 
@@ -615,7 +619,7 @@ msgstr "Problemen"
 msgid "Stitch"
 msgstr "Steek"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/references.rs
 msgid "Transform"
 msgstr "Transformeer"
 
@@ -1720,7 +1724,7 @@ msgstr "Ingelogd als"
 msgid "Screen name"
 msgstr "Schermnaam"
 
-#: src/studio/account.rs src/studio/agent.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/rotate.rs src/studio/shapes.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/trace_ui.rs src/studio/update.rs
+#: src/studio/account.rs src/studio/agent.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/references.rs src/studio/rotate.rs src/studio/shapes.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/trace_ui.rs src/studio/update.rs
 msgid "Cancel"
 msgstr "Annuleer"
 
@@ -3360,7 +3364,7 @@ msgstr "Klik nogmaals om het niet te borduren."
 msgid "Off: not stitched. Pick a stitch type to stitch it."
 msgstr "Uit: wordt niet geborduurd. Kies een steeksoort om het te borduren."
 
-#: src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs
+#: src/studio/dock.rs src/studio/references.rs src/studio/rotate.rs src/studio/shapes.rs
 msgid "Angle"
 msgstr "Hoek"
 
@@ -4326,7 +4330,7 @@ msgstr "Roteer"
 msgid "Rotation angle"
 msgstr "Rotatiehoek"
 
-#: src/studio/layout.rs
+#: src/studio/layout.rs src/studio/references.rs
 msgid "Apply"
 msgstr "Pas toe"
 
@@ -5561,6 +5565,18 @@ msgid "Couldn't join the paths: {error}"
 msgstr "Kan de paden niet verbinden: {error}"
 
 #: src/studio/references.rs
+msgid "Keep changes to the reference image?"
+msgstr "Wijzigingen aan de referentieafbeelding behouden?"
+
+#: src/studio/references.rs src/studio/share.rs
+msgid "Keep"
+msgstr "Behoud"
+
+#: src/studio/references.rs
+msgid "Discard Changes"
+msgstr "Wijzigingen verwerpen"
+
+#: src/studio/references.rs
 msgid "Reference image imported."
 msgstr "Referentieafbeelding geïmporteerd."
 
@@ -5571,6 +5587,46 @@ msgstr "Referentieafbeelding"
 #: src/studio/references.rs
 msgid "Show"
 msgstr "Tonen"
+
+#: src/studio/references.rs
+msgid "Edit reference…"
+msgstr "Referentie bewerken…"
+
+#: src/studio/references.rs
+msgid "Select a reference image."
+msgstr "Selecteer een referentieafbeelding."
+
+#: src/studio/references.rs
+msgid "Lock proportions"
+msgstr "Verhoudingen vergrendelen"
+
+#: src/studio/references.rs
+msgid "X (mm)"
+msgstr "X (mm)"
+
+#: src/studio/references.rs
+msgid "Y (mm)"
+msgstr "Y (mm)"
+
+#: src/studio/references.rs
+msgid "Width (mm)"
+msgstr "Breedte (mm)"
+
+#: src/studio/references.rs
+msgid "Height (mm)"
+msgstr "Hoogte (mm)"
+
+#: src/studio/references.rs
+msgid "Opacity"
+msgstr "Dekking"
+
+#: src/studio/references.rs
+msgid "Reset proportions"
+msgstr "Verhoudingen herstellen"
+
+#: src/studio/references.rs
+msgid "Remove reference"
+msgstr "Referentie verwijderen"
 
 #: src/studio/review.rs
 msgid "Annotate"
@@ -6883,10 +6939,6 @@ msgstr "De pagina van het ontwerp"
 #: src/studio/share.rs
 msgid "Delete it from zigzag.diy?"
 msgstr "Verwijderen van zigzag.diy?"
-
-#: src/studio/share.rs
-msgid "Keep"
-msgstr "Behoud"
 
 #: src/studio/share.rs
 msgid "Sharing…"
