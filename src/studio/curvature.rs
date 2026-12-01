@@ -341,6 +341,19 @@ impl Studio {
                 painter.circle_stroke(c, 3.0, Stroke::new(1.0, BLUE));
             }
         }
+        if quick
+            && self.tablet_workspace()
+            && !down
+            && over.is_none()
+            && let Some(at) = hover.filter(|_| !panning && !resp.dragged())
+        {
+            let stroke = Stroke::new(1.0, BLUE);
+            painter.circle_stroke(at, 4.0, stroke);
+            for dir in [egui::Vec2::X, egui::Vec2::Y] {
+                painter.line_segment([at - dir * 8., at - dir * 5.], stroke);
+                painter.line_segment([at + dir * 5., at + dir * 8.], stroke);
+            }
+        }
         self.want_cursor(Glyph::Pen(match over {
             Some(_) if alt => "^",
             Some(0) if closable(&d.pts) && !dragging => "o",

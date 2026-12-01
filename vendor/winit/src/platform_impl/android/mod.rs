@@ -448,6 +448,26 @@ impl<T: 'static> EventLoop<T> {
                         self.stylus_buttons = 0;
                     }
                 }
+                // Stylus hover is a cursor position, not a touch or a press.
+                // Keep it separate from contact arbitration and never move
+                // the emulated pointer during an active drawing/pan gesture.
+                if matches!(motion_event.action(), MotionAction::HoverEnter | MotionAction::HoverMove | MotionAction::HoverExit) {
+                    if self.accepted_touch.is_empty()
+                        && let Some(pointer) = motion_event.pointers().find(|p| matches!(p.tool_type(), ToolType::Stylus | ToolType::Eraser))
+                    {
+                        let event = if motion_event.action() == MotionAction::HoverExit {
+                            event::WindowEvent::CursorLeft { device_id }
+                        } else {
+                            event::WindowEvent::CursorMoved {
+                                device_id,
+                                position: PhysicalPosition::new(pointer.x() as f64, pointer.y() as f64),
+                            }
+                        };
+                        callback(event::Event::WindowEvent { window_id, event }, self.window_target());
+                        self.redraw_flag.setter().set();
+                    }
+                    return input_status;
+                }
                 let phase = match motion_event.action() {
                     MotionAction::Down | MotionAction::PointerDown => Some(Phase::Started),
                     MotionAction::Up | MotionAction::PointerUp => Some(Phase::Ended),
