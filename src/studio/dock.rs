@@ -3698,7 +3698,7 @@ impl Studio {
         let mut renamed: Option<Option<(usize, String)>> = None;
         // Only the rows in view are laid out and painted (a traced design
         // has hundreds; each row is text, an icon and a hover check).
-        const ROW: f32 = 26.0;
+        const ROW: f32 = LAYER_ROW_H;
         // The rows' pictures: on the cloth's color, checked again when the
         // document or its plan changes, left alone during a drag.
         let cloth = crate::canvas::color32(self.doc.settings.cloth);
@@ -5008,23 +5008,9 @@ impl Studio {
             return;
         }
         // The copy at the pointer.
-        ui.ctx().set_cursor_icon(egui::CursorIcon::Grabbing);
         if let Some(at) = at {
-            let p = pal_ui(ui);
-            let painter = ui.ctx().layer_painter(egui::LayerId::new(
-                egui::Order::Tooltip,
-                egui::Id::unique("layer-drag-ghost"),
-            ));
-            let galley =
-                painter.layout_no_wrap(label, egui::FontId::proportional(13.0), Color32::WHITE);
-            let r = Rect::from_min_size(
-                at + Vec2::new(12.0, -11.0),
-                galley.size() + Vec2::new(16.0, 8.0),
-            );
-            painter.rect_filled(r, 5.0, p.accent.gamma_multiply(0.75));
-            painter.galley(r.min + Vec2::new(8.0, 4.0), galley, Color32::WHITE);
+            paint_layer_drag_ghost(ui, at, &label);
         }
-        ui.ctx().request_repaint();
     }
 
     /// Stitch type and editing commands for the selection (context menus).
@@ -6546,14 +6532,29 @@ fn paint_mark(painter: &egui::Painter, r: Rect, mark: Mark, c: Color32) {
     }
 }
 
+/// The dimmed label carried by a Layers drag.
+pub(crate) fn paint_layer_drag_ghost(ui: &egui::Ui, at: Pos2, label: &str) {
+    ui.ctx().set_cursor_icon(egui::CursorIcon::Grabbing);
+    let p = pal_ui(ui);
+    let painter = ui.ctx().layer_painter(egui::LayerId::new(
+        egui::Order::Tooltip, egui::Id::unique("layer-drag-ghost"),
+    ));
+    let galley = painter.layout_no_wrap(label.to_owned(), egui::FontId::proportional(13.0), Color32::WHITE);
+    let r = Rect::from_min_size(at + Vec2::new(12.0, -11.0), galley.size() + Vec2::new(16.0, 8.0));
+    painter.rect_filled(r, 5.0, p.accent.gamma_multiply(0.75));
+    painter.galley(r.min + Vec2::new(8.0, 4.0), galley, Color32::WHITE);
+    ui.ctx().request_repaint();
+}
+
 /// The Layers list's eye and lock columns, at the left of every row (as
 /// in Illustrator's Layers, and VectorCraft's): how wide each is, and
 /// the two together.
-const FLAG_COL: f32 = 18.0;
+pub(crate) const FLAG_COL: f32 = 18.0;
+pub(crate) const LAYER_ROW_H: f32 = 26.0;
 const GUTTER: f32 = 2.0 * FLAG_COL + 2.0;
 
 /// The part of a row to the right of its eye and lock.
-fn row_body(row: Rect) -> Rect {
+pub(crate) fn row_body(row: Rect) -> Rect {
     Rect::from_min_max(Pos2::new(row.left() + GUTTER, row.top()), row.max)
 }
 
@@ -6571,7 +6572,7 @@ fn gutter_flag(row: Rect, at: Option<Pos2>) -> Option<Flag> {
 
 /// A row's eye (there while it's shown) and lock (there while it's
 /// locked; faint under the pointer otherwise, to say it can be).
-fn eye_and_lock(
+pub(crate) fn eye_and_lock(
     painter: &egui::Painter,
     row: Rect,
     pointer: Option<Pos2>,

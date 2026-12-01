@@ -13,11 +13,13 @@ pub(crate) struct ReferenceUi {
     textures: Vec<(Arc<Vec<u8>>, egui::TextureHandle)>,
     proportional: bool,
     cursor: bool,
-    undo: Vec<ReferenceImage>,
-    redo: Vec<ReferenceImage>,
+    undo: Vec<ReferenceSnapshot>,
+    redo: Vec<ReferenceSnapshot>,
+    // Only while editing: indices into the unmodified document stack.
+    order: Vec<usize>,
     pending: Option<ReferenceImage>,
     drag: Option<ReferenceDrag>,
-    leave_for: Option<Tool>,
+    leave_for: Option<ReferenceDestination>,
     hidden: bool,
     lightened: bool,
 }
@@ -39,6 +41,17 @@ fn reorder_reference<T>(refs: &mut Vec<T>, from: usize, before: usize) -> bool {
     let item = refs.remove(from);
     refs.insert(to, item);
     true
+}
+
+struct ReferenceSnapshot {
+    image: ReferenceImage,
+    order: Vec<usize>,
+}
+
+#[derive(Clone, Copy)]
+enum ReferenceDestination {
+    Tool(Tool),
+    Image(usize),
 }
 
 struct Edit {
@@ -149,6 +162,30 @@ fn handle_at(
 }
 
 impl ReferenceUi {
+    fn ordered_indices(&self, count: usize) -> Vec<usize> {
+        if self.order.len() != count {
+            (0..count).collect()
+        } else {
+            self.order.clone()
+        }
+    }
+
+    fn snapshot(&self, image: ReferenceImage) -> ReferenceSnapshot {
+        ReferenceSnapshot {
+            image,
+            order: self.order.clone(),
+        }
+    }
+
+    fn push_undo(&mut self, base: ReferenceImage) {
+        let snapshot = self.snapshot(base);
+        if self.undo.len() >= crate::app::UNDO_STEPS {
+            self.undo.remove(0);
+        }
+        self.undo.push(snapshot);
+        self.redo.clear();
+    }
+
     fn texture(&mut self, ctx: &egui::Context, r: &ReferenceImage) -> egui::TextureHandle {
         if let Some((_, t)) = self.textures.iter().find(|(b, _)| Arc::ptr_eq(b, &r.bytes)) {
             return t.clone();
@@ -174,16 +211,29 @@ impl Studio {
         self.references.drag = None;
         self.references.undo.clear();
         self.references.redo.clear();
+        self.references.order.clear();
         self.references.pending = None;
         self.references.leave_for = None;
     }
 
     fn push_reference_undo(&mut self, base: ReferenceImage) {
-        if self.references.undo.len() >= crate::app::UNDO_STEPS {
-            self.references.undo.remove(0);
-        }
-        self.references.undo.push(base);
-        self.references.redo.clear();
+        self.references.push_undo(base);
+    }
+
+    /// Build the final stack without mutating the saved document during preview.
+    fn reference_result(&self, e: &Edit, remove: bool) -> Vec<ReferenceImage> {
+        self.references
+            .ordered_indices(self.doc.references.len())
+            .into_iter()
+            .filter(|&i| !remove || i != e.index)
+            .map(|i| {
+                if i == e.index {
+                    e.image.clone()
+                } else {
+                    self.doc.references[i].clone()
+                }
+            })
+            .collect()
     }
 
     pub(crate) fn reference_can_history(&self, redo: bool) -> bool {
@@ -195,26 +245,29 @@ impl Studio {
     }
 
     pub(crate) fn reference_history(&mut self, redo: bool) {
-        let Some(e) = self.references.edit.as_mut() else {
+        let Some(mut e) = self.references.edit.take() else {
             return;
         };
         if let Some(drag) = self.references.drag.take() {
             e.image = drag.base;
         }
-        if let Some(base) = self.references.pending.take() {
-            if base != e.image {
-                self.references.undo.push(base);
-                self.references.redo.clear();
-            }
+        if let Some(base) = self.references.pending.take()
+            && base != e.image
+        {
+            self.references.push_undo(base);
         }
+        let current = self.references.snapshot(e.image.clone());
         let (from, to) = if redo {
             (&mut self.references.redo, &mut self.references.undo)
         } else {
             (&mut self.references.undo, &mut self.references.redo)
         };
-        if let Some(image) = from.pop() {
-            to.push(std::mem::replace(&mut e.image, image));
+        if let Some(snapshot) = from.pop() {
+            to.push(current);
+            e.image = snapshot.image;
+            self.references.order = snapshot.order;
         }
+        self.references.edit = Some(e);
     }
 
     /// All ordinary tool switches use this gate, including the flyouts and keys.
@@ -231,9 +284,9 @@ impl Studio {
                     .doc
                     .references
                     .get(e.index)
-                    .is_some_and(|r| r != &e.image)
+                    .is_some_and(|_| self.reference_result(e, false) != self.doc.references)
         }) {
-            self.references.leave_for = Some(tool);
+            self.references.leave_for = Some(ReferenceDestination::Tool(tool));
             self.references.drag = None;
             false
         } else {
@@ -242,8 +295,36 @@ impl Studio {
         }
     }
 
+    fn select_reference(&mut self, index: usize) {
+        if self.reference_leaving() || index >= self.doc.references.len() {
+            return;
+        }
+        if let Some(e) = &self.references.edit {
+            if e.index == index {
+                return;
+            }
+            if e.revision == self.doc.rev()
+                && self.reference_result(e, false) != self.doc.references
+            {
+                self.references.leave_for = Some(ReferenceDestination::Image(index));
+                self.references.drag = None;
+                return;
+            }
+            self.cancel_reference_edit();
+        }
+        self.begin_reference_edit(index);
+    }
+
+    fn finish_reference_switch(&mut self, destination: ReferenceDestination) {
+        self.cancel_reference_edit();
+        match destination {
+            ReferenceDestination::Tool(tool) => self.set_tool(tool),
+            ReferenceDestination::Image(index) => self.begin_reference_edit(index),
+        }
+    }
+
     pub(crate) fn reference_leave_prompt(&mut self, ctx: &egui::Context) {
-        let Some(tool) = self.references.leave_for else {
+        let Some(destination) = self.references.leave_for else {
             return;
         };
         let mut choice = None;
@@ -274,21 +355,27 @@ impl Studio {
         if let Some(choice) = choice {
             self.references.leave_for = None;
             if let Some(keep) = choice {
+                let mut destination = destination;
                 if keep && let Some(e) = self.references.edit.as_ref() {
                     if e.revision != self.doc.rev() || e.index >= self.doc.references.len() {
-                        self.cancel_reference_edit();
-                        self.set_tool(tool);
+                        self.finish_reference_switch(destination);
                         return;
                     }
-                    let mut refs = self.doc.references.clone();
-                    refs[e.index] = e.image.clone();
+                    // The target is an index in the old stack. Resolve it before committing
+                    // a reordered stack, so the next selection still refers to that image.
+                    if let ReferenceDestination::Image(index) = destination {
+                        let order = self.references.ordered_indices(self.doc.references.len());
+                        if let Some(at) = order.iter().position(|&i| i == index) {
+                            destination = ReferenceDestination::Image(at);
+                        }
+                    }
+                    let refs = self.reference_result(e, false);
                     if let Err(err) = self.structural(|d| d.set_references(refs)) {
                         self.status = err.to_string();
                         return;
                     }
                 }
-                self.cancel_reference_edit();
-                self.set_tool(tool);
+                self.finish_reference_switch(destination);
             }
         }
     }
@@ -332,14 +419,36 @@ impl Studio {
     }
 
     fn reorder_reference_images(&mut self, drag: ReferenceOrderDrag, before: usize) {
-        if self.references.edit.is_some() || drag.revision != self.doc.rev() {
+        if drag.revision != self.doc.rev() || self.reference_leaving() {
             return;
         }
-        let mut refs = self.doc.references.clone();
-        if reorder_reference(&mut refs, drag.index, before)
-            && let Err(err) = self.structural(|d| d.set_references(refs))
-        {
-            self.status = err.to_string();
+        let mut order = self.references.ordered_indices(self.doc.references.len());
+        let Some(from) = order.iter().position(|&i| i == drag.index) else {
+            return;
+        };
+        if !reorder_reference(&mut order, from, before) {
+            return;
+        }
+        if let Some(e) = &self.references.edit {
+            if e.revision != drag.revision {
+                return;
+            }
+            let image = e.image.clone();
+            if let Some(base) = self.references.pending.take()
+                && base != image
+            {
+                self.references.push_undo(base);
+            }
+            self.references.push_undo(image);
+            self.references.order = order;
+        } else {
+            let refs = order
+                .into_iter()
+                .map(|i| self.doc.references[i].clone())
+                .collect();
+            if let Err(err) = self.structural(|d| d.set_references(refs)) {
+                self.status = err.to_string();
+            }
         }
     }
 
@@ -384,6 +493,7 @@ impl Studio {
         self.dock.reveal(crate::dock::PanelId::Transform);
         self.references.undo.clear();
         self.references.redo.clear();
+        self.references.order.clear();
         self.references.pending = None;
         self.references.proportional = false;
         self.references.drag = None;
@@ -394,22 +504,50 @@ impl Studio {
         });
     }
 
+    fn reference_at(&self, rect: Rect, pos: egui::Pos2) -> Option<usize> {
+        self.references
+            .ordered_indices(self.doc.references.len())
+            .into_iter()
+            .rev()
+            .find(|&i| {
+                let r = self
+                    .references
+                    .edit
+                    .as_ref()
+                    .filter(|e| e.revision == self.doc.rev() && e.index == i)
+                    .map_or(&self.doc.references[i], |e| &e.image);
+                if !r.visible {
+                    return false;
+                }
+                let at = self.view.to_design(rect, pos) + self.doc.offset;
+                let (sin, cos) = r.angle.to_radians().sin_cos();
+                let p = (at - r.center()).rotate(cos, -sin);
+                p.x.abs() <= r.width / 2. && p.y.abs() <= r.height() / 2.
+            })
+    }
+
     pub(crate) fn reference_canvas_input(&mut self, resp: &egui::Response, rect: Rect) {
         if self.reference_leaving() || self.references.hidden {
             return;
         }
-        if self.references.edit.is_none() {
-            if resp.clicked_by(egui::PointerButton::Primary)
-                && let Some(pos) = resp.interact_pointer_pos()
+        if resp.clicked_by(egui::PointerButton::Primary)
+            && let Some(pos) = resp.interact_pointer_pos()
+        {
+            let on_handle = self.references.edit.as_ref().is_some_and(|e| {
+                matches!(
+                    handle_at(&e.image, self.view, rect, self.doc.offset, pos),
+                    Some(Handle::Scale(..) | Handle::Rotate)
+                )
+            });
+            if !on_handle
+                && let Some(i) = self.reference_at(rect, pos)
+                && self.references.edit.as_ref().is_none_or(|e| e.index != i)
             {
-                let hit = self.doc.references.iter().rposition(|r| {
-                    r.visible
-                        && handle_at(r, self.view, rect, self.doc.offset, pos) == Some(Handle::Move)
-                });
-                if let Some(i) = hit {
-                    self.begin_reference_edit(i);
-                }
+                self.select_reference(i);
+                return;
             }
+        }
+        if self.references.edit.is_none() {
             return;
         }
         let mut fit = false;
@@ -495,10 +633,14 @@ impl Studio {
             && let Some(drag) = self.references.drag.take()
             && drag.base != e.image
         {
+            let snapshot = ReferenceSnapshot {
+                image: drag.base,
+                order: self.references.order.clone(),
+            };
             if self.references.undo.len() >= crate::app::UNDO_STEPS {
                 self.references.undo.remove(0);
             }
-            self.references.undo.push(drag.base);
+            self.references.undo.push(snapshot);
             self.references.redo.clear();
         }
         let handle = self.references.drag.as_ref().map(|d| d.handle).or_else(|| {
@@ -554,14 +696,15 @@ impl Studio {
         let mut toggle = None;
         let mut select = None;
         let mut drop = None;
-        let count = self.doc.references.len();
+        let order = self.references.ordered_indices(self.doc.references.len());
         let rev = self.doc.rev();
         let p = theme::pal_ui(ui);
         ui.separator();
         egui::CollapsingHeader::new(tr("Reference images"))
             .default_open(true)
             .show_unindented(ui, |ui| {
-                for i in (0..count).rev() {
+                ui.spacing_mut().item_spacing.y = 0.;
+                for (position, &i) in order.iter().enumerate().rev() {
                     ui.push_id(("reference-row", i), |ui| {
                         let r = &self.doc.references[i];
                         let tex = self.references.texture(ui.ctx(), r);
@@ -572,17 +715,17 @@ impl Studio {
                         };
                         let active = self.references.edit.as_ref().is_some_and(|e| e.index == i);
                         let (row, _) = ui.allocate_exact_size(
-                            egui::vec2(ui.available_width(), 26.),
+                            egui::vec2(ui.available_width(), crate::dock::LAYER_ROW_H),
                             egui::Sense::hover(),
                         );
                         let gutter = |x: f32| {
                             Rect::from_center_size(
                                 egui::pos2(row.left() + x, row.center().y),
-                                egui::vec2(18., 26.),
+                                egui::vec2(crate::dock::FLAG_COL, row.height()),
                             )
                         };
                         let eye = ui.interact(
-                            gutter(9.),
+                            gutter(crate::dock::FLAG_COL * 0.5),
                             ui.scope_id().with("eye"),
                             egui::Sense::click(),
                         );
@@ -593,41 +736,29 @@ impl Studio {
                                 if r.visible { tr("Hide") } else { tr("Show") },
                             )
                         });
-                        crate::icons::paint(
+                        crate::dock::eye_and_lock(
                             ui.painter(),
-                            eye.rect.shrink2(egui::vec2(3., 7.)),
-                            if r.visible { Icon::Eye } else { Icon::EyeOff },
-                            p.secondary,
+                            row,
+                            ui.input(|i| i.pointer.hover_pos())
+                                .filter(|at| row.contains(*at)),
+                            !r.visible,
+                            !active,
+                            &p,
                         );
                         if eye.clicked() && !editing {
                             toggle = Some(i);
                         }
                         let lock = ui.interact(
-                            gutter(27.),
+                            gutter(crate::dock::FLAG_COL * 1.5),
                             ui.scope_id().with("lock"),
                             egui::Sense::hover(),
                         );
-                        if !active {
-                            crate::icons::paint(
-                                ui.painter(),
-                                lock.rect.shrink2(egui::vec2(3., 6.)),
-                                Icon::Lock,
-                                p.secondary,
-                            );
-                        }
                         lock.on_hover_text(tr("Locked · outside sewing order"));
-                        let body = Rect::from_min_max(
-                            egui::pos2(row.left() + 38., row.top()),
-                            row.right_bottom(),
-                        );
+                        let body = crate::dock::row_body(row);
                         let drag = ui.interact(
                             body,
                             ui.scope_id().with("body"),
-                            if editing {
-                                egui::Sense::click()
-                            } else {
-                                egui::Sense::click_and_drag()
-                            },
+                            egui::Sense::click_and_drag(),
                         );
                         drag.widget_info(|| {
                             egui::WidgetInfo::selected(egui::Role::ListItem, true, active, &name)
@@ -666,7 +797,7 @@ impl Studio {
                         edit.widget_info(|| {
                             egui::WidgetInfo::labeled(
                                 egui::Role::Button,
-                                !editing,
+                                !self.reference_leaving(),
                                 tr("Edit reference…"),
                             )
                         });
@@ -706,11 +837,11 @@ impl Studio {
                         if (edit.clicked()
                             || (drag.double_clicked()
                                 || (self.references.cursor && drag.clicked())))
-                            && !editing
+                            && !self.reference_leaving()
                         {
                             select = Some(i);
                         }
-                        if !editing {
+                        if !self.reference_leaving() {
                             drag.dnd_set_drag_payload(ReferenceOrderDrag {
                                 revision: rev,
                                 index: i,
@@ -720,7 +851,7 @@ impl Studio {
                                 && let Some(pos) = ui.input(|i| i.pointer.interact_pos())
                             {
                                 let above = pos.y < row.center().y;
-                                let before = if above { i + 1 } else { i };
+                                let before = if above { position + 1 } else { position };
                                 let y = if above { row.top() } else { row.bottom() };
                                 ui.painter().hline(
                                     body.x_range(),
@@ -738,8 +869,15 @@ impl Studio {
                     });
                 }
             });
+        if let Some(payload) = egui::DragAndDrop::payload::<ReferenceOrderDrag>(ui.ctx())
+            && payload.revision == rev
+            && let Some(r) = self.doc.references.get(payload.index)
+            && let Some(at) = ui.input(|i| i.pointer.interact_pos())
+        {
+            crate::dock::paint_layer_drag_ghost(ui, at, &r.name);
+        }
         if let Some(i) = select {
-            self.begin_reference_edit(i);
+            self.select_reference(i);
         }
         if let Some(i) = toggle {
             let mut refs = self.doc.references.clone();
@@ -761,7 +899,8 @@ impl Studio {
         if self.references.hidden {
             return;
         }
-        for (i, saved) in self.doc.references.iter().enumerate() {
+        for i in self.references.ordered_indices(self.doc.references.len()) {
+            let saved = &self.doc.references[i];
             let r = self
                 .references
                 .edit
@@ -926,19 +1065,15 @@ impl Studio {
         });
         remove |= ui.button(tr("Remove reference")).clicked();
         if apply || remove {
-            self.cancel_reference_edit();
-            if !remove && e.image == self.doc.references[e.index] {
+            let refs = self.reference_result(&e, remove);
+            if refs != self.doc.references
+                && let Err(err) = self.structural(|d| d.set_references(refs))
+            {
+                self.status = err.to_string();
+                self.references.edit = Some(e);
                 return;
             }
-            let mut refs = self.doc.references.clone();
-            if remove {
-                refs.remove(e.index);
-            } else {
-                refs[e.index] = e.image;
-            }
-            if let Err(err) = self.structural(|d| d.set_references(refs)) {
-                self.status = err.to_string();
-            }
+            self.cancel_reference_edit();
         } else if !cancel {
             self.references.edit = Some(e);
         } else {
@@ -951,7 +1086,10 @@ impl Studio {
 mod tests {
     use super::*;
     use crate::app::History;
-    use egui_kittest::{Harness, kittest::Queryable};
+    use egui_kittest::{
+        Harness,
+        kittest::{NodeT, Queryable},
+    };
     use std::io::Cursor;
 
     fn png() -> Vec<u8> {
@@ -1343,9 +1481,12 @@ mod tests {
         }
         s.structural(|d| d.set_references(refs)).unwrap();
         let before = s.doc.to_svg().unwrap();
+        s.dock.reveal(crate::dock::PanelId::Objects);
         let mut h = Harness::builder()
-            .with_size(egui::vec2(360., 400.))
-            .build_ui_state(|ui, s: &mut Studio| s.reference_layers(ui), s);
+            .with_size(egui::vec2(1400., 1000.))
+            .build_ui_state(|ui, s: &mut Studio| s.frame(ui), s);
+        h.run_steps(4);
+        h.get_by_label("Layers tab").click();
         h.run_steps(4);
         let from = h.get_by_label("Artwork 0").rect().center();
         let row = h.get_by_label("Artwork 2").rect();
@@ -1370,6 +1511,139 @@ mod tests {
         assert!(!h.state().editing_reference());
         assert!(h.state_mut().apply_history(History::Undo));
         assert_eq!(h.state().doc.to_svg().unwrap(), before);
+    }
+
+    #[test]
+    fn dragging_during_reference_edit_preserves_target_and_local_history() {
+        let mut s = Studio::with_file(None, None);
+        for _ in 0..3 {
+            s.structural(|d| d.add_reference(png())).unwrap();
+        }
+        let mut refs = s.doc.references.clone();
+        for (i, r) in refs.iter_mut().enumerate() {
+            r.name = format!("Artwork {i}");
+        }
+        s.structural(|d| d.set_references(refs)).unwrap();
+        let before = s.doc.to_svg().unwrap();
+        let history = s.undo.len();
+        s.begin_reference_edit(0);
+        s.references.edit.as_mut().unwrap().image.x += 25.;
+        let mut h = Harness::builder()
+            .with_size(egui::vec2(500., 650.))
+            .build_ui_state(
+                |ui, s: &mut Studio| {
+                    s.reference_layers(ui);
+                    s.reference_transform(ui);
+                },
+                s,
+            );
+        h.run_steps(4);
+        let from = h
+            .query_all_by_label("Artwork 0")
+            .find(|n| n.accesskit_node().role() == egui::accesskit::Role::ListItem)
+            .unwrap()
+            .rect()
+            .center();
+        let row = h.get_by_label("Artwork 2").rect();
+        let to = egui::pos2(row.center().x, row.top() + 3.);
+        h.hover_at(from);
+        h.run_steps(2);
+        h.drag_at(from);
+        h.run_steps(2);
+        h.hover_at(to);
+        h.run_steps(3);
+        h.drop_at(to);
+        h.run_steps(3);
+        assert_eq!(h.state().references.order, [1, 2, 0]);
+        assert_eq!(h.state().references.edit.as_ref().unwrap().index, 0);
+        assert_eq!(h.state().doc.to_svg().unwrap(), before);
+        h.state_mut().reference_history(false);
+        h.run_steps(2);
+        assert!(h.state().references.order.is_empty());
+        h.state_mut().reference_history(true);
+        h.run_steps(2);
+        assert_eq!(h.state().references.order, [1, 2, 0]);
+        h.get_by_label("Apply").click();
+        h.run_steps(3);
+        assert_eq!(h.state().doc.references[2].name, "Artwork 0");
+        assert_eq!(h.state().undo.len(), history + 1);
+        assert!(h.state_mut().apply_history(History::Undo));
+        assert_eq!(h.state().doc.to_svg().unwrap(), before);
+    }
+
+    #[test]
+    fn reference_cursor_switches_images_and_keeps_reordered_target() {
+        let mut s = Studio::with_file(None, None);
+        for _ in 0..2 {
+            s.structural(|d| d.add_reference(png())).unwrap();
+        }
+        let mut refs = s.doc.references.clone();
+        for (i, r) in refs.iter_mut().enumerate() {
+            r.name = format!("Artwork {i}");
+            r.width = 180.;
+            r.height = 100.;
+            r.center_at(s.doc.offset + P::new(if i == 0 { -160. } else { 160. }, 0.));
+        }
+        s.structural(|d| d.set_references(refs)).unwrap();
+        let before = s.doc.to_svg().unwrap();
+        let mut h = Harness::builder()
+            .with_size(egui::vec2(1400., 1000.))
+            .build_ui_state(|ui, s: &mut Studio| s.frame(ui), s);
+        h.run_steps(4);
+        h.get_by_label("Reference Selection").click();
+        h.run_steps(4);
+        let click = |h: &mut Harness<'_, Studio>, i: usize| {
+            let pos = h.state().view.to_screen(
+                h.state().canvas_rect,
+                h.state().doc.references[i].center() - h.state().doc.offset,
+            );
+            h.hover_at(pos);
+            h.run_steps(2);
+            h.drag_at(pos);
+            h.run_steps(1);
+            h.drop_at(pos);
+            h.run_steps(3);
+        };
+        click(&mut h, 0);
+        assert_eq!(h.state().references.edit.as_ref().unwrap().index, 0);
+        click(&mut h, 1);
+        assert_eq!(h.state().references.edit.as_ref().unwrap().index, 1);
+        assert!(!h.state().reference_leaving());
+        click(&mut h, 0);
+        h.state_mut().references.edit.as_mut().unwrap().image.y += 20.;
+        let rev = h.state().doc.rev();
+        h.state_mut().reorder_reference_images(
+            ReferenceOrderDrag {
+                revision: rev,
+                index: 0,
+            },
+            2,
+        );
+        click(&mut h, 1);
+        assert!(h.state().reference_leaving());
+        h.key_press(egui::Key::Escape);
+        h.run_steps(3);
+        assert_eq!(h.state().references.edit.as_ref().unwrap().index, 0);
+        assert_eq!(h.state().doc.to_svg().unwrap(), before);
+        click(&mut h, 1);
+        h.get_by_label("Keep").click();
+        h.run_steps(3);
+        assert_eq!(
+            h.state().references.edit.as_ref().unwrap().image.name,
+            "Artwork 1"
+        );
+        assert_eq!(h.state().references.edit.as_ref().unwrap().index, 0);
+        assert_eq!(h.state().doc.references[1].name, "Artwork 0");
+        assert!(h.state().editing_reference());
+        h.state_mut().references.edit.as_mut().unwrap().image.y += 15.;
+        click(&mut h, 1);
+        h.get_by_label("Discard Changes").click();
+        h.run_steps(3);
+        assert_eq!(
+            h.state().references.edit.as_ref().unwrap().image.name,
+            "Artwork 0"
+        );
+        assert!(h.state().editing_reference());
     }
 
     #[test]
