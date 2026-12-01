@@ -3670,10 +3670,18 @@ impl Studio {
                 if self.panels_in(side).len() > 1 {
                     (rows.len().max(3) as f32 * 26.0 + 8.0).clamp(110.0, (h * 0.36).max(110.0))
                 } else {
-                    (h - 20.0 - 26.0 - 64.0).max(120.0)
+                    let reserved = if !sequence && !self.doc.references.is_empty() {
+                        (self.doc.references.len().min(6) as f32 * LAYER_ROW_H) + 48.
+                    } else { 0. };
+                    (h - 20.0 - 26.0 - 64.0 - reserved).max(120.0)
                 }
             }
         };
+        // Leave room for the reference section below the embroidery list,
+        // especially in documents that contain only tracing artwork.
+        let list_h = if !sequence && !self.doc.references.is_empty() && self.dock_ui.set_h.is_none() {
+            list_h.min((rows.len() as f32 * LAYER_ROW_H + 8.).max(64.))
+        } else { list_h };
         let sel = self.sel_index();
         let all_sel: std::collections::HashSet<usize> = self.sel_indices().into_iter().collect();
         // Objects with a warning, found once rather than per row.
