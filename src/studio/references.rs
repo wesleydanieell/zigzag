@@ -26,6 +26,7 @@ pub(crate) struct ReferenceUi {
     hidden: bool,
     lightened: bool,
     guides: Vec<(P, P)>,
+    targets: Vec<Bounds>,
 }
 #[derive(Clone, Copy)]
 struct ReferenceOrderDrag {
@@ -56,6 +57,7 @@ struct ReferenceSnapshot {
 enum ReferenceDestination {
     Tool(Tool),
     Image(usize),
+    Quit,
 }
 
 struct Edit {
@@ -296,15 +298,19 @@ impl ReferenceUi {
     }
 
     fn texture(&mut self, ctx: &egui::Context, r: &ReferenceImage) -> egui::TextureHandle {
-        if let Some((_, t)) = self.textures.iter().find(|(b, _)| Arc::ptr_eq(b, &r.bytes)) {
+        if let Some((_, t)) = self
+            .textures
+            .iter()
+            .find(|(b, _)| Arc::ptr_eq(b, r.bytes()))
+        {
             return t.clone();
         }
         let t = ctx.load_texture(
             "reference",
-            egui::ColorImage::from_rgba_unmultiplied(r.pixel_size, &r.pixels),
+            egui::ColorImage::from_rgba_unmultiplied(r.pixel_size(), r.pixels()),
             egui::TextureOptions::LINEAR,
         );
-        self.textures.push((r.bytes.clone(), t.clone()));
+        self.textures.push((r.bytes().clone(), t.clone()));
         t
     }
 }
@@ -324,6 +330,7 @@ impl Studio {
         self.references.pending = None;
         self.references.leave_for = None;
         self.references.guides.clear();
+        self.references.targets.clear();
     }
 
     fn push_reference_undo(&mut self, base: ReferenceImage) {
@@ -430,6 +437,26 @@ impl Studio {
         match destination {
             ReferenceDestination::Tool(tool) => self.set_tool(tool),
             ReferenceDestination::Image(index) => self.begin_reference_edit(index),
+            ReferenceDestination::Quit => self.request_quit(),
+        }
+    }
+
+    pub(crate) fn leave_reference_for_quit(&mut self) -> bool {
+        if !self.editing_reference() {
+            return true;
+        }
+        if self.reference_leaving() {
+            return false;
+        }
+        if self.references.edit.as_ref().is_some_and(|e| {
+            e.revision == self.doc.rev() && self.reference_result(e, false) != self.doc.references
+        }) {
+            self.references.leave_for = Some(ReferenceDestination::Quit);
+            self.references.drag = None;
+            false
+        } else {
+            self.cancel_reference_edit();
+            true
         }
     }
 
@@ -638,6 +665,7 @@ impl Studio {
 
     pub(crate) fn reference_canvas_input(&mut self, resp: &egui::Response, rect: Rect) {
         if self.reference_leaving() || self.references.hidden {
+            self.references.guides.clear();
             return;
         }
         if resp.clicked_by(egui::PointerButton::Primary)
@@ -704,8 +732,9 @@ impl Studio {
             return;
         }
         self.references.guides.clear();
-        let targets = if self.prefs.smart_guides
-            && (self.references.drag.is_some() || resp.is_pointer_button_down_on())
+        if self.prefs.smart_guides
+            && self.references.drag.is_none()
+            && resp.is_pointer_button_down_on()
         {
             let (hw, hh) = self.hoop_dims();
             let mut targets = vec![Bounds {
@@ -727,10 +756,8 @@ impl Studio {
                     .filter(|(i, r)| Some(*i) != selected && r.visible)
                     .map(|(_, r)| reference_bounds(r, self.doc.offset)),
             );
-            targets
-        } else {
-            Vec::new()
-        };
+            self.references.targets = targets;
+        }
         let tol = self.snap_tol();
         let Some(e) = self.references.edit.as_mut() else {
             return;
@@ -764,8 +791,18 @@ impl Studio {
             let snap = resp.ctx.input(|i| i.modifiers.shift);
             let at = self.view.to_design(rect, pos) + self.doc.offset;
             let proportional = self.references.proportional || snap;
-            let (image, guides) =
-                drag.aligned(at, proportional, snap, self.doc.offset, &targets, tol);
+            let (image, guides) = drag.aligned(
+                at,
+                proportional,
+                snap,
+                self.doc.offset,
+                if self.prefs.smart_guides {
+                    &self.references.targets
+                } else {
+                    &[]
+                },
+                tol,
+            );
             e.image = image;
             self.references.guides = guides;
         }
@@ -785,6 +822,7 @@ impl Studio {
         }
         if self.references.drag.is_none() {
             self.references.guides.clear();
+            self.references.targets.clear();
         }
         let handle = self.references.drag.as_ref().map(|d| d.handle).or_else(|| {
             resp.hover_pos()
@@ -911,7 +949,7 @@ impl Studio {
                             egui::pos2(body.left() + 12., row.center().y),
                             egui::Vec2::splat(18.),
                         );
-                        let size = egui::vec2(r.pixel_size[0] as f32, r.pixel_size[1] as f32);
+                        let size = egui::vec2(r.pixel_size()[0] as f32, r.pixel_size()[1] as f32);
                         ui.painter().rect_filled(thumb, 3., p.control);
                         ui.painter().image(
                             tex.id(),
@@ -1030,9 +1068,12 @@ impl Studio {
 
     pub(crate) fn paint_references(&mut self, painter: &egui::Painter, rect: Rect) {
         // At most four bounded textures; removed images and old documents release theirs.
-        self.references
-            .textures
-            .retain(|(b, _)| self.doc.references.iter().any(|r| Arc::ptr_eq(b, &r.bytes)));
+        self.references.textures.retain(|(b, _)| {
+            self.doc
+                .references
+                .iter()
+                .any(|r| Arc::ptr_eq(b, r.bytes()))
+        });
         if self.references.hidden {
             return;
         }
@@ -1172,7 +1213,7 @@ impl Studio {
             }
             if ui.button(tr("Reset proportions")).clicked() {
                 let center = e.image.center();
-                let ratio = e.image.pixel_size[1] as f64 / e.image.pixel_size[0] as f64;
+                let ratio = e.image.pixel_size()[1] as f64 / e.image.pixel_size()[0] as f64;
                 e.image.width = e
                     .image
                     .width
@@ -1829,6 +1870,32 @@ mod tests {
             "Artwork 0"
         );
         assert!(h.state().editing_reference());
+    }
+
+    #[test]
+    fn quit_does_not_silently_discard_reference_draft() {
+        let mut s = Studio::with_file(None, None);
+        s.structural(|d| d.add_reference(png())).unwrap();
+        s.modified = false;
+        s.begin_reference_edit(0);
+        s.references.edit.as_mut().unwrap().image.x += 20.;
+        let mut h = Harness::builder()
+            .with_size(egui::vec2(1400., 900.))
+            .build_ui_state(|ui, s: &mut Studio| s.frame(ui), s);
+        h.run_steps(3);
+        assert!(!h.state_mut().may_close());
+        h.run_steps(3);
+        assert!(h.state().reference_leaving());
+        h.key_press(egui::Key::Escape);
+        h.run_steps(3);
+        assert!(h.state().editing_reference());
+        assert!(!h.state().reference_leaving());
+        h.state_mut().request_quit();
+        h.run_steps(3);
+        h.get_by_label("Keep").click();
+        h.run_steps(3);
+        assert!(!h.state().editing_reference());
+        assert!(h.state().modified);
     }
 
     #[test]

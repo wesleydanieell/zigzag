@@ -215,22 +215,27 @@ pub(crate) fn guide(at: f64, x_axis: bool, a: &Bounds, b: &Bounds) -> (P, P) {
     }
 }
 
-pub(crate) fn paint_alignment_guides(painter: &egui::Painter, rect: Rect, view: &crate::canvas::View, guides: &[(P,P)]) {
-        let magenta = Color32::from_rgb(236, 0, 140);
-        for (a, b) in guides {
-            let (a, b) = (view.to_screen(rect, *a), view.to_screen(rect, *b));
-            painter.line_segment([a, b], Stroke::new(1.0, magenta));
-            for q in [a, b] {
-                painter.line_segment(
-                    [q - Vec2::new(3.0, 3.0), q + Vec2::new(3.0, 3.0)],
-                    Stroke::new(1.0, magenta),
-                );
-                painter.line_segment(
-                    [q + Vec2::new(-3.0, 3.0), q + Vec2::new(3.0, -3.0)],
-                    Stroke::new(1.0, magenta),
-                );
-            }
+pub(crate) fn paint_alignment_guides(
+    painter: &egui::Painter,
+    rect: Rect,
+    view: &crate::canvas::View,
+    guides: &[(P, P)],
+) {
+    let magenta = Color32::from_rgb(236, 0, 140);
+    for (a, b) in guides {
+        let (a, b) = (view.to_screen(rect, *a), view.to_screen(rect, *b));
+        painter.line_segment([a, b], Stroke::new(1.0, magenta));
+        for q in [a, b] {
+            painter.line_segment(
+                [q - Vec2::new(3.0, 3.0), q + Vec2::new(3.0, 3.0)],
+                Stroke::new(1.0, magenta),
+            );
+            painter.line_segment(
+                [q + Vec2::new(-3.0, 3.0), q + Vec2::new(3.0, -3.0)],
+                Stroke::new(1.0, magenta),
+            );
         }
+    }
 }
 
 fn moved(b: &Bounds, m: Affine) -> Bounds {

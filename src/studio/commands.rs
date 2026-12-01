@@ -488,9 +488,21 @@ pub fn menus() -> Vec<(&'static str, Vec<Entry>)> {
                 Item(Action::ZoomFit, "Zoom to Fit", cmd(Key::Num0)),
                 Sep,
                 Item(Action::ToggleStitchLines, "Stitch Lines", cmd(Key::Y)),
-                Item(Action::ReferenceSelection, "Reference Selection", cmd(Key::I)),
-                Item(Action::ToggleReferences, "Show Reference Images", cmd_shift(Key::I)),
-                Item(Action::LightenReferences, "Lighten Reference Images", cmd_shift(Key::L)),
+                Item(
+                    Action::ReferenceSelection,
+                    "Reference Selection",
+                    cmd(Key::I),
+                ),
+                Item(
+                    Action::ToggleReferences,
+                    "Show Reference Images",
+                    cmd_shift(Key::I),
+                ),
+                Item(
+                    Action::LightenReferences,
+                    "Lighten Reference Images",
+                    cmd_shift(Key::L),
+                ),
                 Item(Action::ToggleGrid, "Grid", cmd(Key::Quote)),
                 Item(Action::ToggleSmartGuides, "Smart Guides", cmd(Key::U)),
                 Sub(
@@ -804,17 +816,31 @@ impl Studio {
         }
     }
 
-    pub fn action_enabled_with(&self, a: Action, ms: &MenuState) -> bool {
-        if matches!(a,Action::ReferenceSelection|Action::ToggleReferences|Action::LightenReferences) {
-            return !self.doc.references.is_empty() && !self.reference_leaving();
+    fn reference_action_enabled(&self, a: Action) -> Option<bool> {
+        if self.reference_leaving() {
+            return Some(false);
         }
-        if self.editing_reference() {
-            return match a {
-                Action::Undo => self.reference_can_history(false),
-                Action::Redo => self.reference_can_history(true),
-                Action::Panel(_) | Action::Tool(_) => true,
-                _ => false,
-            };
+        if matches!(
+            a,
+            Action::ReferenceSelection | Action::ToggleReferences | Action::LightenReferences
+        ) {
+            return Some(!self.doc.references.is_empty());
+        }
+        self.editing_reference().then(|| match a {
+            Action::Undo => self.reference_can_history(false),
+            Action::Redo => self.reference_can_history(true),
+            Action::Panel(_)
+            | Action::Tool(_)
+            | Action::Quit
+            | Action::ToggleSmartGuides
+            | Action::ToggleGrid => true,
+            _ => false,
+        })
+    }
+
+    pub fn action_enabled_with(&self, a: Action, ms: &MenuState) -> bool {
+        if let Some(enabled) = self.reference_action_enabled(a) {
+            return enabled;
         }
         let has_sel = ms.has_sel;
         let has_design = ms.has_design;
@@ -893,16 +919,8 @@ impl Studio {
     }
 
     pub fn action_enabled(&self, a: Action) -> bool {
-        if matches!(a,Action::ReferenceSelection|Action::ToggleReferences|Action::LightenReferences) {
-            return !self.doc.references.is_empty() && !self.reference_leaving();
-        }
-        if self.editing_reference() {
-            return match a {
-                Action::Undo => self.reference_can_history(false),
-                Action::Redo => self.reference_can_history(true),
-                Action::Panel(_) | Action::Tool(_) => true,
-                _ => false,
-            };
+        if let Some(enabled) = self.reference_action_enabled(a) {
+            return enabled;
         }
         let has_sel = self.has_selection();
         let has_design = !self.design.blocks.is_empty();
@@ -1046,8 +1064,13 @@ impl Studio {
     pub fn run_action(&mut self, a: Action) {
         // An Open / Save panel is up (a sheet, on macOS, which leaves the
         // menu bar live): the window waits for it.
-        if matches!(a,Action::ReferenceSelection|Action::ToggleReferences|Action::LightenReferences) {
-            if self.file_dialog_open() || !self.action_enabled(a) { return; }
+        if self.file_dialog_open() || !self.action_enabled(a) {
+            return;
+        }
+        if matches!(
+            a,
+            Action::ReferenceSelection | Action::ToggleReferences | Action::LightenReferences
+        ) {
             match a {
                 Action::ReferenceSelection => self.toggle_reference_cursor(),
                 Action::ToggleReferences => self.toggle_reference_visibility(),
@@ -1056,17 +1079,16 @@ impl Studio {
             }
             return;
         }
-        if self.editing_reference() {
+        if self.editing_reference() && !matches!(a, Action::ToggleSmartGuides | Action::ToggleGrid)
+        {
             match a {
                 Action::Undo => self.reference_history(false),
                 Action::Redo => self.reference_history(true),
                 Action::Panel(p) => self.dock.toggle(p),
                 Action::Tool(t) => self.set_tool(t),
+                Action::Quit => self.request_quit(),
                 _ => {}
             }
-            return;
-        }
-        if self.file_dialog_open() || !self.action_enabled(a) {
             return;
         }
         let c = self.selection_bounds().center();
@@ -1118,9 +1140,14 @@ impl Studio {
                 }
             }
             Action::ClearRecent => self.recent.clear(),
-            Action::ReferenceSelection | Action::ToggleReferences | Action::LightenReferences => unreachable!(),
+            Action::ReferenceSelection | Action::ToggleReferences | Action::LightenReferences => {
+                unreachable!()
+            }
             Action::ImportReference => {
-                let req = crate::file_dialog::Request::open().filter(tr("Reference images"), &["png", "jpg", "jpeg", "webp", "gif", "bmp", "tif", "tiff"]);
+                let req = crate::file_dialog::Request::open().filter(
+                    tr("Reference images"),
+                    &["png", "jpg", "jpeg", "webp", "gif", "bmp", "tif", "tiff"],
+                );
                 self.file_dialog(req, crate::file_dialog::Then::ImportReference);
             }
             Action::Place => {
@@ -1323,7 +1350,9 @@ impl Studio {
     }
 
     pub fn set_tool(&mut self, t: Tool) {
-        if !self.leave_reference_for(t) { return; }
+        if !self.leave_reference_for(t) {
+            return;
+        }
         if t != self.tool {
             self.auto_hide_agent();
         }

@@ -14,9 +14,9 @@ pub(super) const ATTR: &str = "data-zigzag-references";
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct ReferenceImage {
-    pub bytes: Arc<Vec<u8>>,
-    pub pixels: Arc<Vec<u8>>,
-    pub pixel_size: [usize; 2],
+    bytes: Arc<Vec<u8>>,
+    pixels: Arc<Vec<u8>>,
+    pixel_size: [usize; 2],
     pub x: f64,
     pub y: f64,
     pub width: f64,
@@ -47,6 +47,10 @@ impl ReferenceImage {
             "reference image exceeds pixel limit"
         );
         let rgba = reader.decode()?.to_rgba8();
+        anyhow::ensure!(
+            rgba.dimensions() == (w, h),
+            "inconsistent reference image dimensions"
+        );
         Ok(Self {
             bytes: Arc::new(bytes),
             pixels: Arc::new(rgba.into_raw()),
@@ -60,6 +64,15 @@ impl ReferenceImage {
             name: String::new(),
             visible: true,
         })
+    }
+    pub fn bytes(&self) -> &Arc<Vec<u8>> {
+        &self.bytes
+    }
+    pub fn pixels(&self) -> &[u8] {
+        &self.pixels
+    }
+    pub fn pixel_size(&self) -> [usize; 2] {
+        self.pixel_size
     }
     pub fn height(&self) -> f64 {
         self.height
@@ -115,12 +128,13 @@ impl ReferenceImage {
         Ok(())
     }
 }
-pub(super) fn read(xml: &str) -> Result<Vec<ReferenceImage>> {
+pub(super) fn read(xml: &str) -> Result<(Vec<ReferenceImage>, Option<P>)> {
     if !xml.contains(ATTR) {
-        return Ok(Vec::new());
+        return Ok((Vec::new(), None));
     }
     let doc = roxmltree::Document::parse(xml)?;
     let mut out = Vec::new();
+    let mut offset = None;
     let nodes: Vec<_> = doc
         .root_element()
         .children()
@@ -132,6 +146,14 @@ pub(super) fn read(xml: &str) -> Result<Vec<ReferenceImage>> {
             n.attribute(ATTR) == Some("1"),
             "unsupported reference metadata version"
         );
+        if let (Some(x), Some(y)) = (n.attribute("offset-x"), n.attribute("offset-y")) {
+            let p = P::new(x.parse()?, y.parse()?);
+            anyhow::ensure!(
+                p.x.is_finite() && p.y.is_finite(),
+                "invalid reference origin"
+            );
+            offset = Some(p);
+        }
         let text = n.text().unwrap_or_default();
         anyhow::ensure!(
             text.len() <= MAX_TOTAL_BYTES * 2,
@@ -144,11 +166,15 @@ pub(super) fn read(xml: &str) -> Result<Vec<ReferenceImage>> {
         anyhow::ensure!(rows.len() <= MAX_IMAGES, "too many reference images");
         let mut total = 0;
         for v in rows {
-            let bytes = STANDARD.decode(
-                v["data"]
-                    .as_str()
-                    .ok_or_else(|| anyhow!("missing reference data"))?,
-            )?;
+            let data = v["data"]
+                .as_str()
+                .ok_or_else(|| anyhow!("missing reference data"))?;
+            let remaining = MAX_FILE_BYTES.min(MAX_TOTAL_BYTES - total);
+            anyhow::ensure!(
+                data.len() <= remaining.div_ceil(3) * 4,
+                "reference image exceeds file size limit"
+            );
+            let bytes = STANDARD.decode(data)?;
             total += bytes.len();
             anyhow::ensure!(
                 total <= MAX_TOTAL_BYTES,
@@ -184,7 +210,7 @@ pub(super) fn read(xml: &str) -> Result<Vec<ReferenceImage>> {
             out.push(r);
         }
     }
-    Ok(out)
+    Ok((out, offset))
 }
 /// Keep the encoded images out of the live SVG string and undo copies.
 pub(super) fn strip(xml: &str) -> Result<String> {
@@ -201,7 +227,7 @@ pub(super) fn strip(xml: &str) -> Result<String> {
     Ok(out)
 }
 
-pub(super) fn write(mut xml: String, refs: &[ReferenceImage]) -> Result<String> {
+pub(super) fn write(mut xml: String, refs: &[ReferenceImage], offset: P) -> Result<String> {
     if refs.is_empty() {
         return Ok(xml);
     }
@@ -215,7 +241,9 @@ pub(super) fn write(mut xml: String, refs: &[ReferenceImage]) -> Result<String> 
         })
         .collect();
     let metadata = format!(
-        "<metadata xmlns=\"http://www.w3.org/2000/svg\" {ATTR}=\"1\">{}</metadata>",
+        "<metadata xmlns=\"http://www.w3.org/2000/svg\" {ATTR}=\"1\" offset-x=\"{}\" offset-y=\"{}\">{}</metadata>",
+        offset.x,
+        offset.y,
         super::xml_escape(&serde_json::to_string(&rows)?)
     );
     let doc = roxmltree::Document::parse(&xml)?;
@@ -364,6 +392,16 @@ mod tests {
         );
         assert!(reopened.shapes.is_empty());
     }
+    #[test]
+    fn foreign_empty_svg_keeps_reference_origin() {
+        let mut d=Document::from_svg(r#"<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm" viewBox="-50 -50 100 100"></svg>"#,"foreign",None).unwrap();
+        d.add_reference(png()).unwrap();
+        let expected = d.references[0].center() - d.offset;
+        let reopened = Document::from_svg(&d.to_svg().unwrap(), "foreign", None).unwrap();
+        assert_eq!(reopened.references[0].center() - reopened.offset, expected);
+        assert!(reopened.shapes.is_empty());
+    }
+
     #[test]
     fn resizing_hoop_keeps_reference_position_and_proportions() {
         let mut d = Document::empty();

@@ -22,8 +22,8 @@ mod groups;
 mod lettering;
 mod pathfinder;
 mod paths;
-mod simplify;
 pub mod references;
+mod simplify;
 pub use build::Face;
 pub use cleanup::{CleanUp, CleanUpReport};
 pub use edit::Fragment;
@@ -406,12 +406,14 @@ impl Document {
 
     /// Load SVG text, centering its artwork on the hoop.
     pub fn from_svg(xml: &str, name: &str, path: Option<PathBuf>) -> Result<Document> {
-        let references = references::read(xml)?;
+        let (references, reference_offset) = references::read(xml)?;
         let stripped;
         let xml = if xml.contains(references::ATTR) {
             stripped = references::strip(xml)?;
             &stripped
-        } else { xml };
+        } else {
+            xml
+        };
         let (xml, _) = prepare_ids(xml, &mut 0)?;
         let settings = root_settings(&xml);
         // (What's added from here on is numbered after what's in the file.)
@@ -448,7 +450,9 @@ impl Document {
         }
         if b.is_empty() && !d.references.is_empty() {
             let ts = d.root_transform()?;
-            d.offset = P::new((ts[4] * PX_TO_UNITS).round(), (ts[5] * PX_TO_UNITS).round());
+            d.offset = reference_offset.unwrap_or_else(|| {
+                P::new((ts[4] * PX_TO_UNITS).round(), (ts[5] * PX_TO_UNITS).round())
+            });
         }
         d.adopt_foreign_lettering()?;
         Ok(d)
@@ -651,7 +655,7 @@ impl Document {
         }
         let mut doc = self.clone();
         doc.sync()?;
-        references::write(doc.xml, &doc.references)
+        references::write(doc.xml, &doc.references, doc.offset)
     }
 
     pub fn save(&mut self, path: Option<&Path>) -> Result<PathBuf> {
@@ -663,8 +667,12 @@ impl Document {
         if self.references.is_empty() {
             std::fs::write(&path, &self.xml)
         } else {
-            std::fs::write(&path, references::write(self.xml.clone(), &self.references)?)
-        }.with_context(|| format!("writing {}", path.display()))?;
+            std::fs::write(
+                &path,
+                references::write(self.xml.clone(), &self.references, self.offset)?,
+            )
+        }
+        .with_context(|| format!("writing {}", path.display()))?;
         if self.path.as_deref() != Some(path.as_path()) {
             self.name = path
                 .file_stem()

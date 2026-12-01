@@ -881,6 +881,9 @@ impl Studio {
     /// Quit ZigZag (⌘Q, the menu): at once when every document is saved;
     /// otherwise the question comes first (see [`Studio::quit_prompt`]).
     pub fn request_quit(&mut self) {
+        if !self.leave_reference_for_quit() {
+            return;
+        }
         // What's being typed is part of what there is to save.
         self.finish_typing();
         if self.unsaved_tabs().is_empty() {
@@ -906,6 +909,9 @@ impl Studio {
         // (A script taking pictures quits by itself; an update restarts.)
         if self.tabs.quit == Quit::Go || self.capture.is_some() {
             return true;
+        }
+        if !self.leave_reference_for_quit() {
+            return false;
         }
         self.finish_typing();
         if self.unsaved_tabs().is_empty() {

@@ -174,7 +174,9 @@ impl Studio {
                     label: tr(k.name()),
                     key: k.key(),
                     in_slot: self.shapes.kind == k,
-                    active: !self.editing_reference() && self.tool == Tool::Shape && self.shapes.kind == k,
+                    active: !self.editing_reference()
+                        && self.tool == Tool::Shape
+                        && self.shapes.kind == k,
                 })
                 .collect(),
             _ => g

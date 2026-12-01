@@ -1752,7 +1752,9 @@ impl Studio {
                         ui.set_width(ui.available_width());
                         // Keep every panel in its normal place. Only the reference
                         // controls are editable while a reference draft is in hand.
-                        if s.editing_reference() && !matches!(id, PanelId::Transform | PanelId::Objects) {
+                        if s.editing_reference()
+                            && !matches!(id, PanelId::Transform | PanelId::Objects)
+                        {
                             ui.disable();
                         }
                         body(s, ui);
@@ -3635,7 +3637,7 @@ impl Studio {
         if !sequence {
             let top = ui.cursor().top();
             self.reference_layers(ui);
-            self.dock_ui.layers_overhead[0] += (ui.cursor().top()-top).max(0.);
+            self.dock_ui.layers_overhead[0] += (ui.cursor().top() - top).max(0.);
         }
         self.dock_ui.in_sequence = false;
     }
@@ -6537,10 +6539,18 @@ pub(crate) fn paint_layer_drag_ghost(ui: &egui::Ui, at: Pos2, label: &str) {
     ui.ctx().set_cursor_icon(egui::CursorIcon::Grabbing);
     let p = pal_ui(ui);
     let painter = ui.ctx().layer_painter(egui::LayerId::new(
-        egui::Order::Tooltip, egui::Id::unique("layer-drag-ghost"),
+        egui::Order::Tooltip,
+        egui::Id::unique("layer-drag-ghost"),
     ));
-    let galley = painter.layout_no_wrap(label.to_owned(), egui::FontId::proportional(13.0), Color32::WHITE);
-    let r = Rect::from_min_size(at + Vec2::new(12.0, -11.0), galley.size() + Vec2::new(16.0, 8.0));
+    let galley = painter.layout_no_wrap(
+        label.to_owned(),
+        egui::FontId::proportional(13.0),
+        Color32::WHITE,
+    );
+    let r = Rect::from_min_size(
+        at + Vec2::new(12.0, -11.0),
+        galley.size() + Vec2::new(16.0, 8.0),
+    );
     painter.rect_filled(r, 5.0, p.accent.gamma_multiply(0.75));
     painter.galley(r.min + Vec2::new(8.0, 4.0), galley, Color32::WHITE);
     ui.ctx().request_repaint();

@@ -2639,7 +2639,9 @@ impl Studio {
     }
 
     fn shortcuts(&mut self, ctx: &egui::Context) {
-        if self.reference_leaving() { return; }
+        if self.reference_leaving() {
+            return;
+        }
         if (self.picker.is_some()
             || self.layout.offset_dialog.is_some()
             || self.previewing()
@@ -2663,12 +2665,21 @@ impl Studio {
         }
         if self.editing_reference() {
             if !ctx.egui_wants_keyboard_input() {
-                let redo = ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND | egui::Modifiers::SHIFT, Key::Z) || i.consume_key(egui::Modifiers::COMMAND, Key::Y));
-                let undo = !redo && ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, Key::Z));
-                if redo || undo { self.reference_history(redo); }
-                else if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE,Key::I)) { self.toggle_reference_visibility(); }
-                else if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE,Key::L)) { self.toggle_reference_lighten(); }
-                else { self.action_shortcuts(ctx); }
+                let redo = ctx.input_mut(|i| {
+                    i.consume_key(egui::Modifiers::COMMAND | egui::Modifiers::SHIFT, Key::Z)
+                        || i.consume_key(egui::Modifiers::COMMAND, Key::Y)
+                });
+                let undo =
+                    !redo && ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, Key::Z));
+                if redo || undo {
+                    self.reference_history(redo);
+                } else if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, Key::I)) {
+                    self.toggle_reference_visibility();
+                } else if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, Key::L)) {
+                    self.toggle_reference_lighten();
+                } else {
+                    self.action_shortcuts(ctx);
+                }
             }
             return;
         }
