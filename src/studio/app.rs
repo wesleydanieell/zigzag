@@ -2644,10 +2644,10 @@ impl Studio {
         // floating widgets. A remapped selection must not become a tap on
         // a newly appearing taskbar in the same frame.
         if let Some(action) = self.fingers.pending_shortcut.take() {
-            // Undo from a touch shortcut is local while a Pen path is
-            // unfinished, just like Backspace. All other actions use the
-            // normal document commands.
-            if action != crate::commands::Action::Undo || !self.remove_pen_point() {
+            // Touch Undo takes back draft anchors before document history.
+            if action != crate::commands::Action::Undo
+                || !(self.remove_pen_point() || self.remove_curve_point(true))
+            {
                 self.run_action(action);
             }
             ctx.request_repaint();

@@ -399,18 +399,34 @@ impl Studio {
         });
         if end {
             self.finish_curvature(false);
-        }
-        if back {
-            let d = &mut self.view_tools.curve;
-            let k = d
-                .current
-                .filter(|&k| k < d.pts.len())
-                .unwrap_or(d.pts.len() - 1);
-            d.pts.remove(k);
-            d.current = None;
-            d.grab = None;
+        } else if back {
+            self.remove_curve_point(false);
         }
         end || back
+    }
+
+    /// Touch Undo removes the last draft point, not a saved embroidery object.
+    /// Keyboard Backspace retains the behavior of removing the touched point.
+    pub(crate) fn remove_curve_point(&mut self, last: bool) -> bool {
+        if !matches!(self.tool, Tool::Curvature | Tool::QuickDraw) {
+            return false;
+        }
+        let d = &mut self.view_tools.curve;
+        if d.pts.is_empty() {
+            return false;
+        }
+        let k = if last {
+            d.pts.len() - 1
+        } else {
+            d.current
+                .filter(|&k| k < d.pts.len())
+                .unwrap_or(d.pts.len() - 1)
+        };
+        d.pts.remove(k);
+        d.current = None;
+        d.grab = None;
+        d.placed = false;
+        true
     }
 
     /// End the path being drawn: a new object (a fill if it's closed, a

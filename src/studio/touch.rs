@@ -1024,6 +1024,46 @@ mod tests {
     }
 
     #[test]
+    fn tablet_quickdraw_undo_preserves_reference_and_document_history() {
+        let mut h = harness();
+        h.state_mut().fingers.tablet_for_test = true;
+        h.state_mut().prefs.touch.pen_only = true;
+        h.state_mut().prefs.touch.two_tap = Shortcut::Undo;
+        let mut bytes = std::io::Cursor::new(Vec::new());
+        image::DynamicImage::new_rgba8(4, 4)
+            .write_to(&mut bytes, image::ImageFormat::Png)
+            .unwrap();
+        h.state_mut()
+            .structural(|d| d.add_reference(bytes.into_inner()))
+            .unwrap();
+        h.state_mut().set_selection(&[]);
+        h.state_mut().set_tool(Tool::QuickDraw);
+        h.run_steps(2);
+        let r = h.state().canvas_rect;
+        let a = r.left_top() + Vec2::new(120., 140.);
+        let svg = h.state().doc.to_svg().unwrap();
+        let history = h.state().undo.len();
+        for p in [a, a + Vec2::new(80., 90.), a + Vec2::new(160., 20.)] {
+            finger(&mut h, PRECISION_ID, TouchPhase::Start, p);
+            finger(&mut h, PRECISION_ID, TouchPhase::End, p);
+            h.run_steps(2);
+        }
+        assert_eq!(h.state().view_tools.curve.pts.len(), 3);
+        let before = h.state().view_tools.curve.pts.clone();
+        let (x, y) = (r.center() - Vec2::X * 50., r.center() + Vec2::X * 50.);
+        for expected in [2, 1, 0] {
+            finger(&mut h, 0, TouchPhase::Start, x);
+            finger(&mut h, 1, TouchPhase::Start, y);
+            finger(&mut h, 1, TouchPhase::End, y);
+            finger(&mut h, 0, TouchPhase::End, x);
+            h.run_steps(2);
+            assert_eq!(h.state().view_tools.curve.pts, before[..expected]);
+            assert_eq!(h.state().doc.to_svg().unwrap(), svg);
+            assert_eq!(h.state().undo.len(), history);
+        }
+    }
+
+    #[test]
     fn tablet_two_finger_tap_runs_mapped_shortcut() {
         let mut h = harness();
         h.state_mut().fingers.tablet_for_test = true;
