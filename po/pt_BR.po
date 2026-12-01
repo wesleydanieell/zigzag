@@ -31,7 +31,7 @@ msgstr "Limpar menu"
 msgid "Place…"
 msgstr "Inserir…"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/references.rs
 msgid "Import Reference Image…"
 msgstr "Importar imagem de referência…"
 
@@ -2401,7 +2401,7 @@ msgstr "Invertido: agora borda a partir da outra ponta."
 msgid "Couldn't reverse: {error}"
 msgstr "Não foi possível inverter: {error}"
 
-#: src/studio/app.rs src/studio/dock.rs
+#: src/studio/app.rs src/studio/dock.rs src/studio/references.rs
 msgid "{n} layer"
 msgid_plural "{n} layers"
 msgstr[0] "{n} camada"
@@ -2846,7 +2846,7 @@ msgstr "Imagens para traçar"
 msgid "{file} isn't there any more."
 msgstr "{file} não está mais lá."
 
-#: src/studio/commands.rs src/studio/references.rs
+#: src/studio/commands.rs
 msgid "Reference images"
 msgstr "Imagens de referência"
 
@@ -3131,6 +3131,14 @@ msgstr "Bordar as camadas selecionadas uma após a outra, na ordem em que você 
 #: src/studio/dock.rs
 msgid "Layers of one thread are sewn the shortest way round again."
 msgstr "As camadas de uma mesma linha voltam a ser bordadas pelo caminho mais curto."
+
+#: src/studio/dock.rs
+msgid "Embroidery"
+msgstr "Bordado"
+
+#: src/studio/dock.rs
+msgid "References"
+msgstr "Referências"
 
 #: src/studio/dock.rs
 msgid "No layers yet. Open or drop an SVG, add text, or draw with the pen."
@@ -7559,6 +7567,14 @@ msgstr "Não salvar"
 #: src/studio/tabs.rs
 msgid "Your changes will be lost if you don't save them."
 msgstr "Suas alterações serão perdidas se você não salvá-las."
+
+#: src/studio/taskbar.rs
+msgid "Apply (Enter)"
+msgstr "Aplicar (Enter)"
+
+#: src/studio/taskbar.rs
+msgid "Cancel (Esc)"
+msgstr "Cancelar (Esc)"
 
 #: src/studio/taskbar.rs
 msgid "Mixed"

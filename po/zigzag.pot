@@ -28,7 +28,7 @@ msgstr ""
 msgid "Place…"
 msgstr ""
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/references.rs
 msgid "Import Reference Image…"
 msgstr ""
 
@@ -2398,7 +2398,7 @@ msgstr ""
 msgid "Couldn't reverse: {error}"
 msgstr ""
 
-#: src/studio/app.rs src/studio/dock.rs
+#: src/studio/app.rs src/studio/dock.rs src/studio/references.rs
 msgid "{n} layer"
 msgid_plural "{n} layers"
 msgstr[0] ""
@@ -2843,7 +2843,7 @@ msgstr ""
 msgid "{file} isn't there any more."
 msgstr ""
 
-#: src/studio/commands.rs src/studio/references.rs
+#: src/studio/commands.rs
 msgid "Reference images"
 msgstr ""
 
@@ -3127,6 +3127,14 @@ msgstr ""
 
 #: src/studio/dock.rs
 msgid "Layers of one thread are sewn the shortest way round again."
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "Embroidery"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "References"
 msgstr ""
 
 #: src/studio/dock.rs
@@ -7555,6 +7563,14 @@ msgstr ""
 
 #: src/studio/tabs.rs
 msgid "Your changes will be lost if you don't save them."
+msgstr ""
+
+#: src/studio/taskbar.rs
+msgid "Apply (Enter)"
+msgstr ""
+
+#: src/studio/taskbar.rs
+msgid "Cancel (Esc)"
 msgstr ""
 
 #: src/studio/taskbar.rs

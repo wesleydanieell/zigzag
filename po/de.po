@@ -31,7 +31,7 @@ msgstr "Menü leeren"
 msgid "Place…"
 msgstr "Platzieren …"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/references.rs
 msgid "Import Reference Image…"
 msgstr "Referenzbild importieren…"
 
@@ -2401,7 +2401,7 @@ msgstr "Umgekehrt: Es wird jetzt vom anderen Ende aus gestickt."
 msgid "Couldn't reverse: {error}"
 msgstr "Umkehren fehlgeschlagen: {error}"
 
-#: src/studio/app.rs src/studio/dock.rs
+#: src/studio/app.rs src/studio/dock.rs src/studio/references.rs
 msgid "{n} layer"
 msgid_plural "{n} layers"
 msgstr[0] "{n} Ebene"
@@ -2846,7 +2846,7 @@ msgstr "Bilder zum Nachzeichnen"
 msgid "{file} isn't there any more."
 msgstr "{file} ist nicht mehr da."
 
-#: src/studio/commands.rs src/studio/references.rs
+#: src/studio/commands.rs
 msgid "Reference images"
 msgstr "Referenzbilder"
 
@@ -3131,6 +3131,14 @@ msgstr "Die ausgewählten Ebenen nacheinander sticken, in der Reihenfolge, in de
 #: src/studio/dock.rs
 msgid "Layers of one thread are sewn the shortest way round again."
 msgstr "Ebenen eines Garns werden wieder auf dem kürzesten Weg gestickt."
+
+#: src/studio/dock.rs
+msgid "Embroidery"
+msgstr "Stickerei"
+
+#: src/studio/dock.rs
+msgid "References"
+msgstr "Referenzen"
 
 #: src/studio/dock.rs
 msgid "No layers yet. Open or drop an SVG, add text, or draw with the pen."
@@ -7559,6 +7567,14 @@ msgstr "Nicht speichern"
 #: src/studio/tabs.rs
 msgid "Your changes will be lost if you don't save them."
 msgstr "Deine Änderungen gehen verloren, wenn du sie nicht speicherst."
+
+#: src/studio/taskbar.rs
+msgid "Apply (Enter)"
+msgstr "Anwenden (Enter)"
+
+#: src/studio/taskbar.rs
+msgid "Cancel (Esc)"
+msgstr "Abbrechen (Esc)"
 
 #: src/studio/taskbar.rs
 msgid "Mixed"

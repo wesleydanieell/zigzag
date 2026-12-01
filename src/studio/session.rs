@@ -535,7 +535,7 @@ impl Studio {
             // a preview is open or nothing new has changed since it started.
             self.wait_session_writer();
         }
-        if self.previewing() {
+        if self.previewing_document() {
             return None;
         }
         self.poll_session_writer();
@@ -1497,6 +1497,22 @@ mod tests {
         b.forget_sent();
         let mut c = studio_in(&dir);
         assert!(!c.restore_sent());
+    }
+
+    #[test]
+    fn recovery_keeps_committed_references_while_reference_editor_is_open() {
+        let dir=temp_dir("reference-editor-recovery");
+        let mut a=studio_in(&dir);
+        let mut bytes=std::io::Cursor::new(Vec::new());
+        image::RgbaImage::new(8,8).write_to(&mut bytes,image::ImageFormat::Png).unwrap();
+        a.structural(|d|d.add_reference(bytes.into_inner())).unwrap();
+        a.toggle_reference_cursor();
+        assert!(a.editing_reference());
+        a.keep_session_at(0.,false,false);
+        a.keep_session_at(100.,false,false);
+        let mut b=studio_in(&dir);
+        assert!(b.restore_session());
+        assert_eq!(b.doc.references,a.doc.references);
     }
 
     #[test]

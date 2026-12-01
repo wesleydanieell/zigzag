@@ -820,9 +820,12 @@ impl Studio {
         if self.reference_leaving() {
             return Some(false);
         }
+        if a == Action::ReferenceSelection {
+            return Some(!self.doc.references.is_empty() && (self.editing_reference() || self.can_start_reference_edit()));
+        }
         if matches!(
             a,
-            Action::ReferenceSelection | Action::ToggleReferences | Action::LightenReferences
+            Action::ToggleReferences | Action::LightenReferences
         ) {
             return Some(!self.doc.references.is_empty());
         }
