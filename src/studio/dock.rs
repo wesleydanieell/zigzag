@@ -3630,36 +3630,24 @@ impl Studio {
             self.dock_ui.seq_runs = runs;
         }
         let top = ui.cursor().top();
-        if !sequence && (!self.doc.references.is_empty() || self.references.show_layers) {
+        let two_lists = !sequence && (!self.doc.references.is_empty() || self.references.show_layers);
+        if two_lists {
             theme::segmented(
                 ui,
                 "layers-kind",
                 &mut self.references.show_layers,
                 &[(false, tr("Embroidery")), (true, tr("References"))],
             );
+            ui.add_space((theme::space::S - ui.spacing().item_spacing.y).max(0.));
         }
         let selector_h = (ui.cursor().top() - top).max(0.);
         if !sequence && self.references.show_layers {
             let count = self.doc.references.len();
-            let height = match self.dock_ui.current {
-                Some(Place::Float) | None => 320.,
-                Some(side) if self.dock_iconic(side) => 320.,
-                Some(_) if self.dock_ui.set_h.is_some() => {
-                    (self.dock_ui.set_h.unwrap_or(0.) - selector_h - theme::pad().sum().y)
-                        .max(LAYER_ROW_H)
-                }
-                Some(side) => {
-                    let h = self.dock_ui.column_h[side.side()];
-                    if self.panels_in(side).len() > 1 {
-                        (h * 0.36 - selector_h).max(64.)
-                    } else {
-                        (h - 20. - 26. - 64. - selector_h).max(120.)
-                    }
-                }
-            };
-            self.reference_layers(ui, height);
-            self.dock_ui.layers_rows_h[0] = count as f32 * LAYER_ROW_H;
-            self.dock_ui.layers_overhead[0] = selector_h + theme::pad().sum().y;
+            let rows = self.object_rows().len().max(count);
+            let height = self.layer_list_height(rows, false);
+            let overhead = self.reference_layers(ui, height);
+            self.dock_ui.layers_rows_h[0] = rows as f32 * LAYER_ROW_H;
+            self.dock_ui.layers_overhead[0] = selector_h + overhead + theme::pad().sum().y;
         } else {
             if self.editing_reference() {
                 ui.add_enabled_ui(false, |ui| self.objects_list(ui));
@@ -3669,6 +3657,29 @@ impl Studio {
             self.dock_ui.layers_overhead[usize::from(sequence)] += selector_h;
         }
         self.dock_ui.in_sequence = false;
+    }
+
+    /// Both kinds of Layers use the same viewport height. Sequence keeps
+    /// its own list and the native panel sizing rules.
+    fn layer_list_height(&self, rows: usize, sequence: bool) -> f32 {
+        match self.dock_ui.current {
+            Some(Place::Float) | None => 320.0,
+            Some(side) if self.dock_iconic(side) => 320.0,
+            Some(_) if self.dock_ui.set_h.is_some() => {
+                (self.dock_ui.set_h.unwrap_or(0.0)
+                    - self.dock_ui.layers_overhead[usize::from(sequence)])
+                .max(LAYER_ROW_H)
+            }
+            Some(side) => {
+                let h = self.dock_ui.column_h[side.side()];
+                if self.panels_in(side).len() > 1 {
+                    (rows.max(3) as f32 * LAYER_ROW_H + 8.0)
+                        .clamp(110.0, (h * 0.36).max(110.0))
+                } else {
+                    (h - 20.0 - 26.0 - 64.0).max(120.0)
+                }
+            }
+        }
     }
 
     fn objects_list(&mut self, ui: &mut egui::Ui) {
@@ -3683,26 +3694,13 @@ impl Studio {
         // A letter's row: what's said of the thread after it.
         let mut letter_cmd: Option<(usize, usize, Option<zigzag::params::Link>)> = None;
         let mut open_text: Option<usize> = None;
-        // The list fills its dock when it's alone there; sharing, it's as
-        // tall as its rows, up to a third of the dock (then it scrolls).
-        let list_h = match self.dock_ui.current {
-            Some(Place::Float) | None => 320.0,
-            Some(side) if self.dock_iconic(side) => 320.0,
-            // (As tall as its edge was dragged to, less its buttons.)
-            Some(_) if self.dock_ui.set_h.is_some() => {
-                (self.dock_ui.set_h.unwrap_or(0.0)
-                    - self.dock_ui.layers_overhead[usize::from(sequence)])
-                .max(26.0)
-            }
-            Some(side) => {
-                let h = self.dock_ui.column_h[side.side()];
-                if self.panels_in(side).len() > 1 {
-                    (rows.len().max(3) as f32 * 26.0 + 8.0).clamp(110.0, (h * 0.36).max(110.0))
-                } else {
-                    (h - 20.0 - 26.0 - 64.0).max(120.0)
-                }
-            }
+        let two_lists = !sequence && (!self.doc.references.is_empty() || self.references.show_layers);
+        let row_count = if two_lists {
+            rows.len().max(self.doc.references.len())
+        } else {
+            rows.len()
         };
+        let list_h = self.layer_list_height(row_count, sequence);
         let sel = self.sel_index();
         let all_sel: std::collections::HashSet<usize> = self.sel_indices().into_iter().collect();
         // Objects with a warning, found once rather than per row.
@@ -3802,11 +3800,11 @@ impl Studio {
         // is cut to what's left of the dock below it.)
         let held = self.dock_ui.set_h.is_some();
         let list_top = ui.cursor().top();
-        self.dock_ui.layers_rows_h[usize::from(sequence)] = rows.len() as f32 * ROW;
+        self.dock_ui.layers_rows_h[usize::from(sequence)] = row_count as f32 * ROW;
         egui::ScrollArea::vertical()
             .id_salt(("objects", sequence))
             .max_height(list_h)
-            .min_scrolled_height(if held { list_h } else { 64.0 })
+            .min_scrolled_height(if held || two_lists { list_h } else { 64.0 })
             .auto_shrink([false, false])
             .show_rows(ui, ROW, rows.len(), |ui, range| {
                 // The last layer's row laid out, for a drop below them all.

@@ -681,13 +681,7 @@ impl Studio {
             Err(e) => e.to_string(),
         };
     }
-    pub(crate) fn reference_layers(&mut self, ui: &mut egui::Ui, height: f32) {
-        if self.doc.references.is_empty() {
-            if ui.button(tr("Import Reference Image…")).clicked() {
-                self.run_action(crate::commands::Action::ImportReference);
-            }
-            return;
-        }
+    pub(crate) fn reference_layers(&mut self, ui: &mut egui::Ui, height: f32) -> f32 {
         let editing = self.references.edit.is_some();
         let mut toggle = None;
         let mut select = None;
@@ -696,12 +690,14 @@ impl Studio {
         let rev = self.doc.rev();
         let p = theme::pal_ui(ui);
         // Lay out only the rows in view, as Layers does.
+        let list_top = ui.cursor().top();
         ui.scope(|ui| {
             ui.spacing_mut().item_spacing.y = 0.;
             egui::ScrollArea::vertical()
                 .id_salt("reference-stack")
                 .max_height(height)
-                .auto_shrink([false, true])
+                .min_scrolled_height(height)
+                .auto_shrink([false, false])
                 .show_rows(ui, crate::dock::LAYER_ROW_H, order.len(), |ui, range| {
                     for row_index in range {
                         let position = order.len() - 1 - row_index;
@@ -752,7 +748,7 @@ impl Studio {
                             // References have an eye but no lock or stitch-type column.
                             let body = Rect::from_min_max(
                                 egui::pos2(
-                                    row.left() + crate::dock::FLAG_COL + theme::space::S,
+                                    row.left() + crate::dock::FLAG_COL + theme::space::XS,
                                     row.top(),
                                 ),
                                 row.right_bottom(),
@@ -779,7 +775,7 @@ impl Studio {
                             }
                             let thumb = Rect::from_center_size(
                                 egui::pos2(body.left() + 14., row.center().y),
-                                egui::Vec2::splat(22.),
+                                egui::Vec2::splat(20.),
                             );
                             let size =
                                 egui::vec2(r.pixel_size()[0] as f32, r.pixel_size()[1] as f32);
@@ -798,8 +794,8 @@ impl Studio {
                                 },
                             );
                             let edit_rect = Rect::from_center_size(
-                                egui::pos2(row.right() - 11., row.center().y),
-                                egui::vec2(22., 26.),
+                                egui::pos2(row.right() - theme::PANEL_ICON / 2., row.center().y),
+                                egui::vec2(theme::PANEL_ICON, crate::dock::LAYER_ROW_H),
                             );
                             let edit = ui.interact(
                                 edit_rect,
@@ -820,8 +816,8 @@ impl Studio {
                                 if active { Color32::WHITE } else { p.secondary },
                             );
                             let text_rect = Rect::from_min_max(
-                                egui::pos2(thumb.right() + 6., row.top()),
-                                egui::pos2(edit_rect.left() - 3., row.bottom()),
+                                egui::pos2(thumb.right() + theme::space::S, row.top()),
+                                egui::pos2(edit_rect.left() - theme::space::XS, row.bottom()),
                             );
                             let fg = if active {
                                 Color32::WHITE
@@ -884,6 +880,32 @@ impl Studio {
                     }
                 });
         });
+        let list_drawn = ui.cursor().top() - list_top;
+        theme::hline(ui);
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = 2.;
+            let action = crate::commands::Action::ImportReference;
+            ui.add_enabled_ui(self.action_enabled(action), |ui| {
+                if theme::icon_button(
+                    ui,
+                    Icon::Plus,
+                    tr("Import Reference Image…"),
+                    false,
+                    theme::PANEL_ICON,
+                )
+                .clicked()
+                {
+                    self.run_action(action);
+                }
+            });
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                theme::caption(
+                    ui,
+                    zigzag::trn!("{n} layer", "{n} layers", n = self.doc.references.len()),
+                );
+            });
+        });
+        let overhead = (ui.cursor().top() - list_top - list_drawn).max(0.);
         if let Some(payload) = egui::DragAndDrop::payload::<ReferenceOrderDrag>(ui.ctx())
             && payload.revision == rev
             && let Some(r) = self.doc.references.get(payload.index)
@@ -904,6 +926,7 @@ impl Studio {
         if let Some((payload, before)) = drop {
             self.reorder_reference_images(payload, before);
         }
+        overhead
     }
 
     pub(crate) fn paint_references(&mut self, painter: &egui::Painter, rect: Rect) {
@@ -1813,16 +1836,90 @@ mod tests {
         h.get_by_label("Layers tab").click();
         h.run_steps(4);
         assert!(h.query_by_label("Artwork 11").is_none());
+        let edge = h.get_by_label("Layers panel height").rect().bottom();
         h.get_by_label("References").click();
         h.run_steps(4);
         assert!(h.query_by_label("Artwork 11").is_some());
+        assert!((h.get_by_label("Layers panel height").rect().bottom() - edge).abs() < 1.5);
         h.get_by_label("Embroidery").click();
         h.run_steps(4);
         assert!(h.query_by_label("Artwork 11").is_none());
+        assert!((h.get_by_label("Layers panel height").rect().bottom() - edge).abs() < 1.5);
         h.get_by_label("Reference Selection").click();
         h.run_steps(4);
         assert!(h.query_by_label("Artwork 11").is_some());
         assert_eq!(h.state().doc.to_svg().unwrap(), before);
+    }
+
+    #[test]
+    fn add_text_dialog_with_references_uses_normal_lettering_path() {
+        let mut s = Studio::with_file(None, None);
+        s.structural(|d| d.add_reference(png())).unwrap();
+        let mut h = Harness::builder()
+            .with_size(egui::vec2(1400., 1000.))
+            .build_ui_state(|ui, s: &mut Studio| s.frame(ui), s);
+        h.run_steps(4);
+        h.state_mut().run_action(crate::commands::Action::AddText);
+        h.run_steps(3);
+        h.get_by_label("Text").click();
+        h.run_steps(1);
+        h.get_by_label("Text").type_text("CAMP");
+        h.run_steps(2);
+        h.get_by_label("Add to Design").click();
+        h.run_steps(5);
+        assert_eq!(h.state().doc.shapes.len(), 1);
+        assert_eq!(h.state().doc.lettering(0).unwrap().text, "CAMP");
+        assert_eq!(h.state().doc.references.len(), 1);
+        assert!(h.state().design.stitch_count() > 100);
+    }
+
+    #[test]
+    fn adding_lettering_with_references_keeps_native_layers_and_sequence() {
+        let mut s = Studio::with_file(None, None);
+        let mut ordinary = Studio::with_file(None, None);
+        for _ in 0..2 {
+            s.structural(|d| d.add_reference(png())).unwrap();
+        }
+        let args = serde_json::json!({"text":"CAMP","size_mm":15.0});
+        assert!(!ordinary.run_mcp_call("add_text", &args).is_error);
+        assert!(!s.run_mcp_call("add_text", &args).is_error);
+        ordinary.replan();
+        s.replan();
+        assert_eq!(s.doc.shapes.len(), ordinary.doc.shapes.len());
+        assert_eq!(s.doc.lettering(0).unwrap().text, "CAMP");
+        assert_eq!(s.doc.glyph_boxes(0).len(), 4);
+        assert_eq!(s.design.trim_count(), ordinary.design.trim_count());
+        assert_eq!(s.design.sew_order, ordinary.design.sew_order);
+        assert_eq!(
+            s.letter_visits(0)
+                .iter()
+                .map(|v| v.label.clone())
+                .collect::<Vec<_>>(),
+            ordinary
+                .letter_visits(0)
+                .iter()
+                .map(|v| v.label.clone())
+                .collect::<Vec<_>>()
+        );
+        let reopened =
+            zigzag::document::Document::from_svg(&s.doc.to_svg().unwrap(), "lettering", None)
+                .unwrap();
+        assert_eq!(reopened.lettering(0).unwrap().text, "CAMP");
+        assert_eq!(reopened.references.len(), 2);
+        let mut h = Harness::builder()
+            .with_size(egui::vec2(1400., 1000.))
+            .build_ui_state(|ui, s: &mut Studio| s.frame(ui), s);
+        h.run_steps(5);
+        h.get_by_label("Layers tab").click();
+        h.run_steps(4);
+        h.get_by_label("References").click();
+        h.run_steps(4);
+        h.get_by_label("Embroidery").click();
+        h.run_steps(4);
+        h.get_by_label("Letters").click();
+        h.run_steps(4);
+        assert_eq!(h.query_all_by_label("After this letter").count(), 3);
+        assert_eq!(h.state().doc.lettering(0).unwrap().text, "CAMP");
     }
 
     #[test]
