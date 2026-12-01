@@ -179,7 +179,7 @@ pub struct CornerDialog {
 
 /// Snap `vals` (positions on one axis that move together) to the nearest
 /// target line within `tol`: (shift to apply, the line snapped to, target).
-fn snap_axis(
+pub(crate) fn snap_axis(
     vals: [f64; 3],
     targets: &[Bounds],
     x_axis: bool,
@@ -205,13 +205,36 @@ fn snap_axis(
 }
 
 /// A guide line through `at` on one axis, spanning `a` and `b`.
-fn guide(at: f64, x_axis: bool, a: &Bounds, b: &Bounds) -> (P, P) {
+pub(crate) fn guide(at: f64, x_axis: bool, a: &Bounds, b: &Bounds) -> (P, P) {
     if x_axis {
         let (lo, hi) = (a.min.y.min(b.min.y), a.max.y.max(b.max.y));
         (P::new(at, lo), P::new(at, hi))
     } else {
         let (lo, hi) = (a.min.x.min(b.min.x), a.max.x.max(b.max.x));
         (P::new(lo, at), P::new(hi, at))
+    }
+}
+
+pub(crate) fn paint_alignment_guides(
+    painter: &egui::Painter,
+    rect: Rect,
+    view: &crate::canvas::View,
+    guides: &[(P, P)],
+) {
+    let magenta = Color32::from_rgb(236, 0, 140);
+    for (a, b) in guides {
+        let (a, b) = (view.to_screen(rect, *a), view.to_screen(rect, *b));
+        painter.line_segment([a, b], Stroke::new(1.0, magenta));
+        for q in [a, b] {
+            painter.line_segment(
+                [q - Vec2::new(3.0, 3.0), q + Vec2::new(3.0, 3.0)],
+                Stroke::new(1.0, magenta),
+            );
+            painter.line_segment(
+                [q + Vec2::new(-3.0, 3.0), q + Vec2::new(3.0, -3.0)],
+                Stroke::new(1.0, magenta),
+            );
+        }
     }
 }
 
@@ -1717,21 +1740,7 @@ impl Studio {
     /// Smart guides for the gesture in progress.
     pub fn draw_guides(&self, painter: &egui::Painter, rect: Rect) {
         let Some(d) = &self.drag else { return };
-        let magenta = Color32::from_rgb(236, 0, 140);
-        for (a, b) in &d.guides {
-            let (a, b) = (self.view.to_screen(rect, *a), self.view.to_screen(rect, *b));
-            painter.line_segment([a, b], Stroke::new(1.0, magenta));
-            for q in [a, b] {
-                painter.line_segment(
-                    [q - Vec2::new(3.0, 3.0), q + Vec2::new(3.0, 3.0)],
-                    Stroke::new(1.0, magenta),
-                );
-                painter.line_segment(
-                    [q + Vec2::new(-3.0, 3.0), q + Vec2::new(3.0, -3.0)],
-                    Stroke::new(1.0, magenta),
-                );
-            }
-        }
+        paint_alignment_guides(painter, rect, &self.view, &d.guides);
     }
 
     pub fn handle_cursor(h: Handle) -> egui::CursorIcon {

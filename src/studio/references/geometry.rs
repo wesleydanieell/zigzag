@@ -1,6 +1,9 @@
 //! Geometry for reference artwork transforms and hit testing.
 use eframe::egui::{self, Rect};
-use zigzag::{document::references::ReferenceImage, geom::P};
+use zigzag::{
+    document::references::ReferenceImage,
+    geom::{Bounds, P},
+};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) enum Handle {
@@ -62,6 +65,111 @@ impl ReferenceDrag {
             }
         }
         image
+    }
+}
+
+pub(super) fn reference_bounds(r: &ReferenceImage, offset: P) -> Bounds {
+    let mut b = Bounds::empty();
+    for p in r.corners() {
+        b.add(p - offset);
+    }
+    b
+}
+
+impl ReferenceDrag {
+    pub(super) fn aligned(
+        &self,
+        at: P,
+        proportional: bool,
+        shift: bool,
+        offset: P,
+        targets: &[Bounds],
+        tol: f64,
+    ) -> (ReferenceImage, Vec<(P, P)>) {
+        use crate::layout::{guide, snap_axis};
+        let mut image = self.update(at, proportional, shift);
+        let mut guides = Vec::new();
+        match self.handle {
+            Handle::Move => {
+                let b = reference_bounds(&image, offset);
+                let c = b.center();
+                for (x, vals) in [
+                    (true, [b.min.x, c.x, b.max.x]),
+                    (false, [b.min.y, c.y, b.max.y]),
+                ] {
+                    if let Some((d, line, k)) = snap_axis(vals, targets, x, tol) {
+                        if x {
+                            image.x += d;
+                        } else {
+                            image.y += d;
+                        }
+                        guides.push((line, x, k));
+                    }
+                }
+            }
+            Handle::Scale(x, y) => {
+                // Snap the actual moving handle, not the pointer's grab offset.
+                let handle = |r: &ReferenceImage| {
+                    let (sin, cos) = r.angle.to_radians().sin_cos();
+                    r.center()
+                        + P::new(x as f64 * r.width / 2., y as f64 * r.height / 2.).rotate(cos, sin)
+                        - offset
+                };
+                let q = handle(&image);
+                // A constrained handle can move only along a line. Test the
+                // two candidate axis corrections independently in that case.
+                let (sin, cos) = image.angle.to_radians().sin_cos();
+                let direction = if proportional {
+                    Some(P::new(x as f64 * image.width, y as f64 * image.height).rotate(cos, sin))
+                } else if x == 0 {
+                    Some(P::new(-sin, cos))
+                } else if y == 0 {
+                    Some(P::new(cos, sin))
+                } else {
+                    None
+                };
+                let mut correction = P::default();
+                let mut best = f64::INFINITY;
+                for (axis, v) in [(true, q.x), (false, q.y)] {
+                    if let Some((d, line, k)) = snap_axis([v; 3], targets, axis, tol) {
+                        if let Some(dir) = direction {
+                            let component = if axis { dir.x } else { dir.y };
+                            if component.abs() < 1e-9 {
+                                continue;
+                            }
+                            let delta = dir * (d / component);
+                            if delta.len() <= tol && delta.len() < best {
+                                best = delta.len();
+                                correction = delta;
+                                guides.clear();
+                                guides.push((line, axis, k));
+                            }
+                        } else {
+                            if axis {
+                                correction.x = d;
+                            } else {
+                                correction.y = d;
+                            }
+                            guides.push((line, axis, k));
+                        }
+                    }
+                }
+                image = self.update(at + correction, proportional, shift);
+                let landed = handle(&image);
+                guides.retain(|(line, axis, _)| {
+                    ((if *axis { landed.x } else { landed.y }) - *line).abs() < 0.05
+                });
+            }
+            Handle::Rotate => {}
+        }
+        let b = reference_bounds(&image, offset);
+        (
+            image,
+            guides
+                .into_iter()
+                .map(|(line, axis, k)| guide(line, axis, &b, &targets[k]))
+                .collect(),
+        )
     }
 }
 
