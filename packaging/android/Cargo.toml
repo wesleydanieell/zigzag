@@ -28,6 +28,7 @@ miniz_oxide = "0.8"
 resvg = { version = "0.50", default-features = false }
 serde_json = "1.0.154"
 base64 = "0.23.1"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "gif", "tiff", "bmp"] }
 vectorcraft-trace = { path = "../../vendor/vectorcraft-trace" }
 kurbo = "0.13"
 tiny_http = "0.12"

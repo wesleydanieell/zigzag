@@ -3627,6 +3627,7 @@ dependencies = [
  "clap",
  "eframe",
  "i_overlay",
+ "image",
  "jni",
  "jni-sys 0.4.1",
  "kurbo 0.13.1",
