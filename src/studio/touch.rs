@@ -321,7 +321,9 @@ impl Studio {
     /// editor interactions (not text fields or keyboard shortcuts).
     pub(crate) fn tablet_workspace(&self) -> bool {
         #[cfg(test)]
-        if self.fingers.tablet_for_test { return true; }
+        if self.fingers.tablet_for_test {
+            return true;
+        }
         crate::platform::TABLET_WORKSPACE
     }
 
@@ -681,7 +683,7 @@ mod tests {
         // The Pen and the Curvature tool place a point on the press: it's
         // taken back, and the path so far is kept.
         h.state_mut().set_selection(&[]);
-        for tool in [Tool::Pen, Tool::Curvature] {
+        for tool in [Tool::Pen, Tool::Curvature, Tool::QuickDraw] {
             h.state_mut().tool = tool;
             h.run_steps(2);
             // (On the cloth beside the design.)
@@ -813,6 +815,51 @@ mod tests {
     }
 
     #[test]
+    fn quickdraw_pen_and_independent_command_contact_with_palm_rejection() {
+        use android_contact_router::{CommandInput, Contact, Phase};
+        let mut h = harness();
+        h.state_mut().fingers.tablet_for_test = true;
+        h.state_mut().prefs.touch.pen_only = true;
+        h.state_mut().prefs.touch.palm_rejection = true;
+        h.state_mut().set_tool(Tool::QuickDraw);
+        h.run_steps(2);
+        let rect = h.state().canvas_rect;
+        let c = rect.left_bottom() + Vec2::new(64., -64.);
+        let mut router = CommandInput::new();
+        router.set_region(Some((c.x as f64, c.y as f64, 42.)));
+        let at = Contact {
+            device: 1,
+            x: c.x as f64,
+            y: c.y as f64,
+        };
+        assert!(router.capture(1, Phase::Started, at, 0, true));
+        assert!(!router.capture(PRECISION_ID, Phase::Started, at, 0, false));
+        let a = rect.left_top() + Vec2::new(150., 150.);
+        let pen = |h: &mut Harness<'_, Studio>, p| {
+            finger(h, PRECISION_ID, TouchPhase::Start, p);
+            finger(h, PRECISION_ID, TouchPhase::End, p);
+            h.run_steps(2);
+        };
+        pen(&mut h, a);
+        h.state_mut().fingers.wheel.start(c, c, 0);
+        pen(&mut h, a + Vec2::new(120., 50.));
+        assert!(router.capture(1, Phase::Ended, at, 600_000_000, true));
+        h.state_mut().fingers.wheel.end(c, 600_000_000, false);
+        pen(&mut h, a + Vec2::new(240., 0.));
+        assert_eq!(
+            h.state()
+                .view_tools
+                .curve
+                .pts
+                .iter()
+                .map(|p| p.1)
+                .collect::<Vec<_>>(),
+            [true, false, true]
+        );
+        assert!(!h.state().fingers.nav);
+    }
+
+    #[test]
     fn canceled_palm_and_pen_press_in_the_same_frame_can_begin_a_shape() {
         let mut h = harness();
         h.state_mut().fingers.tablet_for_test = true;
@@ -922,16 +969,16 @@ mod tests {
         let b = mid + Vec2::X * 80.0;
         let before = h.state().view.center;
         let scale = h.state().view.scale;
-        finger(&mut h,0,TouchPhase::Start,a);
-        finger(&mut h,1,TouchPhase::Start,b);
+        finger(&mut h, 0, TouchPhase::Start, a);
+        finger(&mut h, 1, TouchPhase::Start, b);
         for dx in [4.0, 8.0, 16.0, 24.0] {
-            finger(&mut h,0,TouchPhase::Move,a+Vec2::X*dx);
-            finger(&mut h,1,TouchPhase::Move,b+Vec2::X*dx);
+            finger(&mut h, 0, TouchPhase::Move, a + Vec2::X * dx);
+            finger(&mut h, 1, TouchPhase::Move, b + Vec2::X * dx);
         }
-        let expected = before - P::new(24.0,0.0) * (10.0 / scale as f64);
+        let expected = before - P::new(24.0, 0.0) * (10.0 / scale as f64);
         assert!((h.state().view.center - expected).len() < 0.01);
-        finger(&mut h,1,TouchPhase::End,b+Vec2::X*24.0);
-        finger(&mut h,0,TouchPhase::End,a+Vec2::X*24.0);
+        finger(&mut h, 1, TouchPhase::End, b + Vec2::X * 24.0);
+        finger(&mut h, 0, TouchPhase::End, a + Vec2::X * 24.0);
     }
 
     #[test]
@@ -951,20 +998,20 @@ mod tests {
             let svg = h.state().doc.to_svg().unwrap();
             let history = h.state().undo.len();
             let id = if pen_only { PRECISION_ID } else { 0 };
-            for pos in [a,b,c] {
-                finger(&mut h,id,TouchPhase::Start,pos);
-                finger(&mut h,id,TouchPhase::End,pos);
+            for pos in [a, b, c] {
+                finger(&mut h, id, TouchPhase::Start, pos);
+                finger(&mut h, id, TouchPhase::End, pos);
                 h.run_steps(2);
             }
-            assert_eq!(h.state().view_tools.pen.len(),3);
+            assert_eq!(h.state().view_tools.pen.len(), 3);
             let before = h.state().view_tools.pen.clone();
             let center = r.center();
-            let (x,y) = (center - Vec2::X * 50.0, center + Vec2::X * 50.0);
-            for expected in [2,1,0] {
-                finger(&mut h,0,TouchPhase::Start,x);
-                finger(&mut h,1,TouchPhase::Start,y);
-                finger(&mut h,1,TouchPhase::End,y);
-                finger(&mut h,0,TouchPhase::End,x);
+            let (x, y) = (center - Vec2::X * 50.0, center + Vec2::X * 50.0);
+            for expected in [2, 1, 0] {
+                finger(&mut h, 0, TouchPhase::Start, x);
+                finger(&mut h, 1, TouchPhase::Start, y);
+                finger(&mut h, 1, TouchPhase::End, y);
+                finger(&mut h, 0, TouchPhase::End, x);
                 h.run_steps(2);
                 let n = h.state().view_tools.pen.len();
                 assert_eq!(n, expected, "pen-only={pen_only}");

@@ -35,13 +35,14 @@ pub struct ToolEntry {
 
 /// The tool strip's tools, top to bottom, each group's in its flyout's
 /// order.
-pub const TOOLS: [Tool; 22] = [
+pub const TOOLS: [Tool; 23] = [
     Tool::Select,
     Tool::Direct,
     Tool::Lasso,
     Tool::Hand,
     Tool::Pen,
     Tool::Curvature,
+    Tool::QuickDraw,
     Tool::AddAnchor,
     Tool::DeleteAnchor,
     Tool::Anchor,
@@ -134,6 +135,17 @@ pub fn tool(t: Tool) -> ToolEntry {
                 "{alt}-click for a sharp corner. Double-click a point to change it between smooth and corner.",
                 "Drag a point and the whole curve follows.",
                 "Click the first point to close the shape, or press {Return} to end the line.",
+            ],
+        ),
+        Tool::QuickDraw => (
+            "QuickDraw",
+            "Shift+Q",
+            PEN,
+            "Digitize corners and curves without dragging handles.",
+            &[
+                "Left-click for a corner; right-click or {alt}-click for a smooth point.",
+                "Click the first point or press O to close a shape. Press {Return} to finish an open line.",
+                "Backspace removes a point; {Esc} cancels the drawing.",
             ],
         ),
         Tool::AddAnchor => (
@@ -316,6 +328,7 @@ pub fn icon(t: Tool) -> Icon {
         Tool::Hand => Icon::Hand,
         Tool::Pen => Icon::Pen,
         Tool::Curvature => Icon::Curvature,
+        Tool::QuickDraw => Icon::QuickDraw,
         Tool::AddAnchor => Icon::PenAdd,
         Tool::DeleteAnchor => Icon::PenDelete,
         Tool::Anchor => Icon::AnchorPoint,

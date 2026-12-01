@@ -142,6 +142,7 @@ pub enum Icon {
     Lasso,
     /// The Pen's nib over a curve through round points: Curvature.
     Curvature,
+    QuickDraw,
     /// A pipette: the Eyedropper.
     Eyedropper,
     /// A blade on a handle: the Knife.
@@ -695,6 +696,21 @@ pub fn paint(p: &Painter, r: Rect, icon: Icon, c: Color32) {
             for x in [0.08, 0.5, 0.92] {
                 p.circle_filled(at(x, 0.84), side * 0.075, c);
             }
+        }
+        Icon::QuickDraw => {
+            // A straight segment followed by a smooth bend: the two point types.
+            let curve: Vec<Pos2> = (0..=16)
+                .map(|k| {
+                    let t = k as f32 / 16.0;
+                    at(0.42 + 0.48 * t, 0.72 - 0.54 * (t * PI / 2.0).sin())
+                })
+                .collect();
+            line(&[(0.12, 0.22), (0.42, 0.72)]);
+            p.add(Shape::line(curve, s));
+            for (x,y) in [(0.12,0.22),(0.42,0.72)] {
+                p.rect_filled(Rect::from_center_size(at(x,y), Vec2::splat(side * 0.13)), 0., c);
+            }
+            p.circle_filled(at(0.9,0.18),side * 0.075,c);
         }
         Icon::Eyedropper => {
             // From the top right: the bulb, the collar across, the glass

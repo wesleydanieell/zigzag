@@ -1344,7 +1344,7 @@ impl Studio {
         if self.tool == Tool::Pen && t != Tool::Pen && !self.view_tools.pen.is_empty() {
             self.finish_pen(false);
         }
-        if self.tool == Tool::Curvature && t != Tool::Curvature {
+        if matches!(self.tool, Tool::Curvature | Tool::QuickDraw) && t != self.tool {
             self.finish_curvature(false);
         }
         if let Some(slot) = crate::flyout::Group::of(t).and_then(|g| self.view_tools.slot(g)) {
@@ -1356,6 +1356,7 @@ impl Studio {
             (self.tool, t),
             (Tool::Lasso, Tool::Direct) | (Tool::Direct, Tool::Lasso)
         );
+        self.fingers.wheel.set_quickdraw(t == Tool::QuickDraw);
         self.tool = t;
         self.view_tools.pen.clear();
         if !keep_points {
@@ -1392,6 +1393,7 @@ impl Studio {
                     (Key::M, Tool::ShapeBuilder),
                     (Key::B, Tool::Blob),
                     (Key::Backtick, Tool::Curvature),
+                    (Key::Q, Tool::QuickDraw),
                 ]
                 .into_iter()
                 .find(|(k, _)| i.consume_key(Modifiers::SHIFT, *k))

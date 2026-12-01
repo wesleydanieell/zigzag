@@ -8852,3 +8852,19 @@ msgstr "{host}에 다시 확인"
 msgid "Connect {name}"
 msgstr "{name} 연결"
 
+#: src/studio/commands.rs
+msgctxt "tool"
+msgid "QuickDraw"
+msgstr ""
+
+#: src/studio/curvature.rs
+msgid "Left-click: corner · right-click or Alt-click: curve · O: close · Enter: finish · Esc: cancel"
+msgstr ""
+
+#: src/studio/curvature.rs
+msgid "Tap points · hold the curve control for curves · swipe up to lock · tap first point to close"
+msgstr ""
+
+#: src/studio/modifier_wheel.rs
+msgid "Curve"
+msgstr ""

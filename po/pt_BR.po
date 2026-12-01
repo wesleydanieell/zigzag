@@ -8945,3 +8945,19 @@ msgstr "Perguntar a {host} de novo"
 msgid "Connect {name}"
 msgstr "Conectar {name}"
 
+#: src/studio/commands.rs
+msgctxt "tool"
+msgid "QuickDraw"
+msgstr "QuickDraw"
+
+#: src/studio/curvature.rs
+msgid "Left-click: corner · right-click or Alt-click: curve · O: close · Enter: finish · Esc: cancel"
+msgstr "Clique esquerdo: canto · direito ou Alt: curva · O: fechar · Enter: finalizar · Esc: cancelar"
+
+#: src/studio/curvature.rs
+msgid "Tap points · hold the curve control for curves · swipe up to lock · tap first point to close"
+msgstr "Toque nos pontos · segure o controle para curvas · deslize para cima para travar · toque no primeiro ponto para fechar"
+
+#: src/studio/modifier_wheel.rs
+msgid "Curve"
+msgstr "Curva"

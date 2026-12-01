@@ -85,6 +85,8 @@ pub enum Tool {
     /// Curvature (Shift+`): click points and the curve runs smoothly
     /// through them, with no handles to drag.
     Curvature,
+    /// Click corners and smooth points with the two mouse buttons.
+    QuickDraw,
     /// Illustrator's Anchor Point tool (Shift+C): convert points, pull out
     /// or take in handles, bend segments.
     Anchor,
@@ -3733,7 +3735,8 @@ impl Studio {
                 }
             }
         }
-        if resp.secondary_clicked()
+        if self.tool != Tool::QuickDraw
+            && resp.secondary_clicked()
             && let Some(i) = self.hovered
             && !self.sel_indices().contains(&i)
         {
@@ -3797,26 +3800,28 @@ impl Studio {
             }
         }
 
-        resp.context_menu(|ui| {
-            ui.set_min_width(240.0);
-            ui.spacing_mut().item_spacing.y = 0.0;
-            if self.sel_index().is_some() {
-                self.object_menu_items(ui);
-            } else {
-                use crate::commands::Action as A;
-                use crate::flyout::RowIcon;
-                use crate::icons::Icon;
-                for (a, label, icon) in [
-                    (A::Paste, tr("Paste"), RowIcon::None),
-                    (A::SelectAll, tr("Select All"), RowIcon::Icon(Icon::Select)),
-                    (A::AddText, tr("Add Text…"), RowIcon::Icon(Icon::Text)),
-                    (A::Place, tr("Place…"), RowIcon::Icon(Icon::Plus)),
-                    (A::ZoomFit, tr("Zoom to Fit"), RowIcon::Icon(Icon::ZoomFit)),
-                ] {
-                    self.action_row(ui, a, label, icon);
+        if self.tool != Tool::QuickDraw {
+            resp.context_menu(|ui| {
+                ui.set_min_width(240.0);
+                ui.spacing_mut().item_spacing.y = 0.0;
+                if self.sel_index().is_some() {
+                    self.object_menu_items(ui);
+                } else {
+                    use crate::commands::Action as A;
+                    use crate::flyout::RowIcon;
+                    use crate::icons::Icon;
+                    for (a, label, icon) in [
+                        (A::Paste, tr("Paste"), RowIcon::None),
+                        (A::SelectAll, tr("Select All"), RowIcon::Icon(Icon::Select)),
+                        (A::AddText, tr("Add Text…"), RowIcon::Icon(Icon::Text)),
+                        (A::Place, tr("Place…"), RowIcon::Icon(Icon::Plus)),
+                        (A::ZoomFit, tr("Zoom to Fit"), RowIcon::Icon(Icon::ZoomFit)),
+                    ] {
+                        self.action_row(ui, a, label, icon);
+                    }
                 }
-            }
-        });
+            });
+        }
 
         crate::profile::mark("c:tools");
         // Draw.

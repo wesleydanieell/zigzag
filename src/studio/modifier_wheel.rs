@@ -1,6 +1,6 @@
 //! Tablet command controller: independent contact, temporary and latched
 //! modifiers, with the original editor commands as the only consumers.
-use crate::app::Studio;
+use crate::app::{Studio, Tool};
 use crate::theme::pal_ui;
 use eframe::egui::{self, Modifiers, Pos2, Vec2};
 
@@ -63,10 +63,43 @@ pub(crate) struct Wheel {
     held: Option<Sector>,
     contact: Option<Contact>,
     position: Option<Pos2>,
+    quick_active: bool,
+    quick_locked: bool,
+    quick_contact: Option<Pos2>,
 }
 
 impl Wheel {
+    pub(crate) fn set_quickdraw(&mut self, active: bool) {
+        if self.quick_active != active {
+            self.cancel();
+            self.quick_locked = false;
+            self.quick_active = active;
+        }
+    }
+
+    pub(crate) fn quick_curve(&self) -> bool {
+        self.quick_active && (self.quick_locked || self.quick_contact.is_some())
+    }
+
+    fn quick_end(&mut self, pos: Pos2, canceled: bool) {
+        let Some(start) = self.quick_contact.take() else {
+            return;
+        };
+        if canceled {
+            return;
+        }
+        let d = pos - start;
+        if d.y <= -DEAD && -d.y >= d.x.abs() {
+            self.quick_locked = true;
+        } else if d.y >= DEAD && d.y >= d.x.abs() {
+            self.quick_locked = false;
+        }
+    }
+
     pub fn modifiers(&self) -> Modifiers {
+        if self.quick_active {
+            return Modifiers::default();
+        }
         let mut mods = self.locked;
         if let Some(key) = self.held {
             set(&mut mods, key, true);
@@ -89,7 +122,11 @@ impl Wheel {
         }
     }
 
-    fn start(&mut self, pos: Pos2, center: Pos2, time: i64) {
+    pub(crate) fn start(&mut self, pos: Pos2, center: Pos2, time: i64) {
+        if self.quick_active {
+            self.quick_contact = Some(pos);
+            return;
+        }
         let from_center = pos.distance(center) < DEAD;
         self.contact = Some(Contact {
             start: pos,
@@ -103,6 +140,9 @@ impl Wheel {
     }
 
     fn moved(&mut self, pos: Pos2, time: i64) {
+        if self.quick_active {
+            return;
+        }
         let Some(c) = self.contact.as_mut() else {
             return;
         };
@@ -122,7 +162,11 @@ impl Wheel {
         }
     }
 
-    fn end(&mut self, pos: Pos2, time: i64, canceled: bool) {
+    pub(crate) fn end(&mut self, pos: Pos2, time: i64, canceled: bool) {
+        if self.quick_active {
+            self.quick_end(pos, canceled);
+            return;
+        }
         let Some(c) = self.contact.take() else { return };
         self.held = None;
         if canceled || c.moving {
@@ -142,6 +186,7 @@ impl Wheel {
 
     pub(crate) fn cancel(&mut self) {
         self.contact = None;
+        self.quick_contact = None;
         self.held = None;
         self.position = None;
     }
@@ -155,7 +200,10 @@ impl Studio {
             use winit::event::TouchPhase;
             use winit::platform::android::{set_command_region, take_command_events};
             let events = take_command_events();
-            if !self.prefs.touch.modifier_bar
+            self.fingers
+                .wheel
+                .set_quickdraw(self.tool == Tool::QuickDraw);
+            if (!self.prefs.touch.modifier_bar && self.tool != Tool::QuickDraw)
                 || self.settings_ui.open
                 || !ctx.input(|i| i.focused)
                 || egui::Popup::is_any_open(ctx)
@@ -211,14 +259,16 @@ impl Studio {
     }
 
     pub(crate) fn tablet_modifier_bar(&mut self, ctx: &egui::Context) {
-        if !crate::platform::TABLET_WORKSPACE
-            || !self.prefs.touch.modifier_bar
+        let quick = self.tool == Tool::QuickDraw;
+        self.fingers.wheel.set_quickdraw(quick);
+        if !self.tablet_workspace()
+            || (!self.prefs.touch.modifier_bar && !quick)
             || !self.canvas_rect.is_positive()
             || self.settings_ui.open
         {
             #[cfg(target_os = "android")]
             winit::platform::android::set_command_region(None);
-            if !self.prefs.touch.modifier_bar {
+            if !self.prefs.touch.modifier_bar && !quick {
                 self.fingers.wheel = Default::default();
             }
             return;
@@ -241,6 +291,58 @@ impl Studio {
                 let painter = ui.painter();
                 painter.circle_filled(c, RADIUS, p.toolbar);
                 painter.circle_stroke(c, RADIUS, egui::Stroke::new(1.0, p.control_border));
+                if quick {
+                    let on = wheel.quick_curve();
+                    let color = if on { p.accent } else { p.text };
+                    if on {
+                        painter.circle_filled(c, RADIUS - 3., p.accent.gamma_multiply(0.16));
+                    }
+                    if wheel.quick_locked {
+                        painter.circle_stroke(c, RADIUS - 3., egui::Stroke::new(2., p.accent));
+                    }
+                    let points = [
+                        c + Vec2::new(-18., 1.),
+                        c + Vec2::new(-5., -13.),
+                        c + Vec2::new(5., 13.),
+                        c + Vec2::new(18., -1.),
+                    ];
+                    if on {
+                        painter.add(egui::epaint::CubicBezierShape::from_points_stroke(
+                            points,
+                            false,
+                            egui::Color32::TRANSPARENT,
+                            egui::Stroke::new(2.5, color),
+                        ));
+                    } else {
+                        painter.line_segment([points[0], points[3]], egui::Stroke::new(2.5, color));
+                    }
+                    for at in [points[0], points[3]] {
+                        painter.circle_filled(at, 3., color);
+                    }
+                    painter.text(
+                        c + Vec2::new(0., 22.),
+                        egui::Align2::CENTER_CENTER,
+                        if on {
+                            zigzag::i18n::tr("Curve")
+                        } else {
+                            zigzag::i18n::tr("Straight")
+                        },
+                        egui::FontId::proportional(11.),
+                        color,
+                    );
+                    let y = if wheel.quick_locked { -20. } else { -25. };
+                    let tip = c + Vec2::new(0., y);
+                    let sign = if wheel.quick_locked { -1. } else { 1. };
+                    painter.line_segment(
+                        [tip + Vec2::new(-5., 5. * sign), tip],
+                        egui::Stroke::new(1.5, color),
+                    );
+                    painter.line_segment(
+                        [tip, tip + Vec2::new(5., 5. * sign)],
+                        egui::Stroke::new(1.5, color),
+                    );
+                    return;
+                }
                 for (key, label, d) in [
                     (Sector::Shift, "Shift", -Vec2::Y),
                     (Sector::Ctrl, "Ctrl", Vec2::new(0.866, 0.5)),
@@ -287,7 +389,9 @@ impl Studio {
             let visible = ctx.input(|i| i.focused)
                 && !egui::Popup::is_any_open(ctx)
                 && ctx.memory(|m| m.top_modal_layer().is_none())
-                && (wheel.contact.is_some() || ctx.layer_id_at(c) == Some(area.response.layer_id));
+                && (wheel.contact.is_some()
+                    || wheel.quick_contact.is_some()
+                    || ctx.layer_id_at(c) == Some(area.response.layer_id));
             winit::platform::android::set_command_region(visible.then_some((
                 c.x as f64 * k,
                 c.y as f64 * k,
@@ -302,6 +406,39 @@ impl Studio {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn quickdraw_hold_swipe_lock_unlock_and_switch_are_independent() {
+        let mut w = Wheel::default();
+        let c = Pos2::new(100., 100.);
+        let up = c - Vec2::Y * 35.;
+        let down = c + Vec2::Y * 35.;
+        w.set_quickdraw(true);
+        assert!(!w.quick_curve());
+        w.start(c, c, 0);
+        assert!(w.quick_curve());
+        assert_eq!(w.modifiers(), Modifiers::default());
+        w.end(c, 500_000_000, false);
+        assert!(!w.quick_curve());
+        w.start(c, c, 0);
+        w.moved(up, 100_000_000);
+        w.end(up, 200_000_000, false);
+        assert!(w.quick_curve());
+        w.start(c, c, 0);
+        w.end(down, 200_000_000, false);
+        assert!(!w.quick_curve());
+        w.start(c, c, 0);
+        w.end(up, 200_000_000, true);
+        assert!(!w.quick_curve());
+        w.start(c, c, 0);
+        w.cancel();
+        assert!(!w.quick_curve());
+        w.start(c, c, 0);
+        w.end(up, 200_000_000, false);
+        w.set_quickdraw(false);
+        w.set_quickdraw(true);
+        assert!(!w.quick_curve());
+    }
+
     #[test]
     fn held_and_locked_are_independent() {
         let mut w = Wheel::default();
