@@ -30,6 +30,9 @@ pub enum Action {
     NextTab,
     PreviousTab,
     Place,
+    ImportReference,
+    ToggleReferences,
+    LightenReferences,
     Save,
     SaveAs,
     Export(&'static str),
@@ -280,6 +283,7 @@ pub fn menus() -> Vec<(&'static str, Vec<Entry>)> {
                 Item(Action::Open, "Open…", cmd(Key::O)),
                 RecentMenu,
                 Item(Action::Place, "Place…", cmd_shift(Key::P)),
+                Item(Action::ImportReference, "Import Reference Image…", None),
                 Sep,
                 Item(Action::CloseTab, "Close", cmd(Key::W)),
                 Item(Action::Save, "Save", cmd(Key::S)),
@@ -483,6 +487,16 @@ pub fn menus() -> Vec<(&'static str, Vec<Entry>)> {
                 Item(Action::ZoomFit, "Zoom to Fit", cmd(Key::Num0)),
                 Sep,
                 Item(Action::ToggleStitchLines, "Stitch Lines", cmd(Key::Y)),
+                Item(
+                    Action::ToggleReferences,
+                    "Show Reference Images",
+                    cmd_shift(Key::I),
+                ),
+                Item(
+                    Action::LightenReferences,
+                    "Lighten Reference Images",
+                    cmd_shift(Key::L),
+                ),
                 Item(Action::ToggleGrid, "Grid", cmd(Key::Quote)),
                 Item(Action::ToggleSmartGuides, "Smart Guides", cmd(Key::U)),
                 Sub(
@@ -797,6 +811,7 @@ impl Studio {
     }
 
     pub fn action_enabled_with(&self, a: Action, ms: &MenuState) -> bool {
+        if matches!(a, Action::ToggleReferences | Action::LightenReferences) { return !self.doc.references.is_empty(); }
         let has_sel = ms.has_sel;
         let has_design = ms.has_design;
         match a {
@@ -874,6 +889,7 @@ impl Studio {
     }
 
     pub fn action_enabled(&self, a: Action) -> bool {
+        if matches!(a, Action::ToggleReferences | Action::LightenReferences) { return !self.doc.references.is_empty(); }
         let has_sel = self.has_selection();
         let has_design = !self.design.blocks.is_empty();
         match a {
@@ -979,6 +995,8 @@ impl Studio {
 
     pub fn action_checked(&self, a: Action) -> Option<bool> {
         Some(match a {
+            Action::ToggleReferences => self.references_shown(),
+            Action::LightenReferences => self.references_lightened(),
             Action::ToggleGrid => self.view_tools.grid,
             Action::ToggleSmartGuides => self.prefs.smart_guides,
             Action::Units(u) => self.dock.units == u,
@@ -1065,6 +1083,15 @@ impl Studio {
                 }
             }
             Action::ClearRecent => self.recent.clear(),
+            Action::ImportReference => {
+                let req = crate::file_dialog::Request::open().filter(
+                    tr("Reference images"),
+                    &["png", "jpg", "jpeg", "webp", "gif", "bmp", "tif", "tiff"],
+                );
+                self.file_dialog(req, crate::file_dialog::Then::ImportReference);
+            }
+            Action::ToggleReferences => self.toggle_reference_visibility(),
+            Action::LightenReferences => self.toggle_reference_lighten(),
             Action::Place => {
                 let mut exts = vec!["svg"];
                 exts.extend(zigzag::trace::IMAGE_FORMATS);

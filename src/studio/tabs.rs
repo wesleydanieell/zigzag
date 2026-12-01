@@ -238,6 +238,7 @@ impl Studio {
         self.doc.path.is_none()
             && !self.modified
             && self.doc.shapes.is_empty()
+            && self.doc.references.is_empty()
             && self.undo.is_empty()
     }
 

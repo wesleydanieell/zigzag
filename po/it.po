@@ -31,6 +31,10 @@ msgstr "Cancella menu"
 msgid "Place…"
 msgstr "Inserisci…"
 
+#: src/studio/commands.rs
+msgid "Import Reference Image…"
+msgstr "Importa immagine di riferimento…"
+
 #: src/studio/commands.rs src/studio/library.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs
 msgid "Close"
 msgstr "Chiudi"
@@ -99,6 +103,10 @@ msgstr "Stampa scheda…"
 msgid "Send to Machine…"
 msgstr "Invia alla macchina…"
 
+#: src/studio/commands.rs src/studio/update.rs
+msgid "Quit ZigZag"
+msgstr "Esci da ZigZag"
+
 #: src/studio/commands.rs
 msgid "Edit"
 msgstr "Modifica"
@@ -146,6 +154,10 @@ msgstr "Deseleziona tutto"
 #: src/studio/commands.rs
 msgid "Select Same Stitch Type"
 msgstr "Seleziona stesso tipo di punto"
+
+#: src/studio/commands.rs
+msgid "Settings…"
+msgstr "Impostazioni…"
 
 #: src/studio/commands.rs
 msgid "Object"
@@ -251,7 +263,7 @@ msgstr "Blocca"
 msgid "Unlock All"
 msgstr "Sblocca tutto"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/references.rs
 msgid "Hide"
 msgstr "Nascondi"
 
@@ -487,6 +499,14 @@ msgstr "Adatta alla finestra"
 msgid "Stitch Lines"
 msgstr "Linee dei punti"
 
+#: src/studio/commands.rs
+msgid "Show Reference Images"
+msgstr "Mostra immagini di riferimento"
+
+#: src/studio/commands.rs
+msgid "Lighten Reference Images"
+msgstr "Schiarisci immagini di riferimento"
+
 #: src/stitch/motif.rs src/studio/chrome.rs src/studio/commands.rs
 msgid "Grid"
 msgstr "Griglia"
@@ -620,6 +640,10 @@ msgid "Help"
 msgstr "Aiuto"
 
 #: src/studio/commands.rs
+msgid "Check for Updates…"
+msgstr "Verifica aggiornamenti…"
+
+#: src/studio/commands.rs
 msgid "What's New in ZigZag"
 msgstr "Novità di ZigZag"
 
@@ -650,18 +674,6 @@ msgstr "Mostra log degli arresti anomali"
 #: src/studio/commands.rs
 msgid "About ZigZag"
 msgstr "Informazioni su ZigZag"
-
-#: src/studio/commands.rs
-msgid "Check for Updates…"
-msgstr "Verifica aggiornamenti…"
-
-#: src/studio/commands.rs
-msgid "Settings…"
-msgstr "Impostazioni…"
-
-#: src/studio/commands.rs src/studio/update.rs
-msgid "Quit ZigZag"
-msgstr "Esci da ZigZag"
 
 #: src/machine/profile.rs
 msgid "Bluetooth (Brother Skitch)"
@@ -1660,10 +1672,6 @@ msgstr "Sistema"
 msgid "Chip"
 msgstr "Chip"
 
-#: src/studio/settings.rs src/studio/sew.rs src/studio/support.rs
-msgid "Model"
-msgstr "Modello"
-
 #: src/studio/support.rs
 msgid "Memory"
 msgstr "Memoria"
@@ -1679,6 +1687,10 @@ msgstr "Scala schermo"
 #: src/studio/support.rs
 msgid "Stitches drawn by"
 msgstr "Punti disegnati da"
+
+#: src/studio/settings.rs src/studio/support.rs
+msgid "Language"
+msgstr "Lingua"
 
 #: src/studio/about.rs
 msgid "Version {version} · SVG to machine embroidery"
@@ -2829,6 +2841,10 @@ msgstr "Immagini da ricalcare"
 #: src/studio/commands.rs
 msgid "{file} isn't there any more."
 msgstr "{file} non c'è più."
+
+#: src/studio/commands.rs src/studio/references.rs
+msgid "Reference images"
+msgstr "Immagini di riferimento"
 
 #: src/studio/commands.rs
 msgid "Artwork and machine files"
@@ -5544,6 +5560,18 @@ msgstr[1] "Tracciati uniti ({n} punti)."
 msgid "Couldn't join the paths: {error}"
 msgstr "Impossibile unire i tracciati: {error}"
 
+#: src/studio/references.rs
+msgid "Reference image imported."
+msgstr "Immagine di riferimento importata."
+
+#: src/studio/references.rs
+msgid "Reference image"
+msgstr "Immagine di riferimento"
+
+#: src/studio/references.rs
+msgid "Show"
+msgstr "Mostra"
+
 #: src/studio/review.rs
 msgid "Annotate"
 msgstr "Annota"
@@ -5975,10 +6003,6 @@ msgid "Connections"
 msgstr "Connessioni"
 
 #: src/studio/settings.rs
-msgid "Language"
-msgstr "Lingua"
-
-#: src/studio/settings.rs
 msgid "Match System ({language})"
 msgstr "Come il sistema ({language})"
 
@@ -6129,6 +6153,10 @@ msgstr "L'agente con cui parla il pannello Agente. Cambiarlo avvia una nuova cha
 #: src/studio/settings.rs src/studio/slash.rs
 msgid "Default"
 msgstr "Predefinito"
+
+#: src/studio/settings.rs src/studio/sew.rs
+msgid "Model"
+msgstr "Modello"
 
 #: src/studio/settings.rs
 msgid "Effort"

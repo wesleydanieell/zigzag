@@ -31,6 +31,10 @@ msgstr "Menü leeren"
 msgid "Place…"
 msgstr "Platzieren …"
 
+#: src/studio/commands.rs
+msgid "Import Reference Image…"
+msgstr "Referenzbild importieren…"
+
 #: src/studio/commands.rs src/studio/library.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs
 msgid "Close"
 msgstr "Schließen"
@@ -99,6 +103,10 @@ msgstr "Arbeitsblatt drucken …"
 msgid "Send to Machine…"
 msgstr "An Maschine senden …"
 
+#: src/studio/commands.rs src/studio/update.rs
+msgid "Quit ZigZag"
+msgstr "ZigZag beenden"
+
 #: src/studio/commands.rs
 msgid "Edit"
 msgstr "Bearbeiten"
@@ -146,6 +154,10 @@ msgstr "Auswahl aufheben"
 #: src/studio/commands.rs
 msgid "Select Same Stitch Type"
 msgstr "Gleiche Stichart auswählen"
+
+#: src/studio/commands.rs
+msgid "Settings…"
+msgstr "Einstellungen …"
 
 #: src/studio/commands.rs
 msgid "Object"
@@ -251,7 +263,7 @@ msgstr "Sperren"
 msgid "Unlock All"
 msgstr "Alle entsperren"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/references.rs
 msgid "Hide"
 msgstr "Ausblenden"
 
@@ -487,6 +499,14 @@ msgstr "Einpassen"
 msgid "Stitch Lines"
 msgstr "Stichlinien"
 
+#: src/studio/commands.rs
+msgid "Show Reference Images"
+msgstr "Referenzbilder anzeigen"
+
+#: src/studio/commands.rs
+msgid "Lighten Reference Images"
+msgstr "Referenzbilder aufhellen"
+
 #: src/stitch/motif.rs src/studio/chrome.rs src/studio/commands.rs
 msgid "Grid"
 msgstr "Raster"
@@ -620,6 +640,10 @@ msgid "Help"
 msgstr "Hilfe"
 
 #: src/studio/commands.rs
+msgid "Check for Updates…"
+msgstr "Nach Updates suchen …"
+
+#: src/studio/commands.rs
 msgid "What's New in ZigZag"
 msgstr "Neu in ZigZag"
 
@@ -650,18 +674,6 @@ msgstr "Absturzberichte"
 #: src/studio/commands.rs
 msgid "About ZigZag"
 msgstr "Über ZigZag"
-
-#: src/studio/commands.rs
-msgid "Check for Updates…"
-msgstr "Nach Updates suchen …"
-
-#: src/studio/commands.rs
-msgid "Settings…"
-msgstr "Einstellungen …"
-
-#: src/studio/commands.rs src/studio/update.rs
-msgid "Quit ZigZag"
-msgstr "ZigZag beenden"
 
 #: src/machine/profile.rs
 msgid "Bluetooth (Brother Skitch)"
@@ -1660,10 +1672,6 @@ msgstr "System"
 msgid "Chip"
 msgstr "Chip"
 
-#: src/studio/settings.rs src/studio/sew.rs src/studio/support.rs
-msgid "Model"
-msgstr "Modell"
-
 #: src/studio/support.rs
 msgid "Memory"
 msgstr "Speicher"
@@ -1679,6 +1687,10 @@ msgstr "Bildschirmskalierung"
 #: src/studio/support.rs
 msgid "Stitches drawn by"
 msgstr "Stiche gezeichnet mit"
+
+#: src/studio/settings.rs src/studio/support.rs
+msgid "Language"
+msgstr "Sprache"
 
 #: src/studio/about.rs
 msgid "Version {version} · SVG to machine embroidery"
@@ -2829,6 +2841,10 @@ msgstr "Bilder zum Nachzeichnen"
 #: src/studio/commands.rs
 msgid "{file} isn't there any more."
 msgstr "{file} ist nicht mehr da."
+
+#: src/studio/commands.rs src/studio/references.rs
+msgid "Reference images"
+msgstr "Referenzbilder"
 
 #: src/studio/commands.rs
 msgid "Artwork and machine files"
@@ -5544,6 +5560,18 @@ msgstr[1] "Pfade verbunden ({n} Punkte)."
 msgid "Couldn't join the paths: {error}"
 msgstr "Die Pfade konnten nicht verbunden werden: {error}"
 
+#: src/studio/references.rs
+msgid "Reference image imported."
+msgstr "Referenzbild importiert."
+
+#: src/studio/references.rs
+msgid "Reference image"
+msgstr "Referenzbild"
+
+#: src/studio/references.rs
+msgid "Show"
+msgstr "Anzeigen"
+
 #: src/studio/review.rs
 msgid "Annotate"
 msgstr "Kommentieren"
@@ -5975,10 +6003,6 @@ msgid "Connections"
 msgstr "Verbindungen"
 
 #: src/studio/settings.rs
-msgid "Language"
-msgstr "Sprache"
-
-#: src/studio/settings.rs
 msgid "Match System ({language})"
 msgstr "Wie System ({language})"
 
@@ -6129,6 +6153,10 @@ msgstr "Der Agent, mit dem das Agent-Bedienfeld spricht. Ein Wechsel beginnt ein
 #: src/studio/settings.rs src/studio/slash.rs
 msgid "Default"
 msgstr "Standard"
+
+#: src/studio/settings.rs src/studio/sew.rs
+msgid "Model"
+msgstr "Modell"
 
 #: src/studio/settings.rs
 msgid "Effort"

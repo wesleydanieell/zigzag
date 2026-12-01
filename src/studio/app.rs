@@ -134,6 +134,7 @@ pub const UNDO_STEPS: usize = 200;
 
 pub struct Studio {
     pub doc: Document,
+    pub(crate) references: crate::references::ReferenceUi,
     /// The document as of the last completed edit (what undo returns to).
     pub(crate) stable: Document,
     pub design: Design,
@@ -993,6 +994,7 @@ impl Studio {
             playing: false,
             speed: 400.0,
             player_acc: 0.0,
+            references: Default::default(),
             undo: Vec::new(),
             redo: Vec::new(),
             redo_cleared: 0,
@@ -1341,10 +1343,17 @@ impl Studio {
     pub(crate) fn push_undo(&mut self, doc: Document) {
         self.undo.push(doc);
         // (A batch counts on its steps' places in the history: trimmed after.)
-        if !self.batching && self.undo.len() > UNDO_STEPS {
+        if !self.batching {
+            self.trim_undo();
+        }
+    }
+
+    fn trim_undo(&mut self) {
+        if self.undo.len() > UNDO_STEPS {
             let extra = self.undo.len() - UNDO_STEPS;
             self.undo.drain(..extra);
         }
+        crate::references::trim_reference_history(&mut self.undo, &self.doc);
     }
 
     pub(crate) fn clear_redo(&mut self) {
@@ -2138,10 +2147,7 @@ impl Studio {
                 self.batching = true;
                 let result = self.answer_call(&call.name, &call.args, call.panel);
                 self.batching = false;
-                if self.undo.len() > UNDO_STEPS {
-                    let extra = self.undo.len() - UNDO_STEPS;
-                    self.undo.drain(..extra);
-                }
+                self.trim_undo();
                 let w = WaitingCall {
                     call,
                     at,
@@ -3685,6 +3691,7 @@ impl Studio {
             over,
             color32(self.doc.settings.cloth),
         );
+        self.paint_references(&painter, rect);
         if self.view_tools.grid {
             crate::view_tools::draw_grid(&painter, rect, &self.view);
         }
