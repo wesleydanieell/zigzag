@@ -452,9 +452,10 @@ impl<T: 'static> EventLoop<T> {
                 // Keep it separate from contact arbitration and never move
                 // the emulated pointer during an active drawing/pan gesture.
                 if matches!(motion_event.action(), MotionAction::HoverEnter | MotionAction::HoverMove | MotionAction::HoverExit) {
-                    if self.accepted_touch.is_empty()
-                        && let Some(pointer) = motion_event.pointers().find(|p| matches!(p.tool_type(), ToolType::Stylus | ToolType::Eraser))
-                    {
+                    if let (true, Some(pointer)) = (
+                        self.accepted_touch.is_empty(),
+                        motion_event.pointers().find(|p| matches!(p.tool_type(), ToolType::Stylus | ToolType::Eraser)),
+                    ) {
                         let event = if motion_event.action() == MotionAction::HoverExit {
                             event::WindowEvent::CursorLeft { device_id }
                         } else {
