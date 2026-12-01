@@ -134,6 +134,7 @@ impl Studio {
     /// Drop what the tool in hand began on the press that's still down,
     /// the document and the path being drawn as they were before it.
     pub(crate) fn call_off_gesture(&mut self) {
+        self.cancel_reference_drag();
         // Something being moved, sized or turned.
         if let Some(d) = self.drag.take() {
             self.doc = d.base;

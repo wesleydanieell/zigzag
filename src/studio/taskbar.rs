@@ -753,10 +753,7 @@ impl Studio {
             match self.update_lettering(i, &spec) {
                 Ok(()) => {}
                 Err(e) => {
-                    self.status = tr!(
-                        "Couldn't update the text: {error}",
-                        error = format!("{e:#}")
-                    )
+                    self.status = tr!("Couldn't update the text: {error}", error = format!("{e:#}"))
                 }
             }
         }
@@ -831,9 +828,7 @@ fn outline_button(
 ) -> egui::Response {
     let p = pal_ui(ui);
     let (r, resp) = ui.allocate_exact_size(Vec2::splat(BUTTON), Sense::click());
-    resp.widget_info(|| {
-        egui::WidgetInfo::selected(egui::Role::Button, true, open, trc("stitch", "Outline"))
-    });
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, open, trc("stitch", "Outline")));
     if open {
         let lit = if p.dark {
             Color32::from_rgb(70, 70, 74)
