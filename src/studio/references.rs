@@ -4,10 +4,15 @@ use crate::app::{Studio, Tool};
 use crate::icons::Icon;
 use crate::theme;
 use eframe::egui::{self, Color32, Rect};
-use geometry::{Handle, ReferenceDrag, contains_reference, handle_at, screen_handles};
+use geometry::{
+    Handle, ReferenceDrag, contains_reference, handle_at, reference_bounds, screen_handles,
+};
 use std::sync::Arc;
 use zigzag::i18n::tr;
-use zigzag::{document::references::ReferenceImage, geom::P};
+use zigzag::{
+    document::references::ReferenceImage,
+    geom::{Bounds, P},
+};
 
 #[derive(Default)]
 pub(crate) struct ReferenceUi {
@@ -24,6 +29,8 @@ pub(crate) struct ReferenceUi {
     leave_for: Option<ReferenceDestination>,
     hidden: bool,
     lightened: bool,
+    guides: Vec<(P, P)>,
+    targets: Vec<Bounds>,
 }
 #[derive(Clone, Copy)]
 struct ReferenceOrderDrag {
@@ -155,6 +162,8 @@ impl Studio {
         self.references.order.clear();
         self.references.pending = None;
         self.references.leave_for = None;
+        self.references.guides.clear();
+        self.references.targets.clear();
     }
 
     fn push_reference_undo(&mut self, base: ReferenceImage) {
@@ -463,6 +472,7 @@ impl Studio {
 
     pub(crate) fn reference_canvas_input(&mut self, resp: &egui::Response, rect: Rect) {
         if self.reference_leaving() || self.references.hidden {
+            self.references.guides.clear();
             return;
         }
         if resp.clicked_by(egui::PointerButton::Primary)
@@ -528,6 +538,34 @@ impl Studio {
             }
             return;
         }
+        self.references.guides.clear();
+        if self.prefs.smart_guides
+            && self.references.drag.is_none()
+            && resp.is_pointer_button_down_on()
+        {
+            let (hw, hh) = self.hoop_dims();
+            let mut targets = vec![Bounds {
+                min: P::new(-hw * 5., -hh * 5.),
+                max: P::new(hw * 5., hh * 5.),
+            }];
+            targets.extend(
+                (0..self.doc.shapes.len())
+                    .filter(|&i| !self.doc.shapes[i].params.hidden())
+                    .map(|i| self.art_bounds(&[i]))
+                    .filter(|b| !b.is_empty()),
+            );
+            let selected = self.references.edit.as_ref().map(|e| e.index);
+            targets.extend(
+                self.doc
+                    .references
+                    .iter()
+                    .enumerate()
+                    .filter(|(i, r)| Some(*i) != selected && r.visible)
+                    .map(|(_, r)| reference_bounds(r, self.doc.offset)),
+            );
+            self.references.targets = targets;
+        }
+        let tol = self.snap_tol();
         let Some(e) = self.references.edit.as_mut() else {
             return;
         };
@@ -560,7 +598,20 @@ impl Studio {
             let snap = resp.ctx.input(|i| i.modifiers.shift);
             let at = self.view.to_design(rect, pos) + self.doc.offset;
             let proportional = self.references.proportional || snap;
-            e.image = drag.update(at, proportional, snap);
+            let (image, guides) = drag.aligned(
+                at,
+                proportional,
+                snap,
+                self.doc.offset,
+                if self.prefs.smart_guides {
+                    &self.references.targets
+                } else {
+                    &[]
+                },
+                tol,
+            );
+            e.image = image;
+            self.references.guides = guides;
         }
         let released = if !resp.ctx.input(|i| i.pointer.primary_down()) {
             self.references
@@ -571,6 +622,10 @@ impl Studio {
         } else {
             None
         };
+        if self.references.drag.is_none() {
+            self.references.guides.clear();
+            self.references.targets.clear();
+        }
         let handle = self.references.drag.as_ref().map(|d| d.handle).or_else(|| {
             resp.hover_pos()
                 .and_then(|p| handle_at(&e.image, self.view, rect, self.doc.offset, p))
@@ -611,6 +666,7 @@ impl Studio {
             painter.rect_stroke(r, 1., stroke, egui::StrokeKind::Middle);
         }
         painter.circle(rotate, 5., Color32::WHITE, stroke);
+        crate::layout::paint_alignment_guides(painter, rect, &self.view, &self.references.guides);
     }
 
     pub(crate) fn import_reference(&mut self, path: &std::path::Path) {
@@ -1194,6 +1250,53 @@ mod tests {
             drag.update(center + P::new(0., 100.), false, true).angle,
             120.
         );
+    }
+
+    #[test]
+    fn reference_alignment_uses_native_bounds_and_preserves_resize_anchor() {
+        let mut r = ReferenceImage::decode(png()).unwrap();
+        r.width = 100.;
+        r.height = 50.;
+        r.center_at(P::new(100., 100.));
+        let target = Bounds {
+            min: P::new(0., 0.),
+            max: P::new(200., 200.),
+        };
+        let drag = ReferenceDrag {
+            handle: Handle::Move,
+            start: r.center(),
+            base: r.clone(),
+        };
+        let (moved, guides) = drag.aligned(
+            r.center() + P::new(3., -2.),
+            false,
+            false,
+            P::default(),
+            &[target],
+            6.,
+        );
+        assert_eq!(moved.center(), r.center());
+        assert_eq!(guides.len(), 2);
+        let anchor = r.corners()[0];
+        let drag = ReferenceDrag {
+            handle: Handle::Scale(1, 1),
+            start: r.corners()[2],
+            base: r.clone(),
+        };
+        let (scaled, guides) = drag.aligned(
+            P::new(197., 198.),
+            false,
+            false,
+            P::default(),
+            &[target],
+            6.,
+        );
+        assert!(scaled.corners()[2].dist(P::new(200., 200.)) < 1e-8);
+        assert!(scaled.corners()[0].dist(anchor) < 1e-8);
+        assert_eq!(guides.len(), 2);
+        let (free, guides) = drag.aligned(P::new(197., 198.), false, false, P::default(), &[], 6.);
+        assert!(free.corners()[2].dist(P::new(197., 198.)) < 1e-8);
+        assert!(guides.is_empty());
     }
 
     #[test]
