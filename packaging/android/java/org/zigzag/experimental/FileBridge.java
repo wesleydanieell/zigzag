@@ -24,7 +24,7 @@ import java.util.concurrent.atomic.AtomicReference;
 /** Storage Access Framework. URIs and grants stay on Android's side. */
 final class FileBridge {
     private static final int PICK = 4017;
-    private static final long MAX_IMPORT = 128L * 1024 * 1024;
+    private static final long MAX_IMPORT = 256L * 1024 * 1024;
     private final Activity activity;
     private final SharedPreferences grants;
     private final AtomicReference<String> answer = new AtomicReference<>();
@@ -52,7 +52,11 @@ final class FileBridge {
                     intent.addCategory(Intent.CATEGORY_OPENABLE);
                     // Machine formats have inconsistent MIME registration; use
                     // the provider's picker and validate the extension on return.
-                    intent.setType(save && name.endsWith(".svg") ? "image/svg+xml" : "*/*");
+                    boolean rasterOnly = !save && allowed.length > 0;
+                    for (String ext : allowed) {
+                        rasterOnly &= java.util.Arrays.asList("png", "jpg", "jpeg", "webp", "gif", "bmp", "tif", "tiff").contains(ext);
+                    }
+                    intent.setType(rasterOnly ? "image/*" : (save && name.endsWith(".svg") ? "image/svg+xml" : "*/*"));
                     if (save) {
                         intent.putExtra(Intent.EXTRA_TITLE, name);
                     }

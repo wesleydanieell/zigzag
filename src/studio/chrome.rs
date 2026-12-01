@@ -203,6 +203,7 @@ impl Studio {
                 // tools scroll in the remaining width of the original bar.
                 #[cfg(target_os = "android")]
                 if self.dock.stitch_toolbar
+                    && !self.editing_reference()
                     && !self.dock.stitch_toolbar_floating
                 {
                     let rect = ui.available_rect_before_wrap();
@@ -307,6 +308,15 @@ impl Studio {
             ui.spacing_mut().item_spacing.y = if crate::platform::TABLET_WORKSPACE { 2.0 } else { 4.0 };
             ui.add_space(if crate::platform::TABLET_WORKSPACE { 4.0 } else { 8.0 });
             for (t, label, key) in TOOLS {
+                if t == Tool::Select {
+                    let active = self.editing_reference();
+                    if icon_button(ui, Icon::Select, trc("tool", label), self.tool == t && !active, button_size)
+                        .on_hover_text(format!("{} ({})",trc("tool",label),key.name())).clicked() {
+                        self.set_tool(t);
+                    }
+                    self.reference_cursor_button(ui, button_size);
+                    continue;
+                }
                 // Groups: the Pen's (Pen, Add / Delete Anchor Point, Anchor
                 // Point) and the shapes', each in one slot with a flyout.
                 match t {
@@ -331,7 +341,7 @@ impl Studio {
                             ui,
                             Icon::RotateTool,
                             trc("tool", "Rotate"),
-                            self.tool == Tool::Rotate,
+                            self.tool == Tool::Rotate && !self.editing_reference(),
                             button_size,
                         )
                         .on_hover_text(format!("{} (Shift+R)", trc("tool", "Rotate")));
@@ -340,7 +350,7 @@ impl Studio {
                         }
                         // A double-click on the tool: its dialog, as in
                         // VectorCraft and Illustrator.
-                        if r.double_clicked() {
+                        if r.double_clicked() && !self.editing_reference() {
                             self.open_rotate_dialog(None);
                         }
                         self.group_button(ui, crate::flyout::Group::Build);
@@ -366,7 +376,7 @@ impl Studio {
                 } else {
                     format!("{label} ({})", key.name())
                 };
-                let r = icon_button(ui, icon, label, self.tool == t, button_size).on_hover_text(tip);
+                let r = icon_button(ui, icon, label, self.tool == t && !self.editing_reference(), button_size).on_hover_text(tip);
                 if r.clicked() {
                     self.set_tool(t);
                 }
@@ -384,7 +394,7 @@ impl Studio {
             ui.add_space(10.0);
             use crate::threads::SelThread;
             let thread = self.selection_thread();
-            let sense = if thread == SelThread::None {
+            let sense = if self.editing_reference() || thread == SelThread::None {
                 Sense::hover()
             } else {
                 Sense::click()

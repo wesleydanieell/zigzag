@@ -83,6 +83,7 @@ impl Studio {
     /// the canvas. Hiding it remembers its last placement.
     pub(crate) fn tablet_stitch_toolbar(&mut self, ctx: &egui::Context) {
         if !crate::platform::TABLET_WORKSPACE
+            || self.editing_reference()
             || !self.dock.stitch_toolbar
             || !self.dock.stitch_toolbar_floating
             || !self.canvas_rect.is_positive()

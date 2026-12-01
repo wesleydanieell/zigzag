@@ -1881,6 +1881,13 @@ impl Studio {
                     .inner_margin(theme::pad())
                     .show(ui, |ui| {
                         ui.set_width(ui.available_width());
+                        // Keep every panel in its normal place. Only the reference
+                        // controls are editable while a reference draft is in hand.
+                        if s.editing_reference()
+                            && !matches!(id, PanelId::Transform | PanelId::Objects)
+                        {
+                            ui.disable();
+                        }
                         body(s, ui);
                     });
             };
@@ -3895,8 +3902,61 @@ impl Studio {
             }
             self.dock_ui.seq_runs = runs;
         }
-        self.objects_list(ui);
+        let top = ui.cursor().top();
+        let two_lists = !sequence && (!self.doc.references.is_empty() || self.references.show_layers);
+        if two_lists {
+            theme::segmented(
+                ui,
+                "layers-kind",
+                &mut self.references.show_layers,
+                &[(false, tr("Embroidery")), (true, tr("References"))],
+            );
+            ui.add_space((theme::space::S - ui.spacing().item_spacing.y).max(0.));
+        }
+        let selector_h = (ui.cursor().top() - top).max(0.);
+        if !sequence && self.references.show_layers {
+            let count = self.doc.references.len();
+            let rows = self.object_rows().len().max(count);
+            let height = self.layer_list_height(rows, false);
+            let overhead = self.reference_layers(ui, height);
+            self.dock_ui.layers_rows_h[0] = rows as f32 * LAYER_ROW_H;
+            self.dock_ui.layers_overhead[0] = selector_h + overhead + theme::pad().sum().y;
+        } else {
+            if self.editing_reference() {
+                ui.add_enabled_ui(false, |ui| self.objects_list(ui));
+            } else {
+                self.objects_list(ui);
+            }
+            self.dock_ui.layers_overhead[usize::from(sequence)] += selector_h;
+        }
         self.dock_ui.in_sequence = false;
+    }
+
+    /// Both kinds of Layers use the same viewport height. Sequence keeps
+    /// its own list and the native panel sizing rules.
+    fn layer_list_height(&self, rows: usize, sequence: bool) -> f32 {
+        match self.dock_ui.current {
+            _ if crate::platform::TABLET_WORKSPACE && self.dock_ui.in_window => {
+                let room = self.dock_ui.body_max.unwrap_or(320.0);
+                (room - self.dock_ui.layers_overhead[usize::from(sequence)].max(48.0)).max(32.0)
+            }
+            Some(Place::Float) | None => 320.0,
+            Some(side) if self.dock_iconic(side) => 320.0,
+            Some(_) if self.dock_ui.set_h.is_some() => {
+                (self.dock_ui.set_h.unwrap_or(0.0)
+                    - self.dock_ui.layers_overhead[usize::from(sequence)])
+                .max(LAYER_ROW_H)
+            }
+            Some(side) => {
+                let h = self.dock_ui.column_h[side.side()];
+                if self.panels_in(side).len() > 1 {
+                    (rows.max(3) as f32 * LAYER_ROW_H + 8.0)
+                        .clamp(110.0, (h * 0.36).max(110.0))
+                } else {
+                    (h - 20.0 - 26.0 - 64.0).max(120.0)
+                }
+            }
+        }
     }
 
     fn objects_list(&mut self, ui: &mut egui::Ui) {
@@ -3911,30 +3971,13 @@ impl Studio {
         // A letter's row: what's said of the thread after it.
         let mut letter_cmd: Option<(usize, usize, Option<zigzag::params::Link>)> = None;
         let mut open_text: Option<usize> = None;
-        // The list fills its dock when it's alone there; sharing, it's as
-        // tall as its rows, up to a third of the dock (then it scrolls).
-        let list_h = match self.dock_ui.current {
-            _ if crate::platform::TABLET_WORKSPACE && self.dock_ui.in_window => {
-                let room = self.dock_ui.body_max.unwrap_or(320.0);
-                (room - self.dock_ui.layers_overhead[usize::from(sequence)].max(48.0)).max(32.0)
-            }
-            Some(Place::Float) | None => 320.0,
-            Some(side) if self.dock_iconic(side) => 320.0,
-            // (As tall as its edge was dragged to, less its buttons.)
-            Some(_) if self.dock_ui.set_h.is_some() => {
-                (self.dock_ui.set_h.unwrap_or(0.0)
-                    - self.dock_ui.layers_overhead[usize::from(sequence)])
-                .max(26.0)
-            }
-            Some(side) => {
-                let h = self.dock_ui.column_h[side.side()];
-                if self.panels_in(side).len() > 1 {
-                    (rows.len().max(3) as f32 * 26.0 + 8.0).clamp(110.0, (h * 0.36).max(110.0))
-                } else {
-                    (h - 20.0 - 26.0 - 64.0).max(120.0)
-                }
-            }
+        let two_lists = !sequence && (!self.doc.references.is_empty() || self.references.show_layers);
+        let row_count = if two_lists {
+            rows.len().max(self.doc.references.len())
+        } else {
+            rows.len()
         };
+        let list_h = self.layer_list_height(row_count, sequence);
         let sel = self.sel_index();
         let all_sel: std::collections::HashSet<usize> = self.sel_indices().into_iter().collect();
         // Objects with a warning, found once rather than per row.
@@ -3962,7 +4005,7 @@ impl Studio {
         let mut renamed: Option<Option<(usize, String)>> = None;
         // Only the rows in view are laid out and painted (a traced design
         // has hundreds; each row is text, an icon and a hover check).
-        const ROW: f32 = 26.0;
+        const ROW: f32 = LAYER_ROW_H;
         // The rows' pictures: on the cloth's color, checked again when the
         // document or its plan changes, left alone during a drag.
         let cloth = crate::canvas::color32(self.doc.settings.cloth);
@@ -4035,11 +4078,11 @@ impl Studio {
         // is cut to what's left of the dock below it.)
         let held = self.dock_ui.set_h.is_some();
         let list_top = ui.cursor().top();
-        self.dock_ui.layers_rows_h[usize::from(sequence)] = rows.len() as f32 * ROW;
+        self.dock_ui.layers_rows_h[usize::from(sequence)] = row_count as f32 * ROW;
         egui::ScrollArea::vertical()
             .id_salt(("objects", sequence))
             .max_height(list_h)
-            .min_scrolled_height(if held { list_h } else { 64.0 })
+            .min_scrolled_height(if held || two_lists { list_h } else { 64.0 })
             .auto_shrink([false, false])
             .show_rows(ui, ROW, rows.len(), |ui, range| {
                 // The last layer's row laid out, for a drop below them all.
@@ -5273,23 +5316,9 @@ impl Studio {
             return;
         }
         // The copy at the pointer.
-        ui.ctx().set_cursor_icon(egui::CursorIcon::Grabbing);
         if let Some(at) = at {
-            let p = pal_ui(ui);
-            let painter = ui.ctx().layer_painter(egui::LayerId::new(
-                egui::Order::Tooltip,
-                egui::Id::unique("layer-drag-ghost"),
-            ));
-            let galley =
-                painter.layout_no_wrap(label, egui::FontId::proportional(13.0), Color32::WHITE);
-            let r = Rect::from_min_size(
-                at + Vec2::new(12.0, -11.0),
-                galley.size() + Vec2::new(16.0, 8.0),
-            );
-            painter.rect_filled(r, 5.0, p.accent.gamma_multiply(0.75));
-            painter.galley(r.min + Vec2::new(8.0, 4.0), galley, Color32::WHITE);
+            paint_layer_drag_ghost(ui, at, &label);
         }
-        ui.ctx().request_repaint();
     }
 
     /// Stitch type and editing commands for the selection (context menus).
@@ -6652,6 +6681,10 @@ impl Studio {
 
     fn transform_body(&mut self, ui: &mut egui::Ui) {
         ui.spacing_mut().item_spacing.y = theme::space::S;
+        if self.editing_reference() {
+            self.reference_transform(ui);
+            return;
+        }
         if self.sel_indices().is_empty() {
             caption(ui, tr("Nothing selected."));
             return;
@@ -6807,10 +6840,33 @@ fn paint_mark(painter: &egui::Painter, r: Rect, mark: Mark, c: Color32) {
     }
 }
 
+/// The dimmed label carried by a Layers drag.
+pub(crate) fn paint_layer_drag_ghost(ui: &egui::Ui, at: Pos2, label: &str) {
+    ui.ctx().set_cursor_icon(egui::CursorIcon::Grabbing);
+    let p = pal_ui(ui);
+    let painter = ui.ctx().layer_painter(egui::LayerId::new(
+        egui::Order::Tooltip,
+        egui::Id::unique("layer-drag-ghost"),
+    ));
+    let galley = painter.layout_no_wrap(
+        label.to_owned(),
+        egui::FontId::proportional(13.0),
+        Color32::WHITE,
+    );
+    let r = Rect::from_min_size(
+        at + Vec2::new(12.0, -11.0),
+        galley.size() + Vec2::new(16.0, 8.0),
+    );
+    painter.rect_filled(r, 5.0, p.accent.gamma_multiply(0.75));
+    painter.galley(r.min + Vec2::new(8.0, 4.0), galley, Color32::WHITE);
+    ui.ctx().request_repaint();
+}
+
 /// The Layers list's eye and lock columns, at the left of every row (as
 /// in Illustrator's Layers, and VectorCraft's): how wide each is, and
 /// the two together.
-const FLAG_COL: f32 = 18.0;
+pub(crate) const FLAG_COL: f32 = 18.0;
+pub(crate) const LAYER_ROW_H: f32 = 26.0;
 const GUTTER: f32 = 2.0 * FLAG_COL + 2.0;
 
 /// In touch layouts, scroll the row itself; drag its thumbnail to reorder.
@@ -6825,7 +6881,7 @@ fn tablet_row_drag(ui: &egui::Ui, row: &egui::Response, rect: Rect, indent: f32)
 }
 
 /// The part of a row to the right of its eye and lock.
-fn row_body(row: Rect) -> Rect {
+pub(crate) fn row_body(row: Rect) -> Rect {
     Rect::from_min_max(Pos2::new(row.left() + GUTTER, row.top()), row.max)
 }
 
@@ -6851,27 +6907,34 @@ fn eye_and_lock(
     locked: bool,
     p: &theme::Pal,
 ) {
-    let cell = |k: f32, size: f32| {
-        Rect::from_center_size(
-            Pos2::new(row.left() + (k + 0.5) * FLAG_COL, row.center().y),
-            Vec2::splat(size),
-        )
-    };
-    // (The eye is a wide shape and the padlock a narrow one: drawn in
-    // boxes of these sizes they come out about the same height and
-    // weight, and neither looks the bigger.)
-    const EYE: f32 = 11.0;
-    const LOCK: f32 = 13.0;
-    let over = gutter_flag(row, pointer);
-    if !hidden {
-        icons::paint(painter, cell(0.0, EYE), Icon::Eye, p.secondary);
-    } else if over == Some(Flag::Hide) {
-        icons::paint(painter, cell(0.0, EYE), Icon::Eye, p.tertiary);
-    }
+    paint_layer_eye(painter, row, pointer, hidden, p);
+    let cell = Rect::from_center_size(
+        Pos2::new(row.left() + 1.5 * FLAG_COL, row.center().y),
+        Vec2::splat(13.0),
+    );
     if locked {
-        icons::paint(painter, cell(1.0, LOCK), Icon::Lock, p.text);
-    } else if over == Some(Flag::Lock) {
-        icons::paint(painter, cell(1.0, LOCK), Icon::Lock, p.tertiary);
+        icons::paint(painter, cell, Icon::Lock, p.text);
+    } else if gutter_flag(row, pointer) == Some(Flag::Lock) {
+        icons::paint(painter, cell, Icon::Lock, p.tertiary);
+    }
+}
+
+/// The visibility column, also used by non-stitching reference rows.
+pub(crate) fn paint_layer_eye(
+    painter: &egui::Painter,
+    row: Rect,
+    pointer: Option<Pos2>,
+    hidden: bool,
+    p: &theme::Pal,
+) {
+    let cell = Rect::from_center_size(
+        Pos2::new(row.left() + 0.5 * FLAG_COL, row.center().y),
+        Vec2::splat(11.0),
+    );
+    if !hidden {
+        icons::paint(painter, cell, Icon::Eye, p.secondary);
+    } else if gutter_flag(row, pointer) == Some(Flag::Hide) {
+        icons::paint(painter, cell, Icon::Eye, p.tertiary);
     }
 }
 

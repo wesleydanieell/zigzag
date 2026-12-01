@@ -134,6 +134,7 @@ pub const UNDO_STEPS: usize = 200;
 
 pub struct Studio {
     pub doc: Document,
+    pub(crate) references: crate::references::ReferenceUi,
     /// The document as of the last completed edit (what undo returns to).
     pub(crate) stable: Document,
     pub design: Design,
@@ -993,6 +994,7 @@ impl Studio {
             playing: false,
             speed: 400.0,
             player_acc: 0.0,
+            references: Default::default(),
             undo: Vec::new(),
             redo: Vec::new(),
             redo_cleared: 0,
@@ -1341,10 +1343,17 @@ impl Studio {
     pub(crate) fn push_undo(&mut self, doc: Document) {
         self.undo.push(doc);
         // (A batch counts on its steps' places in the history: trimmed after.)
-        if !self.batching && self.undo.len() > UNDO_STEPS {
+        if !self.batching {
+            self.trim_undo();
+        }
+    }
+
+    fn trim_undo(&mut self) {
+        if self.undo.len() > UNDO_STEPS {
             let extra = self.undo.len() - UNDO_STEPS;
             self.undo.drain(..extra);
         }
+        crate::references::trim_reference_history(&mut self.undo, &self.doc);
     }
 
     pub(crate) fn clear_redo(&mut self) {
@@ -2180,10 +2189,7 @@ impl Studio {
                 self.batching = true;
                 let result = self.answer_call(&call.name, &call.args, call.panel);
                 self.batching = false;
-                if self.undo.len() > UNDO_STEPS {
-                    let extra = self.undo.len() - UNDO_STEPS;
-                    self.undo.drain(..extra);
-                }
+                self.trim_undo();
                 let w = WaitingCall {
                     call,
                     at,
@@ -2412,9 +2418,10 @@ impl Studio {
                 || zigzag::formats::READABLE_FORMATS.contains(&e.as_str())
                 || zigzag::trace::is_image(&e)
         };
-        if let Some(p) = dropped
-            .into_iter()
-            .find(|p| p.extension().is_some_and(openable))
+        if !self.editing_reference()
+            && let Some(p) = dropped
+                .into_iter()
+                .find(|p| p.extension().is_some_and(openable))
         {
             self.load(&p);
         }
@@ -2471,7 +2478,12 @@ impl Studio {
                     .fill(pal.toolbar)
                     .inner_margin(egui::Margin::symmetric(10, 0)),
             )
-            .show(ui, |ui| self.status_bar(ui));
+            .show(ui, |ui| {
+                if self.editing_reference() {
+                    ui.disable();
+                }
+                self.status_bar(ui);
+            });
         egui::Panel::left("tools")
             .exact_size(bars.tools)
             .resizable(false)
@@ -2574,7 +2586,12 @@ impl Studio {
             .resizable(false)
             .show_separator_line(false)
             .frame(egui::Frame::new().fill(pal.dock))
-            .show(ui, |ui| self.doc_tabs(ui));
+            .show(ui, |ui| {
+                if self.editing_reference() {
+                    ui.disable();
+                }
+                self.doc_tabs(ui);
+            });
         egui::CentralPanel::no_frame().show(ui, |ui| {
             if self.review.showing.is_some() {
                 self.review_canvas(ui);
@@ -2611,6 +2628,7 @@ impl Studio {
         self.shape_window(&ctx);
         self.rotate_window(&ctx);
         self.trace_window(&ctx);
+        self.reference_leave_prompt(&ctx);
         self.close_prompt(&ctx);
         self.quit_prompt(&ctx);
         self.settings_window(&ctx);
@@ -2693,6 +2711,9 @@ impl Studio {
     }
 
     fn shortcuts(&mut self, ctx: &egui::Context) {
+        if self.reference_leaving() {
+            return;
+        }
         if (self.picker.is_some()
             || self.layout.offset_dialog.is_some()
             || self.previewing()
@@ -2712,6 +2733,30 @@ impl Studio {
                 self.status = tr("Trace canceled.").into();
             }
             self.dock_ui.flyout = None;
+            return;
+        }
+        if self.editing_reference() {
+            if !ctx.egui_wants_keyboard_input() {
+                if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, Key::Enter)) {
+                    self.apply_reference_edit(false);
+                    return;
+                }
+                let redo = ctx.input_mut(|i| {
+                    i.consume_key(egui::Modifiers::COMMAND | egui::Modifiers::SHIFT, Key::Z)
+                        || i.consume_key(egui::Modifiers::COMMAND, Key::Y)
+                });
+                let undo =
+                    !redo && ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, Key::Z));
+                if redo || undo {
+                    self.reference_history(redo);
+                } else if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, Key::I)) {
+                    self.toggle_reference_visibility();
+                } else if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, Key::L)) {
+                    self.toggle_reference_lighten();
+                } else {
+                    self.action_shortcuts(ctx);
+                }
+            }
             return;
         }
         // A modal dialog with a live preview takes no other commands.
@@ -3442,6 +3487,38 @@ impl Studio {
                     - P::new(scroll.x as f64, scroll.y as f64) * (10.0 / self.view.scale as f64);
             }
         }
+        if self.editing_reference() {
+            self.reference_canvas_input(&resp, rect);
+            self.hovered = None;
+            canvas::draw_hoop(
+                &painter,
+                rect,
+                &self.view,
+                hw,
+                hh,
+                &self.hoop_label_shown(),
+                self.design_over_hoop(),
+                color32(self.doc.settings.cloth),
+            );
+            self.paint_references(&painter, rect);
+            if self.view_tools.grid {
+                crate::view_tools::draw_grid(&painter, rect, &self.view);
+            }
+            let opts = DrawOptions {
+                show_jumps: self.prefs.show_jumps,
+                limit: usize::MAX,
+                thread_mm: 0.4,
+                view: self.view_tools.stitch_view,
+                background: self.doc.settings.cloth,
+                hidden: None,
+                moving: None,
+                copy: false,
+            };
+            self.paint_stitches(&painter, rect, &self.design, &opts, 0, self.replans);
+            self.paint_reference_handles(&painter, rect);
+            self.reference_task_bar(&ctx, ui.make_persistent_id("reference-task-bar"), rect);
+            return;
+        }
         let tol = 6.0 * 10.0 / self.view.scale as f64;
         self.hovered = resp.hover_pos().and_then(|h| {
             let p = self.view.to_design(rect, h);
@@ -3754,6 +3831,7 @@ impl Studio {
             over,
             color32(self.doc.settings.cloth),
         );
+        self.paint_references(&painter, rect);
         if self.view_tools.grid {
             crate::view_tools::draw_grid(&painter, rect, &self.view);
         }

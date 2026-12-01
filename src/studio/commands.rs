@@ -30,6 +30,10 @@ pub enum Action {
     NextTab,
     PreviousTab,
     Place,
+    ImportReference,
+    ReferenceSelection,
+    ToggleReferences,
+    LightenReferences,
     Save,
     SaveAs,
     Export(&'static str),
@@ -280,6 +284,7 @@ pub fn menus() -> Vec<(&'static str, Vec<Entry>)> {
                 Item(Action::Open, "Open…", cmd(Key::O)),
                 RecentMenu,
                 Item(Action::Place, "Place…", cmd_shift(Key::P)),
+                Item(Action::ImportReference, "Import Reference Image…", None),
                 Sep,
                 Item(Action::CloseTab, "Close", cmd(Key::W)),
                 Item(Action::Save, "Save", cmd(Key::S)),
@@ -483,6 +488,21 @@ pub fn menus() -> Vec<(&'static str, Vec<Entry>)> {
                 Item(Action::ZoomFit, "Zoom to Fit", cmd(Key::Num0)),
                 Sep,
                 Item(Action::ToggleStitchLines, "Stitch Lines", cmd(Key::Y)),
+                Item(
+                    Action::ReferenceSelection,
+                    "Reference Selection",
+                    cmd(Key::I),
+                ),
+                Item(
+                    Action::ToggleReferences,
+                    "Show Reference Images",
+                    cmd_shift(Key::I),
+                ),
+                Item(
+                    Action::LightenReferences,
+                    "Lighten Reference Images",
+                    cmd_shift(Key::L),
+                ),
                 Item(Action::ToggleGrid, "Grid", cmd(Key::Quote)),
                 Item(Action::ToggleSmartGuides, "Smart Guides", cmd(Key::U)),
                 Sub(
@@ -796,7 +816,32 @@ impl Studio {
         }
     }
 
+    fn reference_action_enabled(&self, a: Action) -> Option<bool> {
+        if self.reference_leaving() {
+            return Some(false);
+        }
+        if matches!(
+            a,
+            Action::ReferenceSelection | Action::ToggleReferences | Action::LightenReferences
+        ) {
+            return Some(!self.doc.references.is_empty());
+        }
+        self.editing_reference().then(|| match a {
+            Action::Undo => self.reference_can_history(false),
+            Action::Redo => self.reference_can_history(true),
+            Action::Panel(_)
+            | Action::Tool(_)
+            | Action::Quit
+            | Action::ToggleSmartGuides
+            | Action::ToggleGrid => true,
+            _ => false,
+        })
+    }
+
     pub fn action_enabled_with(&self, a: Action, ms: &MenuState) -> bool {
+        if let Some(enabled) = self.reference_action_enabled(a) {
+            return enabled;
+        }
         let has_sel = ms.has_sel;
         let has_design = ms.has_design;
         match a {
@@ -874,6 +919,9 @@ impl Studio {
     }
 
     pub fn action_enabled(&self, a: Action) -> bool {
+        if let Some(enabled) = self.reference_action_enabled(a) {
+            return enabled;
+        }
         let has_sel = self.has_selection();
         let has_design = !self.design.blocks.is_empty();
         match a {
@@ -979,6 +1027,9 @@ impl Studio {
 
     pub fn action_checked(&self, a: Action) -> Option<bool> {
         Some(match a {
+            Action::ReferenceSelection => self.editing_reference(),
+            Action::ToggleReferences => self.references_shown(),
+            Action::LightenReferences => self.references_lightened(),
             Action::ToggleGrid => self.view_tools.grid,
             Action::ToggleSmartGuides => self.prefs.smart_guides,
             Action::Units(u) => self.dock.units == u,
@@ -1065,6 +1116,16 @@ impl Studio {
                 }
             }
             Action::ClearRecent => self.recent.clear(),
+            Action::ReferenceSelection => self.toggle_reference_cursor(),
+            Action::ToggleReferences => self.toggle_reference_visibility(),
+            Action::LightenReferences => self.toggle_reference_lighten(),
+            Action::ImportReference => {
+                let req = crate::file_dialog::Request::open().filter(
+                    tr("Reference images"),
+                    &["png", "jpg", "jpeg", "webp", "gif", "bmp", "tif", "tiff"],
+                );
+                self.file_dialog(req, crate::file_dialog::Then::ImportReference);
+            }
             Action::Place => {
                 let mut exts = vec!["svg"];
                 exts.extend(zigzag::trace::IMAGE_FORMATS);
@@ -1090,6 +1151,8 @@ impl Studio {
             Action::OpenFromCloud => self.open_library(),
             Action::SaveToCloud => self.save_to_library(),
             Action::SendToMachine => self.send_action(),
+            Action::Undo if self.editing_reference() => self.reference_history(false),
+            Action::Redo if self.editing_reference() => self.reference_history(true),
             Action::Undo => self.pending_history = Some(History::Undo),
             Action::Redo => self.pending_history = Some(History::Redo),
             Action::Copy => self.copy_selected(),
@@ -1265,6 +1328,9 @@ impl Studio {
     }
 
     pub fn set_tool(&mut self, t: Tool) {
+        if !self.leave_reference_for(t) {
+            return;
+        }
         if t != self.tool {
             self.auto_hide_agent();
         }

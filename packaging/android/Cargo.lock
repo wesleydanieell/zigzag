@@ -3603,6 +3603,7 @@ dependencies = [
  "base64",
  "clap",
  "i_overlay",
+ "image",
  "kurbo 0.13.1",
  "miniz_oxide 0.8.9",
  "muda",

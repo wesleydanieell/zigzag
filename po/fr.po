@@ -31,6 +31,10 @@ msgstr "Effacer le menu"
 msgid "Place…"
 msgstr "Importer…"
 
+#: src/studio/commands.rs src/studio/references.rs
+msgid "Import Reference Image…"
+msgstr "Importer une image de référence…"
+
 #: src/studio/commands.rs src/studio/library.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs
 msgid "Close"
 msgstr "Fermer"
@@ -243,11 +247,11 @@ msgstr "Rotation à gauche de 90°"
 msgid "Rotate Right 90°"
 msgstr "Rotation à droite de 90°"
 
-#: src/studio/commands.rs src/studio/layout.rs
+#: src/studio/commands.rs src/studio/layout.rs src/studio/references.rs
 msgid "Center in Hoop"
 msgstr "Centrer dans le cadre"
 
-#: src/studio/commands.rs src/studio/layout.rs
+#: src/studio/commands.rs src/studio/layout.rs src/studio/references.rs
 msgid "Fit to Hoop"
 msgstr "Ajuster au cadre"
 
@@ -259,7 +263,7 @@ msgstr "Verrouiller"
 msgid "Unlock All"
 msgstr "Tout déverrouiller"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/references.rs
 msgid "Hide"
 msgstr "Masquer"
 
@@ -495,6 +499,18 @@ msgstr "Ajuster à la fenêtre"
 msgid "Stitch Lines"
 msgstr "Lignes de points"
 
+#: src/studio/commands.rs src/studio/references.rs
+msgid "Reference Selection"
+msgstr "Sélection de référence"
+
+#: src/studio/commands.rs
+msgid "Show Reference Images"
+msgstr "Afficher les images de référence"
+
+#: src/studio/commands.rs src/studio/references.rs
+msgid "Lighten Reference Images"
+msgstr "Éclaircir les images de référence"
+
 #: src/stitch/motif.rs src/studio/chrome.rs src/studio/commands.rs
 msgid "Grid"
 msgstr "Grille"
@@ -603,7 +619,7 @@ msgstr "Problèmes"
 msgid "Stitch"
 msgstr "Point"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/references.rs
 msgid "Transform"
 msgstr "Transformation"
 
@@ -1748,7 +1764,7 @@ msgstr "Connecté en tant que"
 msgid "Screen name"
 msgstr "Pseudo"
 
-#: src/studio/account.rs src/studio/agent.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/rotate.rs src/studio/shapes.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/trace_ui.rs src/studio/update.rs
+#: src/studio/account.rs src/studio/agent.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/references.rs src/studio/rotate.rs src/studio/shapes.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/trace_ui.rs src/studio/update.rs
 msgid "Cancel"
 msgstr "Annuler"
 
@@ -2425,7 +2441,7 @@ msgstr "Inversé : il se brode maintenant depuis l’autre extrémité."
 msgid "Couldn't reverse: {error}"
 msgstr "Impossible d’inverser : {error}"
 
-#: src/studio/app.rs src/studio/dock.rs
+#: src/studio/app.rs src/studio/dock.rs src/studio/references.rs
 msgid "{n} layer"
 msgid_plural "{n} layers"
 msgstr[0] "{n} calque"
@@ -2891,6 +2907,10 @@ msgid "{file} isn't there any more."
 msgstr "{file} n’existe plus."
 
 #: src/studio/commands.rs
+msgid "Reference images"
+msgstr "Images de référence"
+
+#: src/studio/commands.rs
 msgid "Artwork and machine files"
 msgstr "Illustrations et fichiers machine"
 
@@ -3177,6 +3197,14 @@ msgid "Layers of one thread are sewn the shortest way round again."
 msgstr "Les calques d’un même fil sont de nouveau brodés par le chemin le plus court."
 
 #: src/studio/dock.rs
+msgid "Embroidery"
+msgstr "Broderie"
+
+#: src/studio/dock.rs
+msgid "References"
+msgstr "Références"
+
+#: src/studio/dock.rs
 msgid "No layers yet. Open or drop an SVG, add text, or draw with the pen."
 msgstr "Aucun calque pour l’instant. Ouvrez ou déposez un SVG, ajoutez du texte, ou dessinez à la plume."
 
@@ -3408,7 +3436,7 @@ msgstr "Cliquez à nouveau pour ne plus le broder."
 msgid "Off: not stitched. Pick a stitch type to stitch it."
 msgstr "Désactivé : pas brodé. Choisissez un type de point pour le broder."
 
-#: src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs src/studio/tablet_chrome.rs
+#: src/studio/dock.rs src/studio/references.rs src/studio/rotate.rs src/studio/shapes.rs src/studio/tablet_chrome.rs
 msgid "Angle"
 msgstr "Angle"
 
@@ -3902,7 +3930,7 @@ msgstr[1] "{n} coupes : faites glisser pour broder par-dessus les courtes"
 msgid "No cuts"
 msgstr "Aucune coupe"
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/references.rs
 msgid "Drag thumbnail to reorder"
 msgstr "Glisser la miniature pour réordonner"
 
@@ -4386,7 +4414,7 @@ msgstr "Rotation"
 msgid "Rotation angle"
 msgstr "Angle de rotation"
 
-#: src/studio/layout.rs
+#: src/studio/layout.rs src/studio/references.rs
 msgid "Apply"
 msgstr "Appliquer"
 
@@ -5619,6 +5647,70 @@ msgstr[1] "Tracés joints ({n} points)."
 #: src/studio/pen.rs
 msgid "Couldn't join the paths: {error}"
 msgstr "Impossible de joindre les tracés : {error}"
+
+#: src/studio/references.rs
+msgid "Keep changes to the reference image?"
+msgstr "Conserver les modifications de l’image de référence ?"
+
+#: src/studio/references.rs src/studio/share.rs
+msgid "Keep"
+msgstr "Garder"
+
+#: src/studio/references.rs
+msgid "Discard Changes"
+msgstr "Ignorer les modifications"
+
+#: src/studio/references.rs
+msgid "Reference image imported."
+msgstr "Image de référence importée."
+
+#: src/studio/references.rs
+msgid "Reference image"
+msgstr "Image de référence"
+
+#: src/studio/references.rs
+msgid "Show"
+msgstr "Afficher"
+
+#: src/studio/references.rs
+msgid "Edit reference…"
+msgstr "Modifier la référence…"
+
+#: src/studio/references.rs
+msgid "Select a reference image."
+msgstr "Sélectionnez une image de référence."
+
+#: src/studio/references.rs
+msgid "Lock proportions"
+msgstr "Verrouiller les proportions"
+
+#: src/studio/references.rs
+msgid "X (mm)"
+msgstr "X (mm)"
+
+#: src/studio/references.rs
+msgid "Y (mm)"
+msgstr "Y (mm)"
+
+#: src/studio/references.rs
+msgid "Width (mm)"
+msgstr "Largeur (mm)"
+
+#: src/studio/references.rs
+msgid "Height (mm)"
+msgstr "Hauteur (mm)"
+
+#: src/studio/references.rs
+msgid "Opacity"
+msgstr "Opacité"
+
+#: src/studio/references.rs
+msgid "Reset proportions"
+msgstr "Rétablir les proportions"
+
+#: src/studio/references.rs
+msgid "Remove reference"
+msgstr "Supprimer la référence"
 
 #: src/studio/review.rs
 msgid "Annotate"
@@ -7001,10 +7093,6 @@ msgid "Delete it from zigzag.diy?"
 msgstr "Le supprimer de zigzag.diy ?"
 
 #: src/studio/share.rs
-msgid "Keep"
-msgstr "Garder"
-
-#: src/studio/share.rs
 msgid "Sharing…"
 msgstr "Partage…"
 
@@ -7635,6 +7723,14 @@ msgstr "Ne pas enregistrer"
 #: src/studio/tabs.rs
 msgid "Your changes will be lost if you don't save them."
 msgstr "Vos modifications seront perdues si vous ne les enregistrez pas."
+
+#: src/studio/taskbar.rs
+msgid "Apply (Enter)"
+msgstr "Appliquer (Entrée)"
+
+#: src/studio/taskbar.rs
+msgid "Cancel (Esc)"
+msgstr "Annuler (Échap)"
 
 #: src/studio/taskbar.rs
 msgid "Mixed"

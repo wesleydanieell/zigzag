@@ -31,6 +31,10 @@ msgstr "메뉴 지우기"
 msgid "Place…"
 msgstr "가져오기…"
 
+#: src/studio/commands.rs src/studio/references.rs
+msgid "Import Reference Image…"
+msgstr "참조 이미지 가져오기…"
+
 #: src/studio/commands.rs src/studio/library.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs
 msgid "Close"
 msgstr "닫기"
@@ -243,11 +247,11 @@ msgstr "왼쪽으로 90° 회전"
 msgid "Rotate Right 90°"
 msgstr "오른쪽으로 90° 회전"
 
-#: src/studio/commands.rs src/studio/layout.rs
+#: src/studio/commands.rs src/studio/layout.rs src/studio/references.rs
 msgid "Center in Hoop"
 msgstr "자수틀 중앙에 배치"
 
-#: src/studio/commands.rs src/studio/layout.rs
+#: src/studio/commands.rs src/studio/layout.rs src/studio/references.rs
 msgid "Fit to Hoop"
 msgstr "자수틀에 맞추기"
 
@@ -259,7 +263,7 @@ msgstr "잠금"
 msgid "Unlock All"
 msgstr "모두 잠금 해제"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/references.rs
 msgid "Hide"
 msgstr "숨기기"
 
@@ -495,6 +499,18 @@ msgstr "화면에 맞추기"
 msgid "Stitch Lines"
 msgstr "스티치 선"
 
+#: src/studio/commands.rs src/studio/references.rs
+msgid "Reference Selection"
+msgstr "참조 이미지 선택"
+
+#: src/studio/commands.rs
+msgid "Show Reference Images"
+msgstr "참조 이미지 표시"
+
+#: src/studio/commands.rs src/studio/references.rs
+msgid "Lighten Reference Images"
+msgstr "참조 이미지 밝게"
+
 #: src/stitch/motif.rs src/studio/chrome.rs src/studio/commands.rs
 msgid "Grid"
 msgstr "격자"
@@ -603,7 +619,7 @@ msgstr "문제"
 msgid "Stitch"
 msgstr "스티치"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/references.rs
 msgid "Transform"
 msgstr "변형"
 
@@ -1748,7 +1764,7 @@ msgstr "로그인 계정"
 msgid "Screen name"
 msgstr "표시 이름"
 
-#: src/studio/account.rs src/studio/agent.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/rotate.rs src/studio/shapes.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/trace_ui.rs src/studio/update.rs
+#: src/studio/account.rs src/studio/agent.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/references.rs src/studio/rotate.rs src/studio/shapes.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/trace_ui.rs src/studio/update.rs
 msgid "Cancel"
 msgstr "취소"
 
@@ -2419,7 +2435,7 @@ msgstr "방향 반전: 이제 반대쪽 끝에서부터 수놓습니다."
 msgid "Couldn't reverse: {error}"
 msgstr "방향을 반전할 수 없습니다: {error}"
 
-#: src/studio/app.rs src/studio/dock.rs
+#: src/studio/app.rs src/studio/dock.rs src/studio/references.rs
 msgid "{n} layer"
 msgid_plural "{n} layers"
 msgstr[0] "레이어 {n}개"
@@ -2877,6 +2893,10 @@ msgid "{file} isn't there any more."
 msgstr "{file}이(가) 더 이상 없습니다."
 
 #: src/studio/commands.rs
+msgid "Reference images"
+msgstr "참조 이미지"
+
+#: src/studio/commands.rs
 msgid "Artwork and machine files"
 msgstr "아트워크 및 자수기 파일"
 
@@ -3160,6 +3180,14 @@ msgid "Layers of one thread are sewn the shortest way round again."
 msgstr "같은 실의 레이어를 다시 가장 짧은 경로로 수놓습니다."
 
 #: src/studio/dock.rs
+msgid "Embroidery"
+msgstr "자수"
+
+#: src/studio/dock.rs
+msgid "References"
+msgstr "참조 이미지"
+
+#: src/studio/dock.rs
 msgid "No layers yet. Open or drop an SVG, add text, or draw with the pen."
 msgstr "아직 레이어가 없습니다. SVG를 열거나 드롭하고, 텍스트를 추가하거나, 펜으로 그리십시오."
 
@@ -3383,7 +3411,7 @@ msgstr "다시 클릭하면 수놓지 않습니다."
 msgid "Off: not stitched. Pick a stitch type to stitch it."
 msgstr "끔: 수놓지 않습니다. 수놓으려면 스티치 유형을 선택하십시오."
 
-#: src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs src/studio/tablet_chrome.rs
+#: src/studio/dock.rs src/studio/references.rs src/studio/rotate.rs src/studio/shapes.rs src/studio/tablet_chrome.rs
 msgid "Angle"
 msgstr "각도"
 
@@ -3873,7 +3901,7 @@ msgstr[0] "실 자르기 {n}회: 드래그하면 짧은 것을 가로질러 수�
 msgid "No cuts"
 msgstr "실 자르기 없음"
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/references.rs
 msgid "Drag thumbnail to reorder"
 msgstr "썸네일을 끌어 순서 변경"
 
@@ -4341,7 +4369,7 @@ msgstr "회전"
 msgid "Rotation angle"
 msgstr "회전 각도"
 
-#: src/studio/layout.rs
+#: src/studio/layout.rs src/studio/references.rs
 msgid "Apply"
 msgstr "적용"
 
@@ -5553,6 +5581,70 @@ msgstr[0] "패스를 연결했습니다(점 {n}개)."
 #: src/studio/pen.rs
 msgid "Couldn't join the paths: {error}"
 msgstr "패스를 연결할 수 없습니다: {error}"
+
+#: src/studio/references.rs
+msgid "Keep changes to the reference image?"
+msgstr "참조 이미지 변경 사항을 유지할까요?"
+
+#: src/studio/references.rs src/studio/share.rs
+msgid "Keep"
+msgstr "유지"
+
+#: src/studio/references.rs
+msgid "Discard Changes"
+msgstr "변경 사항 버리기"
+
+#: src/studio/references.rs
+msgid "Reference image imported."
+msgstr "참조 이미지를 가져왔습니다."
+
+#: src/studio/references.rs
+msgid "Reference image"
+msgstr "참조 이미지"
+
+#: src/studio/references.rs
+msgid "Show"
+msgstr "표시"
+
+#: src/studio/references.rs
+msgid "Edit reference…"
+msgstr "참조 편집…"
+
+#: src/studio/references.rs
+msgid "Select a reference image."
+msgstr "참조 이미지를 선택하세요."
+
+#: src/studio/references.rs
+msgid "Lock proportions"
+msgstr "비율 잠금"
+
+#: src/studio/references.rs
+msgid "X (mm)"
+msgstr "X (mm)"
+
+#: src/studio/references.rs
+msgid "Y (mm)"
+msgstr "Y (mm)"
+
+#: src/studio/references.rs
+msgid "Width (mm)"
+msgstr "너비 (mm)"
+
+#: src/studio/references.rs
+msgid "Height (mm)"
+msgstr "높이 (mm)"
+
+#: src/studio/references.rs
+msgid "Opacity"
+msgstr "불투명도"
+
+#: src/studio/references.rs
+msgid "Reset proportions"
+msgstr "비율 초기화"
+
+#: src/studio/references.rs
+msgid "Remove reference"
+msgstr "참조 제거"
 
 #: src/studio/review.rs
 msgid "Annotate"
@@ -6922,10 +7014,6 @@ msgid "Delete it from zigzag.diy?"
 msgstr "zigzag.diy에서 삭제하시겠습니까?"
 
 #: src/studio/share.rs
-msgid "Keep"
-msgstr "유지"
-
-#: src/studio/share.rs
 msgid "Sharing…"
 msgstr "공유 중…"
 
@@ -7549,6 +7637,14 @@ msgstr "저장 안 함"
 #: src/studio/tabs.rs
 msgid "Your changes will be lost if you don't save them."
 msgstr "저장하지 않으면 변경 사항이 손실됩니다."
+
+#: src/studio/taskbar.rs
+msgid "Apply (Enter)"
+msgstr "적용 (Enter)"
+
+#: src/studio/taskbar.rs
+msgid "Cancel (Esc)"
+msgstr "취소 (Esc)"
 
 #: src/studio/taskbar.rs
 msgid "Mixed"

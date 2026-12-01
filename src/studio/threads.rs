@@ -504,6 +504,7 @@ impl Studio {
 
     pub(crate) fn tablet_thread_strip(&mut self, ctx: &egui::Context) {
         if !crate::platform::TABLET_WORKSPACE
+            || self.editing_reference()
             || !self.dock.thread_strip
             || !self.canvas_rect.is_positive()
             || self.playing
