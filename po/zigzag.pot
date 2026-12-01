@@ -496,6 +496,18 @@ msgstr ""
 msgid "Stitch Lines"
 msgstr ""
 
+#: src/studio/commands.rs src/studio/references.rs
+msgid "Reference Selection"
+msgstr ""
+
+#: src/studio/commands.rs
+msgid "Show Reference Images"
+msgstr ""
+
+#: src/studio/commands.rs src/studio/references.rs
+msgid "Lighten Reference Images"
+msgstr ""
+
 #: src/stitch/motif.rs src/studio/chrome.rs src/studio/commands.rs
 msgid "Grid"
 msgstr ""
@@ -604,7 +616,7 @@ msgstr ""
 msgid "Stitch"
 msgstr ""
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/references.rs
 msgid "Transform"
 msgstr ""
 
@@ -5559,10 +5571,6 @@ msgstr ""
 
 #: src/studio/references.rs
 msgid "Discard Changes"
-msgstr ""
-
-#: src/studio/references.rs
-msgid "Reference Selection"
 msgstr ""
 
 #: src/studio/references.rs

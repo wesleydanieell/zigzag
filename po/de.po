@@ -499,6 +499,18 @@ msgstr "Einpassen"
 msgid "Stitch Lines"
 msgstr "Stichlinien"
 
+#: src/studio/commands.rs src/studio/references.rs
+msgid "Reference Selection"
+msgstr "Referenzauswahl"
+
+#: src/studio/commands.rs
+msgid "Show Reference Images"
+msgstr "Referenzbilder anzeigen"
+
+#: src/studio/commands.rs src/studio/references.rs
+msgid "Lighten Reference Images"
+msgstr "Referenzbilder aufhellen"
+
 #: src/stitch/motif.rs src/studio/chrome.rs src/studio/commands.rs
 msgid "Grid"
 msgstr "Raster"
@@ -607,7 +619,7 @@ msgstr "Probleme"
 msgid "Stitch"
 msgstr "Stich"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/references.rs
 msgid "Transform"
 msgstr "Transformieren"
 
@@ -5563,10 +5575,6 @@ msgstr "Behalten"
 #: src/studio/references.rs
 msgid "Discard Changes"
 msgstr "Änderungen verwerfen"
-
-#: src/studio/references.rs
-msgid "Reference Selection"
-msgstr "Referenzauswahl"
 
 #: src/studio/references.rs
 msgid "Reference image imported."

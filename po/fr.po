@@ -499,6 +499,18 @@ msgstr "Ajuster à la fenêtre"
 msgid "Stitch Lines"
 msgstr "Lignes de points"
 
+#: src/studio/commands.rs src/studio/references.rs
+msgid "Reference Selection"
+msgstr "Sélection de référence"
+
+#: src/studio/commands.rs
+msgid "Show Reference Images"
+msgstr "Afficher les images de référence"
+
+#: src/studio/commands.rs src/studio/references.rs
+msgid "Lighten Reference Images"
+msgstr "Éclaircir les images de référence"
+
 #: src/stitch/motif.rs src/studio/chrome.rs src/studio/commands.rs
 msgid "Grid"
 msgstr "Grille"
@@ -607,7 +619,7 @@ msgstr "Problèmes"
 msgid "Stitch"
 msgstr "Point"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/references.rs
 msgid "Transform"
 msgstr "Transformation"
 
@@ -5563,10 +5575,6 @@ msgstr "Garder"
 #: src/studio/references.rs
 msgid "Discard Changes"
 msgstr "Ignorer les modifications"
-
-#: src/studio/references.rs
-msgid "Reference Selection"
-msgstr "Sélection de référence"
 
 #: src/studio/references.rs
 msgid "Reference image imported."

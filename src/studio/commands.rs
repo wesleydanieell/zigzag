@@ -31,6 +31,9 @@ pub enum Action {
     PreviousTab,
     Place,
     ImportReference,
+    ReferenceSelection,
+    ToggleReferences,
+    LightenReferences,
     Save,
     SaveAs,
     Export(&'static str),
@@ -485,6 +488,9 @@ pub fn menus() -> Vec<(&'static str, Vec<Entry>)> {
                 Item(Action::ZoomFit, "Zoom to Fit", cmd(Key::Num0)),
                 Sep,
                 Item(Action::ToggleStitchLines, "Stitch Lines", cmd(Key::Y)),
+                Item(Action::ReferenceSelection, "Reference Selection", cmd(Key::I)),
+                Item(Action::ToggleReferences, "Show Reference Images", cmd_shift(Key::I)),
+                Item(Action::LightenReferences, "Lighten Reference Images", cmd_shift(Key::L)),
                 Item(Action::ToggleGrid, "Grid", cmd(Key::Quote)),
                 Item(Action::ToggleSmartGuides, "Smart Guides", cmd(Key::U)),
                 Sub(
@@ -799,6 +805,9 @@ impl Studio {
     }
 
     pub fn action_enabled_with(&self, a: Action, ms: &MenuState) -> bool {
+        if matches!(a,Action::ReferenceSelection|Action::ToggleReferences|Action::LightenReferences) {
+            return !self.doc.references.is_empty() && !self.reference_leaving();
+        }
         if self.editing_reference() {
             return match a {
                 Action::Undo => self.reference_can_history(false),
@@ -884,6 +893,9 @@ impl Studio {
     }
 
     pub fn action_enabled(&self, a: Action) -> bool {
+        if matches!(a,Action::ReferenceSelection|Action::ToggleReferences|Action::LightenReferences) {
+            return !self.doc.references.is_empty() && !self.reference_leaving();
+        }
         if self.editing_reference() {
             return match a {
                 Action::Undo => self.reference_can_history(false),
@@ -997,6 +1009,9 @@ impl Studio {
 
     pub fn action_checked(&self, a: Action) -> Option<bool> {
         Some(match a {
+            Action::ReferenceSelection => self.editing_reference(),
+            Action::ToggleReferences => self.references_shown(),
+            Action::LightenReferences => self.references_lightened(),
             Action::ToggleGrid => self.view_tools.grid,
             Action::ToggleSmartGuides => self.prefs.smart_guides,
             Action::Units(u) => self.dock.units == u,
@@ -1031,6 +1046,16 @@ impl Studio {
     pub fn run_action(&mut self, a: Action) {
         // An Open / Save panel is up (a sheet, on macOS, which leaves the
         // menu bar live): the window waits for it.
+        if matches!(a,Action::ReferenceSelection|Action::ToggleReferences|Action::LightenReferences) {
+            if self.file_dialog_open() || !self.action_enabled(a) { return; }
+            match a {
+                Action::ReferenceSelection => self.toggle_reference_cursor(),
+                Action::ToggleReferences => self.toggle_reference_visibility(),
+                Action::LightenReferences => self.toggle_reference_lighten(),
+                _ => unreachable!(),
+            }
+            return;
+        }
         if self.editing_reference() {
             match a {
                 Action::Undo => self.reference_history(false),
@@ -1093,6 +1118,7 @@ impl Studio {
                 }
             }
             Action::ClearRecent => self.recent.clear(),
+            Action::ReferenceSelection | Action::ToggleReferences | Action::LightenReferences => unreachable!(),
             Action::ImportReference => {
                 let req = crate::file_dialog::Request::open().filter(tr("Reference images"), &["png", "jpg", "jpeg", "webp", "gif", "bmp", "tif", "tiff"]);
                 self.file_dialog(req, crate::file_dialog::Then::ImportReference);

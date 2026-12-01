@@ -499,6 +499,18 @@ msgstr "Sığacak Şekilde Yakınlaştır"
 msgid "Stitch Lines"
 msgstr "Dikiş Çizgileri"
 
+#: src/studio/commands.rs src/studio/references.rs
+msgid "Reference Selection"
+msgstr "Referans seçimi"
+
+#: src/studio/commands.rs
+msgid "Show Reference Images"
+msgstr "Referans görsellerini göster"
+
+#: src/studio/commands.rs src/studio/references.rs
+msgid "Lighten Reference Images"
+msgstr "Referans görsellerini açıklaştır"
+
 #: src/stitch/motif.rs src/studio/chrome.rs src/studio/commands.rs
 msgid "Grid"
 msgstr "Izgara"
@@ -607,7 +619,7 @@ msgstr "Sorunlar"
 msgid "Stitch"
 msgstr "Dikiş"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/references.rs
 msgid "Transform"
 msgstr "Dönüştür"
 
@@ -5563,10 +5575,6 @@ msgstr "Tut"
 #: src/studio/references.rs
 msgid "Discard Changes"
 msgstr "Değişiklikleri at"
-
-#: src/studio/references.rs
-msgid "Reference Selection"
-msgstr "Referans seçimi"
 
 #: src/studio/references.rs
 msgid "Reference image imported."

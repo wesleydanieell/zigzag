@@ -3627,11 +3627,15 @@ impl Studio {
             }
             self.dock_ui.seq_runs = runs;
         }
-        if !sequence { self.reference_layers(ui); }
         if self.editing_reference() {
             ui.add_enabled_ui(false, |ui| self.objects_list(ui));
         } else {
             self.objects_list(ui);
+        }
+        if !sequence {
+            let top = ui.cursor().top();
+            self.reference_layers(ui);
+            self.dock_ui.layers_overhead[0] += (ui.cursor().top()-top).max(0.);
         }
         self.dock_ui.in_sequence = false;
     }

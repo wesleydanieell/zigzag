@@ -499,6 +499,18 @@ msgstr "Zoom passend"
 msgid "Stitch Lines"
 msgstr "Steeklijnen"
 
+#: src/studio/commands.rs src/studio/references.rs
+msgid "Reference Selection"
+msgstr "Referentieselectie"
+
+#: src/studio/commands.rs
+msgid "Show Reference Images"
+msgstr "Referentieafbeeldingen tonen"
+
+#: src/studio/commands.rs src/studio/references.rs
+msgid "Lighten Reference Images"
+msgstr "Referentieafbeeldingen lichter maken"
+
 #: src/stitch/motif.rs src/studio/chrome.rs src/studio/commands.rs
 msgid "Grid"
 msgstr "Raster"
@@ -607,7 +619,7 @@ msgstr "Problemen"
 msgid "Stitch"
 msgstr "Steek"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/references.rs
 msgid "Transform"
 msgstr "Transformeer"
 
@@ -5563,10 +5575,6 @@ msgstr "Behoud"
 #: src/studio/references.rs
 msgid "Discard Changes"
 msgstr "Wijzigingen verwerpen"
-
-#: src/studio/references.rs
-msgid "Reference Selection"
-msgstr "Referentieselectie"
 
 #: src/studio/references.rs
 msgid "Reference image imported."

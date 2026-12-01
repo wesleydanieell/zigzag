@@ -2666,6 +2666,8 @@ impl Studio {
                 let redo = ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND | egui::Modifiers::SHIFT, Key::Z) || i.consume_key(egui::Modifiers::COMMAND, Key::Y));
                 let undo = !redo && ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, Key::Z));
                 if redo || undo { self.reference_history(redo); }
+                else if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE,Key::I)) { self.toggle_reference_visibility(); }
+                else if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE,Key::L)) { self.toggle_reference_lighten(); }
                 else { self.action_shortcuts(ctx); }
             }
             return;

@@ -499,6 +499,18 @@ msgstr "Dopasuj do okna"
 msgid "Stitch Lines"
 msgstr "Linie ściegów"
 
+#: src/studio/commands.rs src/studio/references.rs
+msgid "Reference Selection"
+msgstr "Wybór obrazu odniesienia"
+
+#: src/studio/commands.rs
+msgid "Show Reference Images"
+msgstr "Pokaż obrazy odniesienia"
+
+#: src/studio/commands.rs src/studio/references.rs
+msgid "Lighten Reference Images"
+msgstr "Rozjaśnij obrazy odniesienia"
+
 #: src/stitch/motif.rs src/studio/chrome.rs src/studio/commands.rs
 msgid "Grid"
 msgstr "Siatka"
@@ -607,7 +619,7 @@ msgstr "Problemy"
 msgid "Stitch"
 msgstr "Ścieg"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/references.rs
 msgid "Transform"
 msgstr "Przekształć"
 
@@ -5629,10 +5641,6 @@ msgstr "Zachowaj"
 #: src/studio/references.rs
 msgid "Discard Changes"
 msgstr "Odrzuć zmiany"
-
-#: src/studio/references.rs
-msgid "Reference Selection"
-msgstr "Wybór obrazu odniesienia"
 
 #: src/studio/references.rs
 msgid "Reference image imported."

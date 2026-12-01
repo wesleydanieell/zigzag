@@ -499,6 +499,18 @@ msgstr "全体を表示"
 msgid "Stitch Lines"
 msgstr "ステッチ線"
 
+#: src/studio/commands.rs src/studio/references.rs
+msgid "Reference Selection"
+msgstr "参照画像選択"
+
+#: src/studio/commands.rs
+msgid "Show Reference Images"
+msgstr "参照画像を表示"
+
+#: src/studio/commands.rs src/studio/references.rs
+msgid "Lighten Reference Images"
+msgstr "参照画像を薄くする"
+
 #: src/stitch/motif.rs src/studio/chrome.rs src/studio/commands.rs
 msgid "Grid"
 msgstr "グリッド"
@@ -607,7 +619,7 @@ msgstr "問題"
 msgid "Stitch"
 msgstr "ステッチ"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/references.rs
 msgid "Transform"
 msgstr "変形"
 
@@ -5497,10 +5509,6 @@ msgstr "残す"
 #: src/studio/references.rs
 msgid "Discard Changes"
 msgstr "変更を破棄"
-
-#: src/studio/references.rs
-msgid "Reference Selection"
-msgstr "参照画像選択"
 
 #: src/studio/references.rs
 msgid "Reference image imported."

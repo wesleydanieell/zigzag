@@ -499,6 +499,18 @@ msgstr "缩放以适合"
 msgid "Stitch Lines"
 msgstr "针迹线"
 
+#: src/studio/commands.rs src/studio/references.rs
+msgid "Reference Selection"
+msgstr "参考图选择"
+
+#: src/studio/commands.rs
+msgid "Show Reference Images"
+msgstr "显示参考图像"
+
+#: src/studio/commands.rs src/studio/references.rs
+msgid "Lighten Reference Images"
+msgstr "淡化参考图像"
+
 #: src/stitch/motif.rs src/studio/chrome.rs src/studio/commands.rs
 msgid "Grid"
 msgstr "网格"
@@ -607,7 +619,7 @@ msgstr "问题"
 msgid "Stitch"
 msgstr "针迹"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/references.rs
 msgid "Transform"
 msgstr "变换"
 
@@ -5497,10 +5509,6 @@ msgstr "保留"
 #: src/studio/references.rs
 msgid "Discard Changes"
 msgstr "放弃更改"
-
-#: src/studio/references.rs
-msgid "Reference Selection"
-msgstr "参考图选择"
 
 #: src/studio/references.rs
 msgid "Reference image imported."
