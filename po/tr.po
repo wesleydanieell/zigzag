@@ -5589,10 +5589,6 @@ msgid "Show"
 msgstr "Göster"
 
 #: src/studio/references.rs
-msgid "Locked · outside sewing order"
-msgstr "Kilitli · dikiş sırası dışında"
-
-#: src/studio/references.rs
 msgid "Edit reference…"
 msgstr "Referansı düzenle…"
 

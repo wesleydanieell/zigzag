@@ -5523,10 +5523,6 @@ msgid "Show"
 msgstr "표시"
 
 #: src/studio/references.rs
-msgid "Locked · outside sewing order"
-msgstr "잠김 · 재봉 순서에서 제외"
-
-#: src/studio/references.rs
 msgid "Edit reference…"
 msgstr "참조 편집…"
 

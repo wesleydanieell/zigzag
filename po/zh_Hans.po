@@ -5523,10 +5523,6 @@ msgid "Show"
 msgstr "显示"
 
 #: src/studio/references.rs
-msgid "Locked · outside sewing order"
-msgstr "已锁定 · 不参与缝纫顺序"
-
-#: src/studio/references.rs
 msgid "Edit reference…"
 msgstr "编辑参考图像…"
 

@@ -6572,7 +6572,7 @@ fn gutter_flag(row: Rect, at: Option<Pos2>) -> Option<Flag> {
 
 /// A row's eye (there while it's shown) and lock (there while it's
 /// locked; faint under the pointer otherwise, to say it can be).
-pub(crate) fn eye_and_lock(
+fn eye_and_lock(
     painter: &egui::Painter,
     row: Rect,
     pointer: Option<Pos2>,
@@ -6580,27 +6580,34 @@ pub(crate) fn eye_and_lock(
     locked: bool,
     p: &theme::Pal,
 ) {
-    let cell = |k: f32, size: f32| {
-        Rect::from_center_size(
-            Pos2::new(row.left() + (k + 0.5) * FLAG_COL, row.center().y),
-            Vec2::splat(size),
-        )
-    };
-    // (The eye is a wide shape and the padlock a narrow one: drawn in
-    // boxes of these sizes they come out about the same height and
-    // weight, and neither looks the bigger.)
-    const EYE: f32 = 11.0;
-    const LOCK: f32 = 13.0;
-    let over = gutter_flag(row, pointer);
-    if !hidden {
-        icons::paint(painter, cell(0.0, EYE), Icon::Eye, p.secondary);
-    } else if over == Some(Flag::Hide) {
-        icons::paint(painter, cell(0.0, EYE), Icon::Eye, p.tertiary);
-    }
+    paint_layer_eye(painter, row, pointer, hidden, p);
+    let cell = Rect::from_center_size(
+        Pos2::new(row.left() + 1.5 * FLAG_COL, row.center().y),
+        Vec2::splat(13.0),
+    );
     if locked {
-        icons::paint(painter, cell(1.0, LOCK), Icon::Lock, p.text);
-    } else if over == Some(Flag::Lock) {
-        icons::paint(painter, cell(1.0, LOCK), Icon::Lock, p.tertiary);
+        icons::paint(painter, cell, Icon::Lock, p.text);
+    } else if gutter_flag(row, pointer) == Some(Flag::Lock) {
+        icons::paint(painter, cell, Icon::Lock, p.tertiary);
+    }
+}
+
+/// The visibility column, also used by non-stitching reference rows.
+pub(crate) fn paint_layer_eye(
+    painter: &egui::Painter,
+    row: Rect,
+    pointer: Option<Pos2>,
+    hidden: bool,
+    p: &theme::Pal,
+) {
+    let cell = Rect::from_center_size(
+        Pos2::new(row.left() + 0.5 * FLAG_COL, row.center().y),
+        Vec2::splat(11.0),
+    );
+    if !hidden {
+        icons::paint(painter, cell, Icon::Eye, p.secondary);
+    } else if gutter_flag(row, pointer) == Some(Flag::Hide) {
+        icons::paint(painter, cell, Icon::Eye, p.tertiary);
     }
 }
 

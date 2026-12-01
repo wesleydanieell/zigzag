@@ -5586,10 +5586,6 @@ msgid "Show"
 msgstr ""
 
 #: src/studio/references.rs
-msgid "Locked · outside sewing order"
-msgstr ""
-
-#: src/studio/references.rs
 msgid "Edit reference…"
 msgstr ""
 

@@ -5523,10 +5523,6 @@ msgid "Show"
 msgstr "表示"
 
 #: src/studio/references.rs
-msgid "Locked · outside sewing order"
-msgstr "ロック中 · 縫い順の対象外"
-
-#: src/studio/references.rs
 msgid "Edit reference…"
 msgstr "参照画像を編集…"
 

@@ -5,7 +5,10 @@ use crate::theme;
 use eframe::egui::{self, Color32, Rect};
 use std::sync::Arc;
 use zigzag::i18n::tr;
-use zigzag::{document::references::ReferenceImage, geom::P};
+use zigzag::{
+    document::references::ReferenceImage,
+    geom::{Bounds, P},
+};
 
 #[derive(Default)]
 pub(crate) struct ReferenceUi {
@@ -22,6 +25,7 @@ pub(crate) struct ReferenceUi {
     leave_for: Option<ReferenceDestination>,
     hidden: bool,
     lightened: bool,
+    guides: Vec<(P, P)>,
 }
 #[derive(Clone, Copy)]
 struct ReferenceOrderDrag {
@@ -122,6 +126,111 @@ impl ReferenceDrag {
     }
 }
 
+fn reference_bounds(r: &ReferenceImage, offset: P) -> Bounds {
+    let mut b = Bounds::empty();
+    for p in r.corners() {
+        b.add(p - offset);
+    }
+    b
+}
+
+impl ReferenceDrag {
+    fn aligned(
+        &self,
+        at: P,
+        proportional: bool,
+        shift: bool,
+        offset: P,
+        targets: &[Bounds],
+        tol: f64,
+    ) -> (ReferenceImage, Vec<(P, P)>) {
+        use crate::layout::{guide, snap_axis};
+        let mut image = self.update(at, proportional, shift);
+        let mut guides = Vec::new();
+        match self.handle {
+            Handle::Move => {
+                let b = reference_bounds(&image, offset);
+                let c = b.center();
+                for (x, vals) in [
+                    (true, [b.min.x, c.x, b.max.x]),
+                    (false, [b.min.y, c.y, b.max.y]),
+                ] {
+                    if let Some((d, line, k)) = snap_axis(vals, targets, x, tol) {
+                        if x {
+                            image.x += d;
+                        } else {
+                            image.y += d;
+                        }
+                        guides.push((line, x, k));
+                    }
+                }
+            }
+            Handle::Scale(x, y) => {
+                // Snap the actual moving handle, not the pointer's grab offset.
+                let handle = |r: &ReferenceImage| {
+                    let (sin, cos) = r.angle.to_radians().sin_cos();
+                    r.center()
+                        + P::new(x as f64 * r.width / 2., y as f64 * r.height / 2.).rotate(cos, sin)
+                        - offset
+                };
+                let q = handle(&image);
+                // A constrained handle can move only along a line. Test the
+                // two candidate axis corrections independently in that case.
+                let (sin, cos) = image.angle.to_radians().sin_cos();
+                let direction = if proportional {
+                    Some(P::new(x as f64 * image.width, y as f64 * image.height).rotate(cos, sin))
+                } else if x == 0 {
+                    Some(P::new(-sin, cos))
+                } else if y == 0 {
+                    Some(P::new(cos, sin))
+                } else {
+                    None
+                };
+                let mut correction = P::default();
+                let mut best = f64::INFINITY;
+                for (axis, v) in [(true, q.x), (false, q.y)] {
+                    if let Some((d, line, k)) = snap_axis([v; 3], targets, axis, tol) {
+                        if let Some(dir) = direction {
+                            let component = if axis { dir.x } else { dir.y };
+                            if component.abs() < 1e-9 {
+                                continue;
+                            }
+                            let delta = dir * (d / component);
+                            if delta.len() <= tol && delta.len() < best {
+                                best = delta.len();
+                                correction = delta;
+                                guides.clear();
+                                guides.push((line, axis, k));
+                            }
+                        } else {
+                            if axis {
+                                correction.x = d;
+                            } else {
+                                correction.y = d;
+                            }
+                            guides.push((line, axis, k));
+                        }
+                    }
+                }
+                image = self.update(at + correction, proportional, shift);
+                let landed = handle(&image);
+                guides.retain(|(line, axis, _)| {
+                    ((if *axis { landed.x } else { landed.y }) - *line).abs() < 0.05
+                });
+            }
+            Handle::Rotate => {}
+        }
+        let b = reference_bounds(&image, offset);
+        (
+            image,
+            guides
+                .into_iter()
+                .map(|(line, axis, k)| guide(line, axis, &b, &targets[k]))
+                .collect(),
+        )
+    }
+}
+
 fn screen_handles(
     r: &ReferenceImage,
     view: crate::canvas::View,
@@ -214,6 +323,7 @@ impl Studio {
         self.references.order.clear();
         self.references.pending = None;
         self.references.leave_for = None;
+        self.references.guides.clear();
     }
 
     fn push_reference_undo(&mut self, base: ReferenceImage) {
@@ -593,6 +703,35 @@ impl Studio {
             }
             return;
         }
+        self.references.guides.clear();
+        let targets = if self.prefs.smart_guides
+            && (self.references.drag.is_some() || resp.is_pointer_button_down_on())
+        {
+            let (hw, hh) = self.hoop_dims();
+            let mut targets = vec![Bounds {
+                min: P::new(-hw * 5., -hh * 5.),
+                max: P::new(hw * 5., hh * 5.),
+            }];
+            targets.extend(
+                (0..self.doc.shapes.len())
+                    .filter(|&i| !self.doc.shapes[i].params.hidden())
+                    .map(|i| self.art_bounds(&[i]))
+                    .filter(|b| !b.is_empty()),
+            );
+            let selected = self.references.edit.as_ref().map(|e| e.index);
+            targets.extend(
+                self.doc
+                    .references
+                    .iter()
+                    .enumerate()
+                    .filter(|(i, r)| Some(*i) != selected && r.visible)
+                    .map(|(_, r)| reference_bounds(r, self.doc.offset)),
+            );
+            targets
+        } else {
+            Vec::new()
+        };
+        let tol = self.snap_tol();
         let Some(e) = self.references.edit.as_mut() else {
             return;
         };
@@ -623,11 +762,12 @@ impl Studio {
             && let Some(pos) = resp.interact_pointer_pos()
         {
             let snap = resp.ctx.input(|i| i.modifiers.shift);
-            e.image = drag.update(
-                self.view.to_design(rect, pos) + self.doc.offset,
-                self.references.proportional || snap,
-                snap,
-            );
+            let at = self.view.to_design(rect, pos) + self.doc.offset;
+            let proportional = self.references.proportional || snap;
+            let (image, guides) =
+                drag.aligned(at, proportional, snap, self.doc.offset, &targets, tol);
+            e.image = image;
+            self.references.guides = guides;
         }
         if !resp.ctx.input(|i| i.pointer.primary_down())
             && let Some(drag) = self.references.drag.take()
@@ -642,6 +782,9 @@ impl Studio {
             }
             self.references.undo.push(snapshot);
             self.references.redo.clear();
+        }
+        if self.references.drag.is_none() {
+            self.references.guides.clear();
         }
         let handle = self.references.drag.as_ref().map(|d| d.handle).or_else(|| {
             resp.hover_pos()
@@ -680,6 +823,7 @@ impl Studio {
             painter.rect_stroke(r, 1., stroke, egui::StrokeKind::Middle);
         }
         painter.circle(rotate, 5., Color32::WHITE, stroke);
+        crate::layout::paint_alignment_guides(painter, rect, &self.view, &self.references.guides);
     }
 
     pub(crate) fn import_reference(&mut self, path: &std::path::Path) {
@@ -736,24 +880,17 @@ impl Studio {
                                 if r.visible { tr("Hide") } else { tr("Show") },
                             )
                         });
-                        crate::dock::eye_and_lock(
+                        crate::dock::paint_layer_eye(
                             ui.painter(),
                             row,
                             ui.input(|i| i.pointer.hover_pos())
                                 .filter(|at| row.contains(*at)),
                             !r.visible,
-                            !active,
                             &p,
                         );
                         if eye.clicked() && !editing {
                             toggle = Some(i);
                         }
-                        let lock = ui.interact(
-                            gutter(crate::dock::FLAG_COL * 1.5),
-                            ui.scope_id().with("lock"),
-                            egui::Sense::hover(),
-                        );
-                        lock.on_hover_text(tr("Locked · outside sewing order"));
                         let body = crate::dock::row_body(row);
                         let drag = ui.interact(
                             body,
@@ -1236,9 +1373,57 @@ mod tests {
     }
 
     #[test]
+    fn reference_alignment_uses_native_bounds_and_preserves_resize_anchor() {
+        let mut r = ReferenceImage::decode(png()).unwrap();
+        r.width = 100.;
+        r.height = 50.;
+        r.center_at(P::new(100., 100.));
+        let target = Bounds {
+            min: P::new(0., 0.),
+            max: P::new(200., 200.),
+        };
+        let drag = ReferenceDrag {
+            handle: Handle::Move,
+            start: r.center(),
+            base: r.clone(),
+        };
+        let (moved, guides) = drag.aligned(
+            r.center() + P::new(3., -2.),
+            false,
+            false,
+            P::default(),
+            &[target],
+            6.,
+        );
+        assert_eq!(moved.center(), r.center());
+        assert_eq!(guides.len(), 2);
+        let anchor = r.corners()[0];
+        let drag = ReferenceDrag {
+            handle: Handle::Scale(1, 1),
+            start: r.corners()[2],
+            base: r.clone(),
+        };
+        let (scaled, guides) = drag.aligned(
+            P::new(197., 198.),
+            false,
+            false,
+            P::default(),
+            &[target],
+            6.,
+        );
+        assert!(scaled.corners()[2].dist(P::new(200., 200.)) < 1e-8);
+        assert!(scaled.corners()[0].dist(anchor) < 1e-8);
+        assert_eq!(guides.len(), 2);
+        let (free, guides) = drag.aligned(P::new(197., 198.), false, false, P::default(), &[], 6.);
+        assert!(free.corners()[2].dist(P::new(197., 198.)) < 1e-8);
+        assert!(guides.is_empty());
+    }
+
+    #[test]
     fn canvas_drag_changes_only_the_explicit_draft() {
         let mut s = Studio::with_file(None, None);
         s.structural(|d| d.add_reference(png())).unwrap();
+        s.prefs.smart_guides = false;
         let before = s.doc.to_svg().unwrap();
         let saved = s.doc.references[0].clone();
         let order = s.dock.order.clone();
