@@ -48,6 +48,42 @@ fn reorder_reference<T>(refs: &mut Vec<T>, from: usize, before: usize) -> bool {
     true
 }
 
+/// Additional artwork retained by undo, not counting assets still in the
+/// document. Keep the newest contiguous steps so undo remains chronological.
+const REFERENCE_HISTORY_BYTES: usize = 128 * 1024 * 1024;
+
+pub(crate) fn trim_reference_history(
+    undo: &mut Vec<zigzag::document::Document>,
+    current: &zigzag::document::Document,
+) {
+    trim_reference_history_to(undo, current, REFERENCE_HISTORY_BYTES);
+}
+
+fn trim_reference_history_to(
+    undo: &mut Vec<zigzag::document::Document>,
+    current: &zigzag::document::Document,
+    budget: usize,
+) {
+    use std::collections::HashSet;
+    let mut seen: HashSet<_> = current
+        .references
+        .iter()
+        .map(|r| Arc::as_ptr(r.bytes()))
+        .collect();
+    let mut bytes = 0usize;
+    for (i, doc) in undo.iter().enumerate().rev() {
+        for r in &doc.references {
+            if seen.insert(Arc::as_ptr(r.bytes())) {
+                bytes = bytes.saturating_add(r.memory_bytes());
+            }
+        }
+        if bytes > budget {
+            undo.drain(..=i);
+            break;
+        }
+    }
+}
+
 struct ReferenceSnapshot {
     image: ReferenceImage,
     order: Vec<usize>,
@@ -387,23 +423,21 @@ impl Studio {
         self.references.edit = Some(e);
     }
 
-    /// All ordinary tool switches use this gate, including the flyouts and keys.
-    pub(crate) fn leave_reference_for(&mut self, tool: Tool) -> bool {
+    /// One guard for switching tools, selecting another reference and quitting.
+    fn leave_reference(&mut self, destination: ReferenceDestination) -> bool {
         if !self.editing_reference() {
             return true;
         }
-        if self.references.leave_for.is_some() {
+        if self.reference_leaving() {
             return false;
         }
-        if self.references.edit.as_ref().is_some_and(|e| {
+        let changed = self.references.edit.as_ref().is_some_and(|e| {
             e.revision == self.doc.rev()
-                && self
-                    .doc
-                    .references
-                    .get(e.index)
-                    .is_some_and(|_| self.reference_result(e, false) != self.doc.references)
-        }) {
-            self.references.leave_for = Some(ReferenceDestination::Tool(tool));
+                && e.index < self.doc.references.len()
+                && self.reference_result(e, false) != self.doc.references
+        });
+        if changed {
+            self.references.leave_for = Some(destination);
             self.references.drag = None;
             false
         } else {
@@ -412,24 +446,24 @@ impl Studio {
         }
     }
 
+    pub(crate) fn leave_reference_for(&mut self, tool: Tool) -> bool {
+        self.leave_reference(ReferenceDestination::Tool(tool))
+    }
+
     fn select_reference(&mut self, index: usize) {
-        if self.reference_leaving() || index >= self.doc.references.len() {
+        if index >= self.doc.references.len()
+            || self
+                .references
+                .edit
+                .as_ref()
+                .is_some_and(|e| e.index == index)
+            || self.reference_leaving()
+        {
             return;
         }
-        if let Some(e) = &self.references.edit {
-            if e.index == index {
-                return;
-            }
-            if e.revision == self.doc.rev()
-                && self.reference_result(e, false) != self.doc.references
-            {
-                self.references.leave_for = Some(ReferenceDestination::Image(index));
-                self.references.drag = None;
-                return;
-            }
-            self.cancel_reference_edit();
+        if self.leave_reference(ReferenceDestination::Image(index)) {
+            self.begin_reference_edit(index);
         }
-        self.begin_reference_edit(index);
     }
 
     fn finish_reference_switch(&mut self, destination: ReferenceDestination) {
@@ -442,22 +476,7 @@ impl Studio {
     }
 
     pub(crate) fn leave_reference_for_quit(&mut self) -> bool {
-        if !self.editing_reference() {
-            return true;
-        }
-        if self.reference_leaving() {
-            return false;
-        }
-        if self.references.edit.as_ref().is_some_and(|e| {
-            e.revision == self.doc.rev() && self.reference_result(e, false) != self.doc.references
-        }) {
-            self.references.leave_for = Some(ReferenceDestination::Quit);
-            self.references.drag = None;
-            false
-        } else {
-            self.cancel_reference_edit();
-            true
-        }
+        self.leave_reference(ReferenceDestination::Quit)
     }
 
     pub(crate) fn reference_leave_prompt(&mut self, ctx: &egui::Context) {
@@ -885,164 +904,179 @@ impl Studio {
         egui::CollapsingHeader::new(tr("Reference images"))
             .default_open(true)
             .show_unindented(ui, |ui| {
-                ui.spacing_mut().item_spacing.y = 0.;
-                for (position, &i) in order.iter().enumerate().rev() {
-                    ui.push_id(("reference-row", i), |ui| {
-                        let r = &self.doc.references[i];
-                        let tex = self.references.texture(ui.ctx(), r);
-                        let name = if r.name.is_empty() {
-                            format!("{} {}", tr("Reference image"), i + 1)
-                        } else {
-                            r.name.clone()
-                        };
-                        let active = self.references.edit.as_ref().is_some_and(|e| e.index == i);
-                        let (row, _) = ui.allocate_exact_size(
-                            egui::vec2(ui.available_width(), crate::dock::LAYER_ROW_H),
-                            egui::Sense::hover(),
-                        );
-                        let gutter = |x: f32| {
-                            Rect::from_center_size(
-                                egui::pos2(row.left() + x, row.center().y),
-                                egui::vec2(crate::dock::FLAG_COL, row.height()),
-                            )
-                        };
-                        let eye = ui.interact(
-                            gutter(crate::dock::FLAG_COL * 0.5),
-                            ui.scope_id().with("eye"),
-                            egui::Sense::click(),
-                        );
-                        eye.widget_info(|| {
-                            egui::WidgetInfo::labeled(
-                                egui::Role::Button,
-                                !editing,
-                                if r.visible { tr("Hide") } else { tr("Show") },
-                            )
-                        });
-                        crate::dock::paint_layer_eye(
-                            ui.painter(),
-                            row,
-                            ui.input(|i| i.pointer.hover_pos())
-                                .filter(|at| row.contains(*at)),
-                            !r.visible,
-                            &p,
-                        );
-                        if eye.clicked() && !editing {
-                            toggle = Some(i);
-                        }
-                        let body = crate::dock::row_body(row);
-                        let drag = ui.interact(
-                            body,
-                            ui.scope_id().with("body"),
-                            egui::Sense::click_and_drag(),
-                        );
-                        drag.widget_info(|| {
-                            egui::WidgetInfo::selected(egui::Role::ListItem, true, active, &name)
-                        });
-                        if active || drag.hovered() {
-                            ui.painter().rect_filled(
-                                body,
-                                5.,
-                                if active { p.accent } else { p.hover },
-                            );
-                        }
-                        let thumb = Rect::from_center_size(
-                            egui::pos2(body.left() + 12., row.center().y),
-                            egui::Vec2::splat(18.),
-                        );
-                        let size = egui::vec2(r.pixel_size()[0] as f32, r.pixel_size()[1] as f32);
-                        ui.painter().rect_filled(thumb, 3., p.control);
-                        ui.painter().image(
-                            tex.id(),
-                            Rect::from_center_size(
-                                thumb.center(),
-                                size * (18. / size.x.max(size.y)),
-                            ),
-                            Rect::from_min_max(egui::pos2(0., 0.), egui::pos2(1., 1.)),
-                            Color32::WHITE,
-                        );
-                        let edit_rect = Rect::from_center_size(
-                            egui::pos2(row.right() - 11., row.center().y),
-                            egui::vec2(22., 26.),
-                        );
-                        let edit = ui.interact(
-                            edit_rect,
-                            ui.scope_id().with("edit"),
-                            egui::Sense::click(),
-                        );
-                        edit.widget_info(|| {
-                            egui::WidgetInfo::labeled(
-                                egui::Role::Button,
-                                !self.reference_leaving(),
-                                tr("Edit reference…"),
-                            )
-                        });
-                        crate::icons::paint(
-                            ui.painter(),
-                            edit_rect.shrink(4.),
-                            Icon::Pencil,
-                            if active { Color32::WHITE } else { p.secondary },
-                        );
-                        let text_rect = Rect::from_min_max(
-                            egui::pos2(thumb.right() + 6., row.top()),
-                            egui::pos2(edit_rect.left() - 3., row.bottom()),
-                        );
-                        let fg = if active {
-                            Color32::WHITE
-                        } else if r.visible {
-                            p.text
-                        } else {
-                            p.secondary
-                        };
-                        let mut job = egui::text::LayoutJob::simple_singleline(
-                            name.clone(),
-                            egui::FontId::proportional(12.),
-                            fg,
-                        );
-                        job.wrap =
-                            egui::text::TextWrapping::truncate_at_width(text_rect.width().max(0.));
-                        let galley = ui.painter().layout_job(job);
-                        ui.painter().galley(
-                            egui::pos2(
-                                text_rect.left(),
-                                text_rect.center().y - galley.size().y / 2.,
-                            ),
-                            galley,
-                            fg,
-                        );
-                        if (edit.clicked()
-                            || (drag.double_clicked()
-                                || (self.references.cursor && drag.clicked())))
-                            && !self.reference_leaving()
-                        {
-                            select = Some(i);
-                        }
-                        if !self.reference_leaving() {
-                            drag.dnd_set_drag_payload(ReferenceOrderDrag {
-                                revision: rev,
-                                index: i,
-                            });
-                            if let Some(payload) = drag.dnd_hover_payload::<ReferenceOrderDrag>()
-                                && payload.revision == rev
-                                && let Some(pos) = ui.input(|i| i.pointer.interact_pos())
-                            {
-                                let above = pos.y < row.center().y;
-                                let before = if above { position + 1 } else { position };
-                                let y = if above { row.top() } else { row.bottom() };
-                                ui.painter().hline(
-                                    body.x_range(),
-                                    y,
-                                    egui::Stroke::new(2., p.accent),
+                egui::ScrollArea::vertical()
+                    .id_salt("reference-stack")
+                    .max_height(crate::dock::LAYER_ROW_H * 6.)
+                    .auto_shrink([false, true])
+                    .show(ui, |ui| {
+                        ui.spacing_mut().item_spacing.y = 0.;
+                        for (position, &i) in order.iter().enumerate().rev() {
+                            ui.push_id(("reference-row", i), |ui| {
+                                let r = &self.doc.references[i];
+                                let tex = self.references.texture(ui.ctx(), r);
+                                let name = if r.name.is_empty() {
+                                    format!("{} {}", tr("Reference image"), i + 1)
+                                } else {
+                                    r.name.clone()
+                                };
+                                let active =
+                                    self.references.edit.as_ref().is_some_and(|e| e.index == i);
+                                let (row, _) = ui.allocate_exact_size(
+                                    egui::vec2(ui.available_width(), crate::dock::LAYER_ROW_H),
+                                    egui::Sense::hover(),
                                 );
-                                if let Some(payload) =
-                                    drag.dnd_release_payload::<ReferenceOrderDrag>()
-                                {
-                                    drop = Some((*payload, before));
+                                let gutter = |x: f32| {
+                                    Rect::from_center_size(
+                                        egui::pos2(row.left() + x, row.center().y),
+                                        egui::vec2(crate::dock::FLAG_COL, row.height()),
+                                    )
+                                };
+                                let eye = ui.interact(
+                                    gutter(crate::dock::FLAG_COL * 0.5),
+                                    ui.scope_id().with("eye"),
+                                    egui::Sense::click(),
+                                );
+                                eye.widget_info(|| {
+                                    egui::WidgetInfo::labeled(
+                                        egui::Role::Button,
+                                        !editing,
+                                        if r.visible { tr("Hide") } else { tr("Show") },
+                                    )
+                                });
+                                crate::dock::paint_layer_eye(
+                                    ui.painter(),
+                                    row,
+                                    ui.input(|i| i.pointer.hover_pos())
+                                        .filter(|at| row.contains(*at)),
+                                    !r.visible,
+                                    &p,
+                                );
+                                if eye.clicked() && !editing {
+                                    toggle = Some(i);
                                 }
-                            }
+                                let body = crate::dock::row_body(row);
+                                let drag = ui.interact(
+                                    body,
+                                    ui.scope_id().with("body"),
+                                    egui::Sense::click_and_drag(),
+                                );
+                                drag.widget_info(|| {
+                                    egui::WidgetInfo::selected(
+                                        egui::Role::ListItem,
+                                        true,
+                                        active,
+                                        &name,
+                                    )
+                                });
+                                if active || drag.hovered() {
+                                    ui.painter().rect_filled(
+                                        body,
+                                        5.,
+                                        if active { p.accent } else { p.hover },
+                                    );
+                                }
+                                let thumb = Rect::from_center_size(
+                                    egui::pos2(body.left() + 12., row.center().y),
+                                    egui::Vec2::splat(18.),
+                                );
+                                let size =
+                                    egui::vec2(r.pixel_size()[0] as f32, r.pixel_size()[1] as f32);
+                                ui.painter().rect_filled(thumb, 3., p.control);
+                                ui.painter().image(
+                                    tex.id(),
+                                    Rect::from_center_size(
+                                        thumb.center(),
+                                        size * (18. / size.x.max(size.y)),
+                                    ),
+                                    Rect::from_min_max(egui::pos2(0., 0.), egui::pos2(1., 1.)),
+                                    Color32::WHITE,
+                                );
+                                let edit_rect = Rect::from_center_size(
+                                    egui::pos2(row.right() - 11., row.center().y),
+                                    egui::vec2(22., 26.),
+                                );
+                                let edit = ui.interact(
+                                    edit_rect,
+                                    ui.scope_id().with("edit"),
+                                    egui::Sense::click(),
+                                );
+                                edit.widget_info(|| {
+                                    egui::WidgetInfo::labeled(
+                                        egui::Role::Button,
+                                        !self.reference_leaving(),
+                                        tr("Edit reference…"),
+                                    )
+                                });
+                                crate::icons::paint(
+                                    ui.painter(),
+                                    edit_rect.shrink(4.),
+                                    Icon::Pencil,
+                                    if active { Color32::WHITE } else { p.secondary },
+                                );
+                                let text_rect = Rect::from_min_max(
+                                    egui::pos2(thumb.right() + 6., row.top()),
+                                    egui::pos2(edit_rect.left() - 3., row.bottom()),
+                                );
+                                let fg = if active {
+                                    Color32::WHITE
+                                } else if r.visible {
+                                    p.text
+                                } else {
+                                    p.secondary
+                                };
+                                let mut job = egui::text::LayoutJob::simple_singleline(
+                                    name.clone(),
+                                    egui::FontId::proportional(12.),
+                                    fg,
+                                );
+                                job.wrap = egui::text::TextWrapping::truncate_at_width(
+                                    text_rect.width().max(0.),
+                                );
+                                let galley = ui.painter().layout_job(job);
+                                ui.painter().galley(
+                                    egui::pos2(
+                                        text_rect.left(),
+                                        text_rect.center().y - galley.size().y / 2.,
+                                    ),
+                                    galley,
+                                    fg,
+                                );
+                                if (edit.clicked()
+                                    || (drag.double_clicked()
+                                        || (self.references.cursor && drag.clicked())))
+                                    && !self.reference_leaving()
+                                {
+                                    select = Some(i);
+                                }
+                                if !self.reference_leaving() {
+                                    drag.dnd_set_drag_payload(ReferenceOrderDrag {
+                                        revision: rev,
+                                        index: i,
+                                    });
+                                    if let Some(payload) =
+                                        drag.dnd_hover_payload::<ReferenceOrderDrag>()
+                                        && payload.revision == rev
+                                        && let Some(pos) = ui.input(|i| i.pointer.interact_pos())
+                                    {
+                                        let above = pos.y < row.center().y;
+                                        let before = if above { position + 1 } else { position };
+                                        let y = if above { row.top() } else { row.bottom() };
+                                        ui.painter().hline(
+                                            body.x_range(),
+                                            y,
+                                            egui::Stroke::new(2., p.accent),
+                                        );
+                                        if let Some(payload) =
+                                            drag.dnd_release_payload::<ReferenceOrderDrag>()
+                                        {
+                                            drop = Some((*payload, before));
+                                        }
+                                    }
+                                }
+                                drag.on_hover_text(name);
+                            });
                         }
-                        drag.on_hover_text(name);
                     });
-                }
             });
         if let Some(payload) = egui::DragAndDrop::payload::<ReferenceOrderDrag>(ui.ctx())
             && payload.revision == rev
@@ -1067,7 +1101,7 @@ impl Studio {
     }
 
     pub(crate) fn paint_references(&mut self, painter: &egui::Painter, rect: Rect) {
-        // At most four bounded textures; removed images and old documents release theirs.
+        // Only the active document keeps GPU textures; removed images release theirs.
         self.references.textures.retain(|(b, _)| {
             self.doc
                 .references
@@ -1213,7 +1247,7 @@ impl Studio {
             }
             if ui.button(tr("Reset proportions")).clicked() {
                 let center = e.image.center();
-                let ratio = e.image.pixel_size()[1] as f64 / e.image.pixel_size()[0] as f64;
+                let ratio = 1. / e.image.aspect_ratio();
                 e.image.width = e
                     .image
                     .width
@@ -1351,6 +1385,25 @@ mod tests {
         assert_eq!(h.state().doc.references.len(), 1);
         assert_eq!(h.state().references.textures.len(), 1);
     }
+    #[test]
+    fn reference_history_budget_counts_shared_assets_once() {
+        let mut old = zigzag::document::Document::empty();
+        old.add_reference(png()).unwrap();
+        let mut current = zigzag::document::Document::empty();
+        current.add_reference(png()).unwrap();
+        let bytes = old.references[0].memory_bytes();
+        // Multiple snapshots of one artwork cost one allocation, not one per step.
+        let mut undo = vec![old.clone(), old.clone(), current.clone()];
+        trim_reference_history_to(&mut undo, &current, bytes);
+        assert_eq!(undo.len(), 3);
+        trim_reference_history_to(&mut undo, &current, bytes - 1);
+        assert_eq!(undo.len(), 1);
+        assert!(Arc::ptr_eq(
+            undo[0].references[0].bytes(),
+            current.references[0].bytes()
+        ));
+    }
+
     #[test]
     fn transform_geometry_preserves_anchor_and_center() {
         let mut base = ReferenceImage::decode(png()).unwrap();

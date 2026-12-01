@@ -1343,10 +1343,17 @@ impl Studio {
     pub(crate) fn push_undo(&mut self, doc: Document) {
         self.undo.push(doc);
         // (A batch counts on its steps' places in the history: trimmed after.)
-        if !self.batching && self.undo.len() > UNDO_STEPS {
+        if !self.batching {
+            self.trim_undo();
+        }
+    }
+
+    fn trim_undo(&mut self) {
+        if self.undo.len() > UNDO_STEPS {
             let extra = self.undo.len() - UNDO_STEPS;
             self.undo.drain(..extra);
         }
+        crate::references::trim_reference_history(&mut self.undo, &self.doc);
     }
 
     pub(crate) fn clear_redo(&mut self) {
@@ -2140,10 +2147,7 @@ impl Studio {
                 self.batching = true;
                 let result = self.answer_call(&call.name, &call.args, call.panel);
                 self.batching = false;
-                if self.undo.len() > UNDO_STEPS {
-                    let extra = self.undo.len() - UNDO_STEPS;
-                    self.undo.drain(..extra);
-                }
+                self.trim_undo();
                 let w = WaitingCall {
                     call,
                     at,
