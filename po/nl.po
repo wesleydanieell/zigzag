@@ -31,6 +31,10 @@ msgstr "Wis menu"
 msgid "Place…"
 msgstr "Plaats…"
 
+#: src/studio/commands.rs
+msgid "Import Reference Image…"
+msgstr "Referentieafbeelding importeren…"
+
 #: src/studio/commands.rs src/studio/library.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs
 msgid "Close"
 msgstr "Sluit"
@@ -99,6 +103,10 @@ msgstr "Druk werkblad af…"
 msgid "Send to Machine…"
 msgstr "Stuur naar machine…"
 
+#: src/studio/commands.rs src/studio/update.rs
+msgid "Quit ZigZag"
+msgstr "Stop ZigZag"
+
 #: src/studio/commands.rs
 msgid "Edit"
 msgstr "Wijzig"
@@ -146,6 +154,10 @@ msgstr "Deselecteer alles"
 #: src/studio/commands.rs
 msgid "Select Same Stitch Type"
 msgstr "Selecteer zelfde steeksoort"
+
+#: src/studio/commands.rs
+msgid "Settings…"
+msgstr "Instellingen…"
 
 #: src/studio/commands.rs
 msgid "Object"
@@ -251,7 +263,7 @@ msgstr "Vergrendel"
 msgid "Unlock All"
 msgstr "Ontgrendel alles"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/references.rs
 msgid "Hide"
 msgstr "Verberg"
 
@@ -487,6 +499,14 @@ msgstr "Zoom passend"
 msgid "Stitch Lines"
 msgstr "Steeklijnen"
 
+#: src/studio/commands.rs
+msgid "Show Reference Images"
+msgstr "Referentieafbeeldingen tonen"
+
+#: src/studio/commands.rs
+msgid "Lighten Reference Images"
+msgstr "Referentieafbeeldingen lichter maken"
+
 #: src/stitch/motif.rs src/studio/chrome.rs src/studio/commands.rs
 msgid "Grid"
 msgstr "Raster"
@@ -620,6 +640,10 @@ msgid "Help"
 msgstr "Help"
 
 #: src/studio/commands.rs
+msgid "Check for Updates…"
+msgstr "Zoek naar updates…"
+
+#: src/studio/commands.rs
 msgid "What's New in ZigZag"
 msgstr "Nieuw in ZigZag"
 
@@ -650,18 +674,6 @@ msgstr "Toon crashlogs"
 #: src/studio/commands.rs
 msgid "About ZigZag"
 msgstr "Over ZigZag"
-
-#: src/studio/commands.rs
-msgid "Check for Updates…"
-msgstr "Zoek naar updates…"
-
-#: src/studio/commands.rs
-msgid "Settings…"
-msgstr "Instellingen…"
-
-#: src/studio/commands.rs src/studio/update.rs
-msgid "Quit ZigZag"
-msgstr "Stop ZigZag"
 
 #: src/machine/profile.rs
 msgid "Bluetooth (Brother Skitch)"
@@ -1660,10 +1672,6 @@ msgstr "Systeem"
 msgid "Chip"
 msgstr "Chip"
 
-#: src/studio/settings.rs src/studio/sew.rs src/studio/support.rs
-msgid "Model"
-msgstr "Model"
-
 #: src/studio/support.rs
 msgid "Memory"
 msgstr "Geheugen"
@@ -1679,6 +1687,10 @@ msgstr "Schermschaal"
 #: src/studio/support.rs
 msgid "Stitches drawn by"
 msgstr "Steken getekend door"
+
+#: src/studio/settings.rs src/studio/support.rs
+msgid "Language"
+msgstr "Taal"
 
 #: src/studio/about.rs
 msgid "Version {version} · SVG to machine embroidery"
@@ -2829,6 +2841,10 @@ msgstr "Afbeeldingen om over te trekken"
 #: src/studio/commands.rs
 msgid "{file} isn't there any more."
 msgstr "{file} is er niet meer."
+
+#: src/studio/commands.rs src/studio/references.rs
+msgid "Reference images"
+msgstr "Referentieafbeeldingen"
 
 #: src/studio/commands.rs
 msgid "Artwork and machine files"
@@ -5544,6 +5560,18 @@ msgstr[1] "Paden verbonden ({n} punten)."
 msgid "Couldn't join the paths: {error}"
 msgstr "Kan de paden niet verbinden: {error}"
 
+#: src/studio/references.rs
+msgid "Reference image imported."
+msgstr "Referentieafbeelding geïmporteerd."
+
+#: src/studio/references.rs
+msgid "Reference image"
+msgstr "Referentieafbeelding"
+
+#: src/studio/references.rs
+msgid "Show"
+msgstr "Tonen"
+
 #: src/studio/review.rs
 msgid "Annotate"
 msgstr "Annoteer"
@@ -5975,10 +6003,6 @@ msgid "Connections"
 msgstr "Verbindingen"
 
 #: src/studio/settings.rs
-msgid "Language"
-msgstr "Taal"
-
-#: src/studio/settings.rs
 msgid "Match System ({language})"
 msgstr "Zoals systeem ({language})"
 
@@ -6129,6 +6153,10 @@ msgstr "De agent waarmee het agentpaneel praat. Wijzigen begint een nieuwe chat.
 #: src/studio/settings.rs src/studio/slash.rs
 msgid "Default"
 msgstr "Standaard"
+
+#: src/studio/settings.rs src/studio/sew.rs
+msgid "Model"
+msgstr "Model"
 
 #: src/studio/settings.rs
 msgid "Effort"
