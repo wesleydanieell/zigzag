@@ -247,11 +247,11 @@ msgstr "左に90°回転"
 msgid "Rotate Right 90°"
 msgstr "右に90°回転"
 
-#: src/studio/commands.rs src/studio/layout.rs
+#: src/studio/commands.rs src/studio/layout.rs src/studio/references.rs
 msgid "Center in Hoop"
 msgstr "枠の中央に配置"
 
-#: src/studio/commands.rs src/studio/layout.rs
+#: src/studio/commands.rs src/studio/layout.rs src/studio/references.rs
 msgid "Fit to Hoop"
 msgstr "枠に合わせる"
 
@@ -499,11 +499,15 @@ msgstr "全体を表示"
 msgid "Stitch Lines"
 msgstr "ステッチ線"
 
+#: src/studio/commands.rs src/studio/references.rs
+msgid "Reference Selection"
+msgstr "参照画像選択"
+
 #: src/studio/commands.rs
 msgid "Show Reference Images"
 msgstr "参照画像を表示"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/references.rs
 msgid "Lighten Reference Images"
 msgstr "参照画像を薄くする"
 
@@ -615,7 +619,7 @@ msgstr "問題"
 msgid "Stitch"
 msgstr "ステッチ"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/references.rs
 msgid "Transform"
 msgstr "変形"
 
@@ -1720,7 +1724,7 @@ msgstr "サインイン中"
 msgid "Screen name"
 msgstr "表示名"
 
-#: src/studio/account.rs src/studio/agent.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/rotate.rs src/studio/shapes.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/trace_ui.rs src/studio/update.rs
+#: src/studio/account.rs src/studio/agent.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/references.rs src/studio/rotate.rs src/studio/shapes.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/trace_ui.rs src/studio/update.rs
 msgid "Cancel"
 msgstr "キャンセル"
 
@@ -3335,7 +3339,7 @@ msgstr "もう一度クリックすると縫わなくなります。"
 msgid "Off: not stitched. Pick a stitch type to stitch it."
 msgstr "オフ：縫いません。縫うにはステッチの種類を選んでください。"
 
-#: src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs
+#: src/studio/dock.rs src/studio/references.rs src/studio/rotate.rs src/studio/shapes.rs
 msgid "Angle"
 msgstr "角度"
 
@@ -4281,7 +4285,7 @@ msgstr "回転"
 msgid "Rotation angle"
 msgstr "回転角度"
 
-#: src/studio/layout.rs
+#: src/studio/layout.rs src/studio/references.rs
 msgid "Apply"
 msgstr "適用"
 
@@ -5495,6 +5499,18 @@ msgid "Couldn't join the paths: {error}"
 msgstr "パスを連結できませんでした：{error}"
 
 #: src/studio/references.rs
+msgid "Keep changes to the reference image?"
+msgstr "参照画像への変更を保持しますか？"
+
+#: src/studio/references.rs src/studio/share.rs
+msgid "Keep"
+msgstr "残す"
+
+#: src/studio/references.rs
+msgid "Discard Changes"
+msgstr "変更を破棄"
+
+#: src/studio/references.rs
 msgid "Reference image imported."
 msgstr "参照画像を読み込みました。"
 
@@ -5505,6 +5521,46 @@ msgstr "参照画像"
 #: src/studio/references.rs
 msgid "Show"
 msgstr "表示"
+
+#: src/studio/references.rs
+msgid "Edit reference…"
+msgstr "参照画像を編集…"
+
+#: src/studio/references.rs
+msgid "Select a reference image."
+msgstr "参照画像を選択してください。"
+
+#: src/studio/references.rs
+msgid "Lock proportions"
+msgstr "縦横比を固定"
+
+#: src/studio/references.rs
+msgid "X (mm)"
+msgstr "X (mm)"
+
+#: src/studio/references.rs
+msgid "Y (mm)"
+msgstr "Y (mm)"
+
+#: src/studio/references.rs
+msgid "Width (mm)"
+msgstr "幅 (mm)"
+
+#: src/studio/references.rs
+msgid "Height (mm)"
+msgstr "高さ (mm)"
+
+#: src/studio/references.rs
+msgid "Opacity"
+msgstr "不透明度"
+
+#: src/studio/references.rs
+msgid "Reset proportions"
+msgstr "縦横比をリセット"
+
+#: src/studio/references.rs
+msgid "Remove reference"
+msgstr "参照画像を削除"
 
 #: src/studio/review.rs
 msgid "Annotate"
@@ -6804,10 +6860,6 @@ msgstr "デザインのページ"
 #: src/studio/share.rs
 msgid "Delete it from zigzag.diy?"
 msgstr "zigzag.diy から削除しますか？"
-
-#: src/studio/share.rs
-msgid "Keep"
-msgstr "残す"
 
 #: src/studio/share.rs
 msgid "Sharing…"

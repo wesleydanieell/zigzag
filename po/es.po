@@ -247,11 +247,11 @@ msgstr "Rotar 90° a la izquierda"
 msgid "Rotate Right 90°"
 msgstr "Rotar 90° a la derecha"
 
-#: src/studio/commands.rs src/studio/layout.rs
+#: src/studio/commands.rs src/studio/layout.rs src/studio/references.rs
 msgid "Center in Hoop"
 msgstr "Centrar en el bastidor"
 
-#: src/studio/commands.rs src/studio/layout.rs
+#: src/studio/commands.rs src/studio/layout.rs src/studio/references.rs
 msgid "Fit to Hoop"
 msgstr "Ajustar al bastidor"
 
@@ -499,11 +499,15 @@ msgstr "Ajustar a la ventana"
 msgid "Stitch Lines"
 msgstr "Líneas de puntada"
 
+#: src/studio/commands.rs src/studio/references.rs
+msgid "Reference Selection"
+msgstr "Selección de referencia"
+
 #: src/studio/commands.rs
 msgid "Show Reference Images"
 msgstr "Mostrar imágenes de referencia"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/references.rs
 msgid "Lighten Reference Images"
 msgstr "Aclarar imágenes de referencia"
 
@@ -615,7 +619,7 @@ msgstr "Problemas"
 msgid "Stitch"
 msgstr "Puntada"
 
-#: src/studio/commands.rs src/studio/dock.rs
+#: src/studio/commands.rs src/studio/dock.rs src/studio/references.rs
 msgid "Transform"
 msgstr "Transformar"
 
@@ -1720,7 +1724,7 @@ msgstr "Sesión iniciada como"
 msgid "Screen name"
 msgstr "Nombre público"
 
-#: src/studio/account.rs src/studio/agent.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/rotate.rs src/studio/shapes.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/trace_ui.rs src/studio/update.rs
+#: src/studio/account.rs src/studio/agent.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/references.rs src/studio/rotate.rs src/studio/shapes.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/trace_ui.rs src/studio/update.rs
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -3360,7 +3364,7 @@ msgstr "Haz clic otra vez para dejar de bordarlo."
 msgid "Off: not stitched. Pick a stitch type to stitch it."
 msgstr "Desactivado: no se borda. Elige un tipo de puntada para bordarlo."
 
-#: src/studio/dock.rs src/studio/rotate.rs src/studio/shapes.rs
+#: src/studio/dock.rs src/studio/references.rs src/studio/rotate.rs src/studio/shapes.rs
 msgid "Angle"
 msgstr "Ángulo"
 
@@ -4326,7 +4330,7 @@ msgstr "Rotar"
 msgid "Rotation angle"
 msgstr "Ángulo de rotación"
 
-#: src/studio/layout.rs
+#: src/studio/layout.rs src/studio/references.rs
 msgid "Apply"
 msgstr "Aplicar"
 
@@ -5561,6 +5565,18 @@ msgid "Couldn't join the paths: {error}"
 msgstr "No se pudieron unir los trazados: {error}"
 
 #: src/studio/references.rs
+msgid "Keep changes to the reference image?"
+msgstr "¿Conservar los cambios en la imagen de referencia?"
+
+#: src/studio/references.rs src/studio/share.rs
+msgid "Keep"
+msgstr "Conservar"
+
+#: src/studio/references.rs
+msgid "Discard Changes"
+msgstr "Descartar cambios"
+
+#: src/studio/references.rs
 msgid "Reference image imported."
 msgstr "Imagen de referencia importada."
 
@@ -5571,6 +5587,46 @@ msgstr "Imagen de referencia"
 #: src/studio/references.rs
 msgid "Show"
 msgstr "Mostrar"
+
+#: src/studio/references.rs
+msgid "Edit reference…"
+msgstr "Editar referencia…"
+
+#: src/studio/references.rs
+msgid "Select a reference image."
+msgstr "Selecciona una imagen de referencia."
+
+#: src/studio/references.rs
+msgid "Lock proportions"
+msgstr "Bloquear proporciones"
+
+#: src/studio/references.rs
+msgid "X (mm)"
+msgstr "X (mm)"
+
+#: src/studio/references.rs
+msgid "Y (mm)"
+msgstr "Y (mm)"
+
+#: src/studio/references.rs
+msgid "Width (mm)"
+msgstr "Ancho (mm)"
+
+#: src/studio/references.rs
+msgid "Height (mm)"
+msgstr "Alto (mm)"
+
+#: src/studio/references.rs
+msgid "Opacity"
+msgstr "Opacidad"
+
+#: src/studio/references.rs
+msgid "Reset proportions"
+msgstr "Restablecer proporciones"
+
+#: src/studio/references.rs
+msgid "Remove reference"
+msgstr "Eliminar referencia"
 
 #: src/studio/review.rs
 msgid "Annotate"
@@ -6883,10 +6939,6 @@ msgstr "La página del diseño"
 #: src/studio/share.rs
 msgid "Delete it from zigzag.diy?"
 msgstr "¿Eliminarlo de zigzag.diy?"
-
-#: src/studio/share.rs
-msgid "Keep"
-msgstr "Conservar"
 
 #: src/studio/share.rs
 msgid "Sharing…"
