@@ -31,7 +31,7 @@ msgstr "メニューを消去"
 msgid "Place…"
 msgstr "配置…"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/references.rs
 msgid "Import Reference Image…"
 msgstr "参照画像を読み込む…"
 
@@ -2395,7 +2395,7 @@ msgstr "反転しました：反対側の端から縫います。"
 msgid "Couldn't reverse: {error}"
 msgstr "反転できませんでした：{error}"
 
-#: src/studio/app.rs src/studio/dock.rs
+#: src/studio/app.rs src/studio/dock.rs src/studio/references.rs
 msgid "{n} layer"
 msgid_plural "{n} layers"
 msgstr[0] "{n} 個のレイヤー"
@@ -2832,7 +2832,7 @@ msgstr "トレースする画像"
 msgid "{file} isn't there any more."
 msgstr "{file} はもう存在しません。"
 
-#: src/studio/commands.rs src/studio/references.rs
+#: src/studio/commands.rs
 msgid "Reference images"
 msgstr "参照画像"
 
@@ -3114,6 +3114,14 @@ msgstr "選択したレイヤーを、選択した順に続けて縫う"
 #: src/studio/dock.rs
 msgid "Layers of one thread are sewn the shortest way round again."
 msgstr "同じ糸のレイヤーは再び最短経路で縫われます。"
+
+#: src/studio/dock.rs
+msgid "Embroidery"
+msgstr "刺繍"
+
+#: src/studio/dock.rs
+msgid "References"
+msgstr "参照画像"
 
 #: src/studio/dock.rs
 msgid "No layers yet. Open or drop an SVG, add text, or draw with the pen."
@@ -7473,6 +7481,14 @@ msgstr "保存しない"
 #: src/studio/tabs.rs
 msgid "Your changes will be lost if you don't save them."
 msgstr "保存しないと、変更内容は失われます。"
+
+#: src/studio/taskbar.rs
+msgid "Apply (Enter)"
+msgstr "適用 (Enter)"
+
+#: src/studio/taskbar.rs
+msgid "Cancel (Esc)"
+msgstr "キャンセル (Esc)"
 
 #: src/studio/taskbar.rs
 msgid "Mixed"

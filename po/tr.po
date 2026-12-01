@@ -31,7 +31,7 @@ msgstr "Menüyü Temizle"
 msgid "Place…"
 msgstr "Yerleştir…"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/references.rs
 msgid "Import Reference Image…"
 msgstr "Referans görseli içe aktar…"
 
@@ -2401,7 +2401,7 @@ msgstr "Ters çevrildi: artık öbür uçtan dikiliyor."
 msgid "Couldn't reverse: {error}"
 msgstr "Ters çevrilemedi: {error}"
 
-#: src/studio/app.rs src/studio/dock.rs
+#: src/studio/app.rs src/studio/dock.rs src/studio/references.rs
 msgid "{n} layer"
 msgid_plural "{n} layers"
 msgstr[0] "{n} katman"
@@ -2846,7 +2846,7 @@ msgstr "İzi çıkarılacak görseller"
 msgid "{file} isn't there any more."
 msgstr "{file} artık orada değil."
 
-#: src/studio/commands.rs src/studio/references.rs
+#: src/studio/commands.rs
 msgid "Reference images"
 msgstr "Referans görselleri"
 
@@ -3131,6 +3131,14 @@ msgstr "Seçili katmanları, seçtiğiniz sırayla art arda dik"
 #: src/studio/dock.rs
 msgid "Layers of one thread are sewn the shortest way round again."
 msgstr "Aynı iplikteki katmanlar yeniden en kısa yoldan dikiliyor."
+
+#: src/studio/dock.rs
+msgid "Embroidery"
+msgstr "Nakış"
+
+#: src/studio/dock.rs
+msgid "References"
+msgstr "Referanslar"
 
 #: src/studio/dock.rs
 msgid "No layers yet. Open or drop an SVG, add text, or draw with the pen."
@@ -7559,6 +7567,14 @@ msgstr "Kaydetme"
 #: src/studio/tabs.rs
 msgid "Your changes will be lost if you don't save them."
 msgstr "Kaydetmezseniz değişiklikleriniz kaybolacak."
+
+#: src/studio/taskbar.rs
+msgid "Apply (Enter)"
+msgstr "Uygula (Enter)"
+
+#: src/studio/taskbar.rs
+msgid "Cancel (Esc)"
+msgstr "İptal (Esc)"
 
 #: src/studio/taskbar.rs
 msgid "Mixed"

@@ -2669,6 +2669,10 @@ impl Studio {
         }
         if self.editing_reference() {
             if !ctx.egui_wants_keyboard_input() {
+                if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, Key::Enter)) {
+                    self.apply_reference_edit(false);
+                    return;
+                }
                 let redo = ctx.input_mut(|i| {
                     i.consume_key(egui::Modifiers::COMMAND | egui::Modifiers::SHIFT, Key::Z)
                         || i.consume_key(egui::Modifiers::COMMAND, Key::Y)
@@ -3444,6 +3448,7 @@ impl Studio {
             };
             self.paint_stitches(&painter, rect, &self.design, &opts, 0, self.replans);
             self.paint_reference_handles(&painter, rect);
+            self.reference_task_bar(&ctx, ui.make_persistent_id("reference-task-bar"), rect);
             return;
         }
         let tol = 6.0 * 10.0 / self.view.scale as f64;
