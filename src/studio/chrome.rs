@@ -187,9 +187,11 @@ impl Studio {
                         {
                             self.prefs.save();
                         }
-                        ui.horizontal(|ui| {
-                            ui.color_edit_button_srgb(&mut self.doc.settings.cloth);
-                            ui.label(tr("Fabric color"));
+                        ui.add_enabled_ui(!self.editing_reference(), |ui| {
+                            ui.horizontal(|ui| {
+                                ui.color_edit_button_srgb(&mut self.doc.settings.cloth);
+                                ui.label(tr("Fabric color"));
+                            });
                         });
                         ui.separator();
                         if ui.button(tr("Zoom to Fit")).clicked() {

@@ -6881,7 +6881,7 @@ fn tablet_row_drag(ui: &egui::Ui, row: &egui::Response, rect: Rect, indent: f32)
 }
 
 /// The part of a row to the right of its eye and lock.
-pub(crate) fn row_body(row: Rect) -> Rect {
+fn row_body(row: Rect) -> Rect {
     Rect::from_min_max(Pos2::new(row.left() + GUTTER, row.top()), row.max)
 }
 

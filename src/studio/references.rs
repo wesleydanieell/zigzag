@@ -139,11 +139,25 @@ impl ReferenceUi {
         {
             return t.clone();
         }
-        let t = ctx.load_texture(
-            "reference",
-            egui::ColorImage::from_rgba_unmultiplied(r.pixel_size(), r.pixels()),
-            egui::TextureOptions::LINEAR,
-        );
+        let [w, h] = r.pixel_size();
+        let limit = ctx.input(|i| i.max_texture_side).max(1);
+        let pixels = if w.max(h) > limit {
+            let scale = limit as f64 / w.max(h) as f64;
+            let nw = ((w as f64 * scale).floor() as usize).max(1);
+            let nh = ((h as f64 * scale).floor() as usize).max(1);
+            let buffer = image::RgbaImage::from_raw(w as u32, h as u32, r.pixels().to_vec())
+                .expect("validated reference pixels");
+            let resized = image::imageops::resize(
+                &buffer,
+                nw as u32,
+                nh as u32,
+                image::imageops::FilterType::Triangle,
+            );
+            egui::ColorImage::from_rgba_unmultiplied([nw, nh], resized.as_raw())
+        } else {
+            egui::ColorImage::from_rgba_unmultiplied([w, h], r.pixels())
+        };
+        let t = ctx.load_texture("reference", pixels, egui::TextureOptions::LINEAR);
         self.textures.push((r.bytes().clone(), t.clone()));
         t
     }
@@ -235,6 +249,13 @@ impl Studio {
     }
 
     pub(crate) fn reference_can_history(&self, redo: bool) -> bool {
+        if self.references.edit.is_none() {
+            return if redo {
+                !self.redo.is_empty()
+            } else {
+                !self.undo.is_empty()
+            };
+        }
         if redo {
             !self.references.redo.is_empty()
         } else {
@@ -244,6 +265,14 @@ impl Studio {
 
     pub(crate) fn reference_history(&mut self, redo: bool) {
         let Some(mut e) = self.references.edit.take() else {
+            self.apply_history(if redo {
+                crate::app::History::Redo
+            } else {
+                crate::app::History::Undo
+            });
+            if self.doc.references.is_empty() {
+                self.cancel_reference_edit();
+            }
             return;
         };
         if let Some(drag) = self.references.drag.take() {
@@ -385,6 +414,19 @@ impl Studio {
         self.references.leave_for.is_some()
     }
 
+    pub(crate) fn can_start_reference_edit(&self) -> bool {
+        !self.previewing()
+            && !self.file_dialog_open()
+            && !self.playing
+            && self.lettering.typing.is_none()
+            && self.picker.is_none()
+            && self.layout.offset_dialog.is_none()
+            && self.layout.cleanup_dialog.is_none()
+            && self.shapes.dialog.is_none()
+            && self.trace.is_none()
+            && self.review.showing.is_none()
+    }
+
     pub(crate) fn toggle_reference_cursor(&mut self) {
         if self.doc.references.is_empty() || self.reference_leaving() {
             return;
@@ -392,6 +434,10 @@ impl Studio {
         if self.editing_reference() {
             self.set_tool(Tool::Select);
         } else {
+            if !self.can_start_reference_edit() {
+                return;
+            }
+            self.set_tool(Tool::Select);
             self.call_off_gesture();
             self.references.cursor = true;
             self.references.show_layers = true;
@@ -453,9 +499,10 @@ impl Studio {
     pub(crate) fn reference_cursor_button(&mut self, ui: &mut egui::Ui, size: f32) {
         let active = self.editing_reference();
         let response = ui
-            .add_enabled_ui(!self.doc.references.is_empty(), |ui| {
-                theme::icon_button(ui, Icon::Select, tr("Reference Selection"), active, size)
-            })
+            .add_enabled_ui(
+                !self.doc.references.is_empty() && (active || self.can_start_reference_edit()),
+                |ui| theme::icon_button(ui, Icon::Select, tr("Reference Selection"), active, size),
+            )
             .inner;
         // The small frame distinguishes this cursor from embroidery selection.
         let r = Rect::from_min_size(
@@ -480,8 +527,13 @@ impl Studio {
     }
 
     fn begin_reference_edit(&mut self, index: usize) {
-        if self.references.edit.is_some() {
+        if self.references.edit.is_some()
+            || (!self.editing_reference() && !self.can_start_reference_edit())
+        {
             return;
+        }
+        if !self.editing_reference() {
+            self.set_tool(Tool::Select);
         }
         let Some(image) = self.doc.references.get(index).cloned() else {
             return;
@@ -521,8 +573,8 @@ impl Studio {
     }
 
     pub(crate) fn reference_canvas_input(&mut self, resp: &egui::Response, rect: Rect) {
-        if self.reference_leaving() || self.references.hidden {
-            self.references.guides.clear();
+        if self.reference_leaving() || self.references.hidden || !resp.ctx.input(|i| i.focused) {
+            self.cancel_reference_drag();
             return;
         }
         if resp.clicked_by(egui::PointerButton::Primary)
@@ -621,10 +673,6 @@ impl Studio {
             return;
         };
         if e.revision != self.doc.rev() {
-            return;
-        }
-        if !resp.ctx.input(|i| i.focused) {
-            self.cancel_reference_drag();
             return;
         }
         let primary = egui::PointerButton::Primary;
@@ -1268,6 +1316,45 @@ mod tests {
         assert_eq!(h.state().doc.references.len(), 1);
         assert_eq!(h.state().references.textures.len(), 1);
     }
+    #[test]
+    fn reference_texture_respects_backend_limit() {
+        let mut bytes = Cursor::new(Vec::new());
+        image::RgbaImage::new(2400, 1200)
+            .write_to(&mut bytes, image::ImageFormat::Png)
+            .unwrap();
+        let r = ReferenceImage::decode(bytes.into_inner()).unwrap();
+        let ctx = egui::Context::default();
+        let mut ui = ReferenceUi::default();
+        let input = egui::RawInput {
+            max_texture_side: Some(1024),
+            ..Default::default()
+        };
+        let mut output = ctx.run_ui(input, |u| {
+            let t = ui.texture(u.ctx(), &r);
+            assert_eq!(t.size(), [1024, 512]);
+        });
+        output.textures_delta.clear();
+        assert_eq!(r.pixel_size(), [2400, 1200]);
+    }
+
+    #[test]
+    fn reference_drag_cancellation_preserves_completed_draft_changes() {
+        let mut s = Studio::with_file(None, None);
+        s.structural(|d| d.add_reference(png())).unwrap();
+        s.begin_reference_edit(0);
+        s.references.edit.as_mut().unwrap().image.x += 20.;
+        let base = s.references.edit.as_ref().unwrap().image.clone();
+        s.references.drag = Some(ReferenceDrag {
+            handle: Handle::Move,
+            start: base.center(),
+            base: base.clone(),
+        });
+        s.references.edit.as_mut().unwrap().image.x += 40.;
+        s.call_off_gesture();
+        assert!(s.references.drag.is_none());
+        assert_eq!(s.references.edit.as_ref().unwrap().image, base);
+    }
+
     #[test]
     fn reference_history_budget_counts_shared_assets_once() {
         let mut old = zigzag::document::Document::empty();
