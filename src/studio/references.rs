@@ -187,6 +187,41 @@ impl Studio {
             .collect()
     }
 
+    /// Apply the draft as one document history step, whatever control confirmed it.
+    pub(crate) fn apply_reference_edit(&mut self, remove: bool) {
+        let Some(e) = self.references.edit.take() else {
+            return;
+        };
+        if e.revision != self.doc.rev() || e.index >= self.doc.references.len() {
+            self.cancel_reference_edit();
+            return;
+        }
+        let refs = self.reference_result(&e, remove);
+        if refs != self.doc.references
+            && let Err(err) = self.structural(|d| d.set_references(refs))
+        {
+            self.status = err.to_string();
+            self.references.edit = Some(e);
+            return;
+        }
+        self.cancel_reference_edit();
+    }
+
+    pub(crate) fn reference_bar_bounds(&self, canvas: Rect) -> Option<Rect> {
+        if self.references.hidden || self.references.drag.is_some() || self.reference_leaving() {
+            return None;
+        }
+        let e = self.references.edit.as_ref()?;
+        if e.revision != self.doc.rev() {
+            return None;
+        }
+        let b = reference_bounds(&e.image, self.doc.offset);
+        Some(Rect::from_two_pos(
+            self.view.to_screen(canvas, b.min),
+            self.view.to_screen(canvas, b.max),
+        ))
+    }
+
     pub(crate) fn reference_can_history(&self, redo: bool) -> bool {
         if redo {
             !self.references.redo.is_empty()
@@ -1105,20 +1140,13 @@ impl Studio {
             cancel = crate::dialog::secondary(ui, tr("Cancel")).clicked();
         });
         remove |= ui.button(tr("Remove reference")).clicked();
-        if apply || remove {
-            let refs = self.reference_result(&e, remove);
-            if refs != self.doc.references
-                && let Err(err) = self.structural(|d| d.set_references(refs))
-            {
-                self.status = err.to_string();
-                self.references.edit = Some(e);
-                return;
-            }
+        if cancel {
             self.cancel_reference_edit();
-        } else if !cancel {
-            self.references.edit = Some(e);
         } else {
-            self.cancel_reference_edit();
+            self.references.edit = Some(e);
+            if apply || remove {
+                self.apply_reference_edit(remove);
+            }
         }
     }
 }
@@ -1849,6 +1877,84 @@ mod tests {
         h.run_steps(4);
         assert!(h.query_by_label("Artwork 11").is_some());
         assert_eq!(h.state().doc.to_svg().unwrap(), before);
+    }
+
+    #[test]
+    fn text_in_separate_layers_and_sequence_has_no_widget_id_clashes() {
+        use crate::dock::{PanelId, Place};
+        let mut s = Studio::with_file(None, None);
+        s.structural(|d| d.add_reference(png())).unwrap();
+        assert!(
+            !s.run_mcp_call(
+                "add_text",
+                &serde_json::json!({"text":"CAMP","size_mm":15.0})
+            )
+            .is_error
+        );
+        s.replan();
+        s.dock.separate(PanelId::Sequence);
+        s.dock
+            .move_panel(PanelId::Sequence, Place::Right, Some(PanelId::Objects));
+        s.dock.reveal(PanelId::Sequence);
+        s.dock.reveal(PanelId::Objects);
+        let mut h = Harness::builder()
+            .with_size(egui::vec2(1800., 1100.))
+            .build_ui_state(|ui, s: &mut Studio| s.frame(ui), s);
+        fn clashes(shape: &egui::Shape) -> Vec<String> {
+            match shape {
+                egui::Shape::Text(t) if t.galley.text().contains("use of widget ID") => {
+                    vec![t.galley.text().to_owned()]
+                }
+                egui::Shape::Vec(v) => v.iter().flat_map(clashes).collect(),
+                _ => Vec::new(),
+            }
+        }
+        h.ctx
+            .set_missing_glyph_policy(egui::epaint::text::MissingGlyphPolicy::Tofu);
+        h.run_steps(8);
+        assert_eq!(h.query_all_by_label("Letters").count(), 2);
+        let errors: Vec<_> = h
+            .output()
+            .shapes
+            .iter()
+            .flat_map(|s| clashes(&s.shape))
+            .collect();
+        assert!(errors.is_empty(), "{errors:?}");
+    }
+
+    #[test]
+    fn enter_and_contextual_bar_confirm_reference_edits() {
+        let mut s = Studio::with_file(None, None);
+        s.structural(|d| d.add_reference(png())).unwrap();
+        let before = s.doc.to_svg().unwrap();
+        let mut h = Harness::builder()
+            .with_size(egui::vec2(1400., 1000.))
+            .build_ui_state(|ui, s: &mut Studio| s.frame(ui), s);
+        h.run_steps(4);
+        h.state_mut().begin_reference_edit(0);
+        h.state_mut().references.edit.as_mut().unwrap().image.x += 20.;
+        h.run_steps(4);
+        h.key_press(egui::Key::Enter);
+        h.run_steps(3);
+        assert!(!h.state().editing_reference());
+        assert_ne!(h.state().doc.to_svg().unwrap(), before);
+        assert!(h.state_mut().apply_history(History::Undo));
+        assert_eq!(h.state().doc.to_svg().unwrap(), before);
+        h.state_mut().begin_reference_edit(0);
+        h.state_mut().references.edit.as_mut().unwrap().image.x += 30.;
+        h.run_steps(4);
+        h.get_by_label("Apply (Enter)").click();
+        h.run_steps(3);
+        assert!(!h.state().editing_reference());
+        assert_ne!(h.state().doc.to_svg().unwrap(), before);
+        let applied = h.state().doc.to_svg().unwrap();
+        h.state_mut().begin_reference_edit(0);
+        h.state_mut().references.edit.as_mut().unwrap().image.x += 20.;
+        h.run_steps(4);
+        h.get_by_label("Cancel (Esc)").click();
+        h.run_steps(3);
+        assert!(!h.state().editing_reference());
+        assert_eq!(h.state().doc.to_svg().unwrap(), applied);
     }
 
     #[test]

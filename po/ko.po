@@ -2395,7 +2395,7 @@ msgstr "방향 반전: 이제 반대쪽 끝에서부터 수놓습니다."
 msgid "Couldn't reverse: {error}"
 msgstr "방향을 반전할 수 없습니다: {error}"
 
-#: src/studio/app.rs src/studio/dock.rs
+#: src/studio/app.rs src/studio/dock.rs src/studio/references.rs
 msgid "{n} layer"
 msgid_plural "{n} layers"
 msgstr[0] "레이어 {n}개"
@@ -7481,6 +7481,14 @@ msgstr "저장 안 함"
 #: src/studio/tabs.rs
 msgid "Your changes will be lost if you don't save them."
 msgstr "저장하지 않으면 변경 사항이 손실됩니다."
+
+#: src/studio/taskbar.rs
+msgid "Apply (Enter)"
+msgstr "적용 (Enter)"
+
+#: src/studio/taskbar.rs
+msgid "Cancel (Esc)"
+msgstr "취소 (Esc)"
 
 #: src/studio/taskbar.rs
 msgid "Mixed"

@@ -3818,7 +3818,7 @@ impl Studio {
                         tr("No layers yet. Open or drop an SVG, add text, or draw with the pen."),
                     );
                 }
-                for row in &rows[range] {
+                for (row_index, row) in range.clone().zip(&rows[range]) {
                     let drop_at: Option<(usize, usize)>;
                     let (i, depth, within) = match row {
                         ObjRow::Group {
@@ -4164,7 +4164,7 @@ impl Studio {
                                 let place = ui
                                     .interact(
                                         slot,
-                                        ui.scope_id().with(("letter", uid, visit.glyph, slot.top() as i32)),
+                                        ui.scope_id().with(("letter", sequence, uid, visit.glyph, row_index)),
                                         Sense::click(),
                                     )
                                     .on_hover_text(match (said, visit.after) {
@@ -4269,7 +4269,7 @@ impl Studio {
                             Vec2::splat(16.0),
                         );
                         let arrow = ui
-                            .interact(at, ui.scope_id().with(("letters of", uid)), Sense::click())
+                            .interact(at, ui.scope_id().with(("letters of", sequence, uid, row_index)), Sense::click())
                             .on_hover_text(tr("List its letters, to set the thread between them"));
                         arrow.widget_info(|| {
                             egui::WidgetInfo::selected(egui::Role::Button, true, open, tr("Letters"))
@@ -4403,7 +4403,7 @@ impl Studio {
                             Vec2::new(18.0, ROW - 4.0),
                         );
                         let end = ui
-                            .interact(end_r, ui.scope_id().with(("end command", uid)), Sense::click())
+                            .interact(end_r, ui.scope_id().with(("end command", sequence, uid, row_index)), Sense::click())
                             .on_hover_text(match after {
                                 Some(Mark::Stop) => tr("The machine stops after this object"),
                                 Some(Mark::Jump) => tr("The thread jumps to the next object, uncut"),

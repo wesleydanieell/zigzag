@@ -2401,7 +2401,7 @@ msgstr "Invertito: ora si ricama dall'altra estremità."
 msgid "Couldn't reverse: {error}"
 msgstr "Impossibile invertire: {error}"
 
-#: src/studio/app.rs src/studio/dock.rs
+#: src/studio/app.rs src/studio/dock.rs src/studio/references.rs
 msgid "{n} layer"
 msgid_plural "{n} layers"
 msgstr[0] "{n} livello"
@@ -7567,6 +7567,14 @@ msgstr "Non salvare"
 #: src/studio/tabs.rs
 msgid "Your changes will be lost if you don't save them."
 msgstr "Se non salvi, le modifiche andranno perse."
+
+#: src/studio/taskbar.rs
+msgid "Apply (Enter)"
+msgstr "Applica (Invio)"
+
+#: src/studio/taskbar.rs
+msgid "Cancel (Esc)"
+msgstr "Annulla (Esc)"
 
 #: src/studio/taskbar.rs
 msgid "Mixed"

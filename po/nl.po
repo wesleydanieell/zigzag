@@ -2401,7 +2401,7 @@ msgstr "Omgekeerd: het wordt nu vanaf het andere uiteinde geborduurd."
 msgid "Couldn't reverse: {error}"
 msgstr "Kan niet omkeren: {error}"
 
-#: src/studio/app.rs src/studio/dock.rs
+#: src/studio/app.rs src/studio/dock.rs src/studio/references.rs
 msgid "{n} layer"
 msgid_plural "{n} layers"
 msgstr[0] "{n} laag"
@@ -7567,6 +7567,14 @@ msgstr "Bewaar niet"
 #: src/studio/tabs.rs
 msgid "Your changes will be lost if you don't save them."
 msgstr "Je wijzigingen gaan verloren als je ze niet bewaart."
+
+#: src/studio/taskbar.rs
+msgid "Apply (Enter)"
+msgstr "Toepassen (Enter)"
+
+#: src/studio/taskbar.rs
+msgid "Cancel (Esc)"
+msgstr "Annuleren (Esc)"
 
 #: src/studio/taskbar.rs
 msgid "Mixed"

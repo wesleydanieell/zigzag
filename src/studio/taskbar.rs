@@ -45,7 +45,79 @@ pub struct TaskBarPlace {
     pub offset: Option<(u32, Vec2)>,
 }
 
+/// The native placement rule for contextual bars, below the selection or
+/// above it if necessary, inside the usable canvas.
+fn bar_position(
+    ctx: &egui::Context,
+    id: egui::Id,
+    canvas: Rect,
+    sel: Rect,
+    hud_lift: f32,
+    fallback: Vec2,
+) -> (egui::Pos2, egui::Pos2, egui::Pos2) {
+    let size = egui::AreaState::load(ctx, id)
+        .and_then(|s| s.size)
+        .unwrap_or(fallback);
+    let bottom_limit = canvas.bottom() - hud_lift - space::M - size.y;
+    let below = sel.bottom() + 24.;
+    let y = if below <= bottom_limit {
+        below
+    } else {
+        (sel.top() - 24. - size.y).max(canvas.top() + space::M)
+    };
+    let room_min = canvas.min + Vec2::splat(space::M);
+    let room_max = egui::pos2(canvas.right() - space::M - size.x, bottom_limit).max(room_min);
+    let at = egui::pos2(sel.center().x - size.x / 2., y).clamp(room_min, room_max);
+    (at, room_min, room_max)
+}
+
 impl Studio {
+    /// The reference cursor's confirmation controls use the same contextual
+    /// bar styling and placement as the embroidery selection.
+    pub(crate) fn reference_task_bar(&mut self, ctx: &egui::Context, id: egui::Id, canvas: Rect) {
+        if !self.dock.task_bar {
+            return;
+        }
+        let Some(sel) = self.reference_bar_bounds(canvas) else {
+            return;
+        };
+        let (at, _, _) = bar_position(
+            ctx,
+            id,
+            canvas,
+            sel,
+            self.hud_lift,
+            Vec2::new(2. * BUTTON + 3. * space::XS, BUTTON + 2. * space::XS),
+        );
+        let mut apply = false;
+        let mut cancel = false;
+        egui::Area::new(id)
+            .order(egui::Order::Middle)
+            .fixed_pos(at)
+            .constrain_to(canvas)
+            .show(ctx, |ui| {
+                egui::Frame::popup(ui.style())
+                    .corner_radius(9)
+                    .inner_margin(egui::Margin::same(space::XS as i8))
+                    .show(ui, |ui| {
+                        ui.horizontal(|ui| {
+                            ui.spacing_mut().item_spacing.x = space::XS;
+                            apply =
+                                icon_button(ui, Icon::Check, tr("Apply (Enter)"), false, BUTTON)
+                                    .clicked();
+                            cancel =
+                                icon_button(ui, Icon::Close, tr("Cancel (Esc)"), false, BUTTON)
+                                    .clicked();
+                        });
+                    });
+            });
+        if cancel {
+            self.cancel_reference_edit();
+        } else if apply {
+            self.apply_reference_edit(false);
+        }
+    }
+
     /// Whether the bar shows: the setting is on, the Selection tool is
     /// active with something selected, and nothing is being dragged.
     pub fn task_bar_shown(&self) -> bool {
@@ -73,24 +145,15 @@ impl Studio {
             self.view.to_screen(canvas, b.max),
         );
         let sel = Rect::from_two_pos(lo, hi);
-        // Its size last frame (an estimate the first time).
-        let size = egui::AreaState::load(ctx, id)
-            .and_then(|s| s.size)
-            .unwrap_or(Vec2::new(260.0, BUTTON + 8.0));
-        let bottom_limit = canvas.bottom() - self.hud_lift - space::M - size.y;
-        let below = sel.bottom() + 24.0;
-        let y = if below <= bottom_limit {
-            below
-        } else {
-            (sel.top() - 24.0 - size.y).max(canvas.top() + space::M)
-        };
-        // Anywhere on the canvas, clear of the prompt bar.
-        let room_min = canvas.min + Vec2::splat(space::M);
-        let room_max = egui::pos2(canvas.right() - space::M - size.x, bottom_limit).max(room_min);
+        let (by_sel, room_min, room_max) = bar_position(
+            ctx,
+            id,
+            canvas,
+            sel,
+            self.hud_lift,
+            Vec2::new(260.0, BUTTON + 8.0),
+        );
         let keep_in = |p: egui::Pos2| p.clamp(room_min, room_max);
-        let x = (sel.center().x - size.x / 2.0).clamp(room_min.x, room_max.x);
-        // Its place by the selection, then where the grip moved it.
-        let by_sel = egui::pos2(x, y);
         let doc = self.session.rec;
         let place = &mut self.layout.task_bar_place;
         // Just unpinned: it follows the selection from where it was pinned.
@@ -690,7 +753,10 @@ impl Studio {
             match self.update_lettering(i, &spec) {
                 Ok(()) => {}
                 Err(e) => {
-                    self.status = tr!("Couldn't update the text: {error}", error = format!("{e:#}"))
+                    self.status = tr!(
+                        "Couldn't update the text: {error}",
+                        error = format!("{e:#}")
+                    )
                 }
             }
         }
@@ -765,7 +831,9 @@ fn outline_button(
 ) -> egui::Response {
     let p = pal_ui(ui);
     let (r, resp) = ui.allocate_exact_size(Vec2::splat(BUTTON), Sense::click());
-    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, open, trc("stitch", "Outline")));
+    resp.widget_info(|| {
+        egui::WidgetInfo::selected(egui::Role::Button, true, open, trc("stitch", "Outline"))
+    });
     if open {
         let lit = if p.dark {
             Color32::from_rgb(70, 70, 74)

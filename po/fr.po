@@ -2401,7 +2401,7 @@ msgstr "Inversé : il se brode maintenant depuis l’autre extrémité."
 msgid "Couldn't reverse: {error}"
 msgstr "Impossible d’inverser : {error}"
 
-#: src/studio/app.rs src/studio/dock.rs
+#: src/studio/app.rs src/studio/dock.rs src/studio/references.rs
 msgid "{n} layer"
 msgid_plural "{n} layers"
 msgstr[0] "{n} calque"
@@ -7567,6 +7567,14 @@ msgstr "Ne pas enregistrer"
 #: src/studio/tabs.rs
 msgid "Your changes will be lost if you don't save them."
 msgstr "Vos modifications seront perdues si vous ne les enregistrez pas."
+
+#: src/studio/taskbar.rs
+msgid "Apply (Enter)"
+msgstr "Appliquer (Entrée)"
+
+#: src/studio/taskbar.rs
+msgid "Cancel (Esc)"
+msgstr "Annuler (Échap)"
 
 #: src/studio/taskbar.rs
 msgid "Mixed"

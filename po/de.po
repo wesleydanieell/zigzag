@@ -2401,7 +2401,7 @@ msgstr "Umgekehrt: Es wird jetzt vom anderen Ende aus gestickt."
 msgid "Couldn't reverse: {error}"
 msgstr "Umkehren fehlgeschlagen: {error}"
 
-#: src/studio/app.rs src/studio/dock.rs
+#: src/studio/app.rs src/studio/dock.rs src/studio/references.rs
 msgid "{n} layer"
 msgid_plural "{n} layers"
 msgstr[0] "{n} Ebene"
@@ -7567,6 +7567,14 @@ msgstr "Nicht speichern"
 #: src/studio/tabs.rs
 msgid "Your changes will be lost if you don't save them."
 msgstr "Deine Änderungen gehen verloren, wenn du sie nicht speicherst."
+
+#: src/studio/taskbar.rs
+msgid "Apply (Enter)"
+msgstr "Anwenden (Enter)"
+
+#: src/studio/taskbar.rs
+msgid "Cancel (Esc)"
+msgstr "Abbrechen (Esc)"
 
 #: src/studio/taskbar.rs
 msgid "Mixed"

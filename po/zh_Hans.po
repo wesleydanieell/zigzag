@@ -2395,7 +2395,7 @@ msgstr "已反转：现在从另一端开始绣。"
 msgid "Couldn't reverse: {error}"
 msgstr "无法反转：{error}"
 
-#: src/studio/app.rs src/studio/dock.rs
+#: src/studio/app.rs src/studio/dock.rs src/studio/references.rs
 msgid "{n} layer"
 msgid_plural "{n} layers"
 msgstr[0] "{n} 个图层"
@@ -7481,6 +7481,14 @@ msgstr "不存储"
 #: src/studio/tabs.rs
 msgid "Your changes will be lost if you don't save them."
 msgstr "如果不存储，你的更改将会丢失。"
+
+#: src/studio/taskbar.rs
+msgid "Apply (Enter)"
+msgstr "应用 (Enter)"
+
+#: src/studio/taskbar.rs
+msgid "Cancel (Esc)"
+msgstr "取消 (Esc)"
 
 #: src/studio/taskbar.rs
 msgid "Mixed"

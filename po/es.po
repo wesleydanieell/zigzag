@@ -2401,7 +2401,7 @@ msgstr "Invertido: ahora se borda desde el otro extremo."
 msgid "Couldn't reverse: {error}"
 msgstr "No se pudo invertir: {error}"
 
-#: src/studio/app.rs src/studio/dock.rs
+#: src/studio/app.rs src/studio/dock.rs src/studio/references.rs
 msgid "{n} layer"
 msgid_plural "{n} layers"
 msgstr[0] "{n} capa"
@@ -7567,6 +7567,14 @@ msgstr "No guardar"
 #: src/studio/tabs.rs
 msgid "Your changes will be lost if you don't save them."
 msgstr "Si no guardas los cambios, se perderán."
+
+#: src/studio/taskbar.rs
+msgid "Apply (Enter)"
+msgstr "Aplicar (Intro)"
+
+#: src/studio/taskbar.rs
+msgid "Cancel (Esc)"
+msgstr "Cancelar (Esc)"
 
 #: src/studio/taskbar.rs
 msgid "Mixed"

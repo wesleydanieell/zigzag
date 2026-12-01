@@ -2395,7 +2395,7 @@ msgstr "反転しました：反対側の端から縫います。"
 msgid "Couldn't reverse: {error}"
 msgstr "反転できませんでした：{error}"
 
-#: src/studio/app.rs src/studio/dock.rs
+#: src/studio/app.rs src/studio/dock.rs src/studio/references.rs
 msgid "{n} layer"
 msgid_plural "{n} layers"
 msgstr[0] "{n} 個のレイヤー"
@@ -7481,6 +7481,14 @@ msgstr "保存しない"
 #: src/studio/tabs.rs
 msgid "Your changes will be lost if you don't save them."
 msgstr "保存しないと、変更内容は失われます。"
+
+#: src/studio/taskbar.rs
+msgid "Apply (Enter)"
+msgstr "適用 (Enter)"
+
+#: src/studio/taskbar.rs
+msgid "Cancel (Esc)"
+msgstr "キャンセル (Esc)"
 
 #: src/studio/taskbar.rs
 msgid "Mixed"

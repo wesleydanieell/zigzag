@@ -2401,7 +2401,7 @@ msgstr "Ters çevrildi: artık öbür uçtan dikiliyor."
 msgid "Couldn't reverse: {error}"
 msgstr "Ters çevrilemedi: {error}"
 
-#: src/studio/app.rs src/studio/dock.rs
+#: src/studio/app.rs src/studio/dock.rs src/studio/references.rs
 msgid "{n} layer"
 msgid_plural "{n} layers"
 msgstr[0] "{n} katman"
@@ -7567,6 +7567,14 @@ msgstr "Kaydetme"
 #: src/studio/tabs.rs
 msgid "Your changes will be lost if you don't save them."
 msgstr "Kaydetmezseniz değişiklikleriniz kaybolacak."
+
+#: src/studio/taskbar.rs
+msgid "Apply (Enter)"
+msgstr "Uygula (Enter)"
+
+#: src/studio/taskbar.rs
+msgid "Cancel (Esc)"
+msgstr "İptal (Esc)"
 
 #: src/studio/taskbar.rs
 msgid "Mixed"

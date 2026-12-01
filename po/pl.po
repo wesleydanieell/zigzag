@@ -2407,7 +2407,7 @@ msgstr "Odwrócono: teraz haftuje się od drugiego końca."
 msgid "Couldn't reverse: {error}"
 msgstr "Nie można odwrócić: {error}"
 
-#: src/studio/app.rs src/studio/dock.rs
+#: src/studio/app.rs src/studio/dock.rs src/studio/references.rs
 msgid "{n} layer"
 msgid_plural "{n} layers"
 msgstr[0] "{n} warstwa"
@@ -7653,6 +7653,14 @@ msgstr "Nie zachowuj"
 #: src/studio/tabs.rs
 msgid "Your changes will be lost if you don't save them."
 msgstr "Jeśli nie zachowasz zmian, zostaną utracone."
+
+#: src/studio/taskbar.rs
+msgid "Apply (Enter)"
+msgstr "Zastosuj (Enter)"
+
+#: src/studio/taskbar.rs
+msgid "Cancel (Esc)"
+msgstr "Anuluj (Esc)"
 
 #: src/studio/taskbar.rs
 msgid "Mixed"
