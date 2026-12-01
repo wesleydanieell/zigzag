@@ -128,8 +128,15 @@ impl CommandInput {
         if self.active.map(|(id, _, _)| id) != Some(id) {
             return false;
         }
-        // Coalesce motion without dropping start, end or cancellation.
-        if phase == Phase::Moved && self.events.last().is_some_and(|e| e.0 == Phase::Moved) {
+        // Keep a crossing of the upper edge, even if the finger returns
+        // inside before the next redraw. QuickDraw uses it to latch curves.
+        let above = |x: f64, y: f64| self.region.is_some_and(|(cx, cy, r)| {
+            let (dx, dy) = (x - cx, y - cy);
+            dx.hypot(dy) > r && -dy >= dx.abs()
+        });
+        if phase == Phase::Moved && self.events.last().is_some_and(|e| {
+            e.0 == Phase::Moved && above(e.1, e.2) == above(at.x, at.y)
+        }) {
             self.events.pop();
         }
         self.events.push((phase, at.x, at.y, time));
@@ -203,6 +210,19 @@ mod tests {
         );
         assert_eq!(w.events[1].1, 20.0);
     }
+    #[test]
+    fn command_capture_preserves_upper_edge_crossing_before_redraw() {
+        let mut w = CommandInput::new();
+        w.set_region(Some((0., 0., 10.)));
+        let p = |y| Contact { device: 1, x: 0., y };
+        assert!(w.capture(1, Phase::Started, p(0.), 0, true));
+        assert!(w.capture(1, Phase::Moved, p(-8.), 1, true));
+        assert!(w.capture(1, Phase::Moved, p(-12.), 2, true));
+        assert!(w.capture(1, Phase::Moved, p(-8.), 3, true));
+        assert!(w.capture(1, Phase::Ended, p(0.), 4, true));
+        assert!(w.events.iter().any(|e| e.0 == Phase::Moved && e.2 == -12.));
+    }
+
     #[test]
     fn pause_discards_queued_release_and_cancels_a_held_modifier() {
         let mut w = CommandInput::new();

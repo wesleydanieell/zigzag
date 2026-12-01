@@ -57,6 +57,19 @@ struct Contact {
     moving: bool,
     directional: bool,
 }
+/// A QuickDraw press either holds curves (and can latch by leaving the
+/// top of the button), or releases a previous latch. Those are distinct
+/// gestures: the release press must not start another curve hold.
+#[derive(Clone, Copy)]
+enum QuickPress {
+    Hold {
+        start: Pos2,
+        center: Pos2,
+        latched: bool,
+    },
+    Unlock,
+}
+
 #[derive(Default)]
 pub(crate) struct Wheel {
     locked: Modifiers,
@@ -65,7 +78,7 @@ pub(crate) struct Wheel {
     position: Option<Pos2>,
     quick_active: bool,
     quick_locked: bool,
-    quick_contact: Option<Pos2>,
+    quick_contact: Option<QuickPress>,
 }
 
 impl Wheel {
@@ -78,22 +91,42 @@ impl Wheel {
     }
 
     pub(crate) fn quick_curve(&self) -> bool {
-        self.quick_active && (self.quick_locked || self.quick_contact.is_some())
+        self.quick_active
+            && (self.quick_locked || matches!(self.quick_contact, Some(QuickPress::Hold { .. })))
+    }
+
+    fn quick_latched(&self) -> bool {
+        self.quick_locked
+            || matches!(
+                self.quick_contact,
+                Some(QuickPress::Hold { latched: true, .. })
+            )
+    }
+
+    fn quick_move(&mut self, pos: Pos2) {
+        if let Some(QuickPress::Hold {
+            start,
+            center,
+            latched,
+        }) = &mut self.quick_contact
+        {
+            let d = pos - *center;
+            // Only leaving the circular hit region through its upper
+            // sector can latch curves. Motion wholly inside is just a hold.
+            if d.length() > RADIUS && -d.y >= d.x.abs() && pos.y < start.y {
+                *latched = true;
+            }
+        }
     }
 
     fn quick_end(&mut self, pos: Pos2, canceled: bool) {
-        let Some(start) = self.quick_contact.take() else {
-            return;
-        };
-        if canceled {
-            return;
+        if !canceled {
+            self.quick_move(pos);
+            if self.quick_latched() {
+                self.quick_locked = true;
+            }
         }
-        let d = pos - start;
-        if d.y <= -DEAD && -d.y >= d.x.abs() {
-            self.quick_locked = true;
-        } else if d.y >= DEAD && d.y >= d.x.abs() {
-            self.quick_locked = false;
-        }
+        self.quick_contact = None;
     }
 
     pub fn modifiers(&self) -> Modifiers {
@@ -124,7 +157,16 @@ impl Wheel {
 
     pub(crate) fn start(&mut self, pos: Pos2, center: Pos2, time: i64) {
         if self.quick_active {
-            self.quick_contact = Some(pos);
+            self.quick_contact = Some(if self.quick_locked {
+                self.quick_locked = false;
+                QuickPress::Unlock
+            } else {
+                QuickPress::Hold {
+                    start: pos,
+                    center,
+                    latched: false,
+                }
+            });
             return;
         }
         let from_center = pos.distance(center) < DEAD;
@@ -141,6 +183,7 @@ impl Wheel {
 
     fn moved(&mut self, pos: Pos2, time: i64) {
         if self.quick_active {
+            self.quick_move(pos);
             return;
         }
         let Some(c) = self.contact.as_mut() else {
@@ -297,7 +340,7 @@ impl Studio {
                     if on {
                         painter.circle_filled(c, RADIUS - 3., p.accent.gamma_multiply(0.16));
                     }
-                    if wheel.quick_locked {
+                    if wheel.quick_latched() {
                         painter.circle_stroke(c, RADIUS - 3., egui::Stroke::new(2., p.accent));
                     }
                     let points = [
@@ -330,9 +373,27 @@ impl Studio {
                         egui::FontId::proportional(11.),
                         color,
                     );
-                    let y = if wheel.quick_locked { -20. } else { -25. };
-                    let tip = c + Vec2::new(0., y);
-                    let sign = if wheel.quick_locked { -1. } else { 1. };
+                    // Up means swipe out to latch. A latched control shows
+                    // a lock instead, since pressing it returns to straight.
+                    if wheel.quick_latched() {
+                        let lock = egui::Rect::from_center_size(
+                            c + Vec2::new(0., -22.),
+                            Vec2::new(10., 8.),
+                        );
+                        painter.rect_filled(lock, 2., color);
+                        painter.rect_stroke(
+                            egui::Rect::from_center_size(
+                                lock.center() - Vec2::new(0., 5.),
+                                Vec2::new(6., 7.),
+                            ),
+                            3.,
+                            egui::Stroke::new(1.5, color),
+                            egui::StrokeKind::Inside,
+                        );
+                        return;
+                    }
+                    let tip = c + Vec2::new(0., -25.);
+                    let sign = 1.;
                     painter.line_segment(
                         [tip + Vec2::new(-5., 5. * sign), tip],
                         egui::Stroke::new(1.5, color),
@@ -407,33 +468,47 @@ impl Studio {
 mod tests {
     use super::*;
     #[test]
-    fn quickdraw_hold_swipe_lock_unlock_and_switch_are_independent() {
+    fn quickdraw_button_hold_latches_only_after_exiting_upward_and_press_unlocks() {
         let mut w = Wheel::default();
         let c = Pos2::new(100., 100.);
-        let up = c - Vec2::Y * 35.;
-        let down = c + Vec2::Y * 35.;
+        let inside = c - Vec2::Y * (RADIUS - 1.);
+        let outside = c - Vec2::Y * (RADIUS + 1.);
         w.set_quickdraw(true);
         assert!(!w.quick_curve());
         w.start(c, c, 0);
         assert!(w.quick_curve());
         assert_eq!(w.modifiers(), Modifiers::default());
-        w.end(c, 500_000_000, false);
+        w.moved(inside, 100_000_000);
+        assert!(!w.quick_latched());
+        w.end(inside, 200_000_000, false);
         assert!(!w.quick_curve());
+        for direction in [Vec2::X, Vec2::Y, -Vec2::X] {
+            w.start(c, c, 0);
+            w.end(c + direction * (RADIUS + 15.), 200_000_000, false);
+            assert!(!w.quick_curve());
+        }
         w.start(c, c, 0);
-        w.moved(up, 100_000_000);
-        w.end(up, 200_000_000, false);
+        w.moved(outside, 100_000_000);
+        assert!(w.quick_latched());
+        w.end(outside, 200_000_000, false);
         assert!(w.quick_curve());
         w.start(c, c, 0);
-        w.end(down, 200_000_000, false);
-        assert!(!w.quick_curve());
+        assert!(
+            !w.quick_curve(),
+            "unlock on the next press, not its release"
+        );
+        w.moved(outside, 100_000_000);
+        w.end(outside, 200_000_000, false);
+        assert!(!w.quick_curve(), "unlock gesture cannot latch again");
         w.start(c, c, 0);
-        w.end(up, 200_000_000, true);
+        w.moved(outside, 100_000_000);
+        w.end(outside, 200_000_000, true);
         assert!(!w.quick_curve());
         w.start(c, c, 0);
         w.cancel();
         assert!(!w.quick_curve());
         w.start(c, c, 0);
-        w.end(up, 200_000_000, false);
+        w.end(outside, 200_000_000, false);
         w.set_quickdraw(false);
         w.set_quickdraw(true);
         assert!(!w.quick_curve());
